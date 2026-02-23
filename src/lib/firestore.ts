@@ -13,7 +13,44 @@ import {
   setDoc,
 } from 'firebase/firestore';
 import { db } from './firebase';
-import { Recipe, User } from '@/types';
+import { Recipe, RecipeComponent, User } from '@/types';
+
+export function formatRecipeDate(ts: unknown): Date {
+  if (ts instanceof Date) return ts;
+  if (ts && typeof (ts as { toDate?: () => Date }).toDate === 'function') {
+    return (ts as { toDate: () => Date }).toDate();
+  }
+  return new Date();
+}
+
+function normalizeRecipe(data: Record<string, unknown>, id: string): Recipe {
+  const ingredients = Array.isArray(data.ingredients) ? data.ingredients : [];
+  const steps = Array.isArray(data.steps) ? data.steps : [];
+  const components = Array.isArray(data.components)
+    ? (data.components as Record<string, unknown>[]).map(
+        (c: Record<string, unknown>) =>
+          ({
+            name: c.name ?? '',
+            ingredients: Array.isArray(c.ingredients) ? c.ingredients : [],
+            steps: Array.isArray(c.steps) ? c.steps : [],
+          }) as RecipeComponent
+      )
+    : [];
+
+  return {
+    id,
+    name: data.name ?? '',
+    category: data.category ?? '',
+    ingredients,
+    steps,
+    components: components.length > 0 ? components : undefined,
+    createdBy: data.createdBy ?? '',
+    createdAt: data.createdAt ?? Timestamp.now(),
+    updatedAt: data.updatedAt ?? Timestamp.now(),
+    servings: typeof data.servings === 'number' ? data.servings : undefined,
+    notes: typeof data.notes === 'string' ? data.notes : undefined,
+  } as Recipe;
+}
 
 export const createUser = async (userData: {
   email: string;
@@ -83,10 +120,10 @@ export const getRecipe = async (recipeId: string): Promise<Recipe | null> => {
   const recipeDoc = await getDoc(recipeRef);
 
   if (recipeDoc.exists()) {
-    return {
-      id: recipeDoc.id,
-      ...recipeDoc.data(),
-    } as Recipe;
+    return normalizeRecipe(
+      recipeDoc.data() as Record<string, unknown>,
+      recipeDoc.id
+    );
   }
 
   return null;
@@ -97,10 +134,9 @@ export const getAllRecipes = async (): Promise<Recipe[]> => {
   const q = query(recipesRef, orderBy('updatedAt', 'desc'));
   const querySnapshot = await getDocs(q);
 
-  return querySnapshot.docs.map(doc => ({
-    id: doc.id,
-    ...doc.data(),
-  })) as Recipe[];
+  return querySnapshot.docs.map(d =>
+    normalizeRecipe(d.data() as Record<string, unknown>, d.id)
+  );
 };
 
 export const getRecipesByCategory = async (
@@ -114,27 +150,26 @@ export const getRecipesByCategory = async (
   );
   const querySnapshot = await getDocs(q);
 
-  return querySnapshot.docs.map(doc => ({
-    id: doc.id,
-    ...doc.data(),
-  })) as Recipe[];
+  return querySnapshot.docs.map(d =>
+    normalizeRecipe(d.data() as Record<string, unknown>, d.id)
+  );
 };
 
 export const searchRecipes = async (searchTerm: string): Promise<Recipe[]> => {
   const recipesRef = collection(db, 'recipes');
   const querySnapshot = await getDocs(recipesRef);
 
-  const recipes = querySnapshot.docs.map(doc => ({
-    id: doc.id,
-    ...doc.data(),
-  })) as Recipe[];
+  const recipes = querySnapshot.docs.map(d =>
+    normalizeRecipe(d.data() as Record<string, unknown>, d.id)
+  );
 
+  const term = searchTerm.toLowerCase();
   return recipes.filter(
     recipe =>
-      recipe.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      recipe.category.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      recipe.ingredients.some(ingredient =>
-        ingredient.toLowerCase().includes(searchTerm.toLowerCase())
+      (recipe.name ?? '').toLowerCase().includes(term) ||
+      (recipe.category ?? '').toLowerCase().includes(term) ||
+      (recipe.ingredients ?? []).some((ingredient: string) =>
+        ingredient.toLowerCase().includes(term)
       )
   );
 };

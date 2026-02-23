@@ -3,6 +3,7 @@ import { Geist, Geist_Mono } from 'next/font/google';
 import './globals.css';
 import { Provider } from '@/components/ui/provider';
 import { Toaster } from '@/components/ui/toaster';
+import { ErrorBoundary } from '@/components/ErrorBoundary';
 import { AuthProvider } from '@/context/AuthContext';
 
 const geistSans = Geist({
@@ -49,11 +50,13 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="fi" suppressHydrationWarning>
       <body className={`${geistSans.variable} ${geistMono.variable}`}>
         <Provider>
-          <AuthProvider>{children}</AuthProvider>
-          <Toaster />
+          <ErrorBoundary>
+            <AuthProvider>{children}</AuthProvider>
+            <Toaster />
+          </ErrorBoundary>
         </Provider>
       </body>
     </html>

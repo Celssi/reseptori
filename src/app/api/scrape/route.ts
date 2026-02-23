@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { VertexAI } from '@google-cloud/vertexai';
+import { verifyIdToken } from '@/lib/firebase-admin';
 
 interface RecipeComponent {
   name: string;
@@ -55,14 +56,33 @@ try {
     systemInstruction:
       'You are a helpful assistant that can read web content using URL context tools.',
   });
-
-  console.log('Vertex AI client initialized successfully');
 } catch (initError) {
   console.error('Failed to initialize Vertex AI client:', initError);
 }
 
 export async function POST(request: NextRequest) {
   try {
+    const authHeader = request.headers.get('Authorization');
+    const token = authHeader?.startsWith('Bearer ')
+      ? authHeader.slice(7)
+      : null;
+
+    if (!token) {
+      return NextResponse.json(
+        { error: 'Kirjautuminen vaaditaan.' },
+        { status: 401 }
+      );
+    }
+
+    try {
+      await verifyIdToken(token);
+    } catch {
+      return NextResponse.json(
+        { error: 'Virheellinen tai vanhentunut istunto.' },
+        { status: 401 }
+      );
+    }
+
     const { url, type = 'recipe' } = await request.json();
 
     if (!url) {
@@ -93,13 +113,14 @@ export async function POST(request: NextRequest) {
     });
   } catch (error) {
     console.error('Error extracting content:', error);
-    return NextResponse.json(
-      {
-        error: 'Sisällön hakeminen epäonnistui. Yritä myöhemmin uudelleen.',
-        debug: error instanceof Error ? error.message : String(error),
-      },
-      { status: 500 }
-    );
+    const responseBody: { error: string; debug?: string } = {
+      error: 'Sisällön hakeminen epäonnistui. Yritä myöhemmin uudelleen.',
+    };
+    if (process.env.NODE_ENV !== 'production') {
+      responseBody.debug =
+        error instanceof Error ? error.message : String(error);
+    }
+    return NextResponse.json(responseBody, { status: 500 });
   }
 }
 
@@ -113,10 +134,7 @@ async function extractWithVertexAI(
       return null;
     }
 
-    console.log(`Using URL context tool for ${type} extraction: ${url}`);
-
     const prompt = generateUrlPrompt(type, url);
-    console.log('Generated prompt:', prompt.substring(0, 200) + '...');
 
     // Use URL context tool to allow the model to actually fetch the URL content
     const result = await model.generateContent({
@@ -144,10 +162,6 @@ async function extractWithVertexAI(
 
     // Handle RECITATION finish reason (AI thinks it's copying copyrighted content)
     if (finishReason === 'RECITATION' || responseText.length < 50) {
-      console.warn(
-        '⚠️ Response truncated due to recitation concerns, trying with different prompt...'
-      );
-
       try {
         // Try multiple different prompts to avoid recitation - ALL IN FINNISH
         const workaroundPrompts = [
@@ -212,34 +226,21 @@ Vastaa VAIN suomen kielellä ja omin sanoin.`,
 
             // Success if we get a complete response without recitation
             if (retryFinishReason !== 'RECITATION' && retryText.length > 50) {
-              console.log(`✅ Workaround strategy ${i + 1} successful`);
               return parseAIResponse(retryText);
             }
-          } catch (strategyError) {
+          } catch {
             continue; // Try next strategy
           }
         }
-      } catch (retryError) {
-        console.warn('All retry strategies failed:', retryError);
+      } catch {
+        // All retry strategies failed
       }
     }
 
     if (!responseText) {
-      console.error('No response text from Vertex AI');
       return null;
     }
 
-    // Check URL retrieval status
-    const urlMetadata = response_obj.candidates?.[0]?.urlContextMetadata;
-    if (urlMetadata?.urlMetadata) {
-      const successfulUrls = urlMetadata.urlMetadata.filter(
-        (meta: any) =>
-          meta.urlRetrievalStatus === 'URL_RETRIEVAL_STATUS_SUCCESS'
-      );
-      if (successfulUrls.length === 0) {
-        console.warn('⚠️ URL retrieval failed');
-      }
-    }
     return parseAIResponse(responseText);
   } catch (error) {
     console.error('Error in extractWithVertexAI:', error);
@@ -256,20 +257,19 @@ function parseAIResponse(responseText: string): ExtractedContent | null {
     const extractedData = JSON.parse(jsonText.trim());
 
     if (extractedData.error) {
-      console.log('AI could not extract content:', extractedData.error);
       return null;
     }
 
     // Validate that we have essential data
     if (!extractedData.name) {
-      console.log('Invalid content data from AI');
       return null;
     }
 
     return extractedData;
   } catch (parseError) {
-    console.error('Failed to parse AI response as JSON:', parseError);
-    console.log('Raw response:', responseText);
+    if (process.env.NODE_ENV !== 'production') {
+      console.error('Failed to parse AI response:', parseError, responseText);
+    }
     return null;
   }
 }

@@ -18,6 +18,8 @@ export function usePWA() {
   const [isInstalled, setIsInstalled] = useState(false);
 
   useEffect(() => {
+    if (typeof window === 'undefined') return;
+
     const checkIfInstalled = () => {
       const isStandalone = window.matchMedia(
         '(display-mode: standalone)'
@@ -28,53 +30,54 @@ export function usePWA() {
 
     checkIfInstalled();
 
-    if (typeof window !== 'undefined' && 'serviceWorker' in navigator) {
-      window.addEventListener('load', () => {
-        navigator.serviceWorker
-          .register('/sw.js')
-          .then(registration => {
-            console.log('SW registered: ', registration);
-
-            registration.addEventListener('updatefound', () => {
-              const newWorker = registration.installing;
-              if (newWorker) {
-                newWorker.addEventListener('statechange', () => {
+    const registerSW = () => {
+      navigator.serviceWorker
+        .register('/sw.js')
+        .then(registration => {
+          registration.addEventListener('updatefound', () => {
+            const newWorker = registration.installing;
+            if (newWorker) {
+              newWorker.addEventListener('statechange', () => {
+                if (
+                  newWorker.state === 'installed' &&
+                  navigator.serviceWorker.controller
+                ) {
                   if (
-                    newWorker.state === 'installed' &&
-                    navigator.serviceWorker.controller
+                    confirm(
+                      'Uusi versio on saatavilla! Haluatko päivittää sivun?'
+                    )
                   ) {
-                    console.log('New content available, please refresh.');
-                    if (
-                      confirm(
-                        'Uusi versio on saatavilla! Haluatko päivittää sivun?'
-                      )
-                    ) {
-                      newWorker.postMessage({ type: 'SKIP_WAITING' });
-                      window.location.reload();
-                    }
+                    newWorker.postMessage({ type: 'SKIP_WAITING' });
+                    window.location.reload();
                   }
-                });
-              }
-            });
-          })
-          .catch(registrationError => {
-            console.log('SW registration failed: ', registrationError);
+                }
+              });
+            }
           });
-      });
+        })
+        .catch(() => {
+          // SW registration failed - app works without PWA
+        });
+    };
+
+    if ('serviceWorker' in navigator) {
+      if (document.readyState === 'complete') {
+        registerSW();
+      } else {
+        window.addEventListener('load', registerSW);
+      }
     }
 
     const handleBeforeInstallPrompt = (e: Event) => {
       e.preventDefault();
       setDeferredPrompt(e as BeforeInstallPromptEvent);
       setIsInstallable(true);
-      console.log('PWA install prompt available');
     };
 
     const handleAppInstalled = () => {
       setDeferredPrompt(null);
       setIsInstallable(false);
       setIsInstalled(true);
-      console.log('PWA was installed');
     };
 
     window.addEventListener('beforeinstallprompt', handleBeforeInstallPrompt);
@@ -94,13 +97,7 @@ export function usePWA() {
 
     try {
       await deferredPrompt.prompt();
-      const { outcome } = await deferredPrompt.userChoice;
-
-      if (outcome === 'accepted') {
-        console.log('User accepted the install prompt');
-      } else {
-        console.log('User dismissed the install prompt');
-      }
+      await deferredPrompt.userChoice;
 
       setDeferredPrompt(null);
       setIsInstallable(false);

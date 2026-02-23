@@ -22,6 +22,7 @@ import {
 } from 'lucide-react';
 import { Recipe } from '@/types';
 import { useColorModeValue } from '@/components/ui/color-mode';
+import { formatRecipeDate } from '@/lib/firestore';
 import { getCategoryColor } from '@/lib/categoryColors';
 
 interface RecipeViewerProps {
@@ -166,7 +167,8 @@ export default function RecipeViewer({
             <HStack gap={2}>
               <Calendar size={18} color="gray" />
               <Text fontSize="sm" color="gray.600">
-                Lisätty {recipe.createdAt.toDate().toLocaleDateString('fi-FI')}
+                Lisätty{' '}
+                {formatRecipeDate(recipe.createdAt).toLocaleDateString('fi-FI')}
               </Text>
             </HStack>
           </HStack>

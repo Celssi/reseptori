@@ -1,12 +1,13 @@
 'use client';
 
-import { useState, useEffect, Suspense } from 'react';
+import { useState, useEffect, useCallback, Suspense } from 'react';
 import { Box, Spinner, Center } from '@chakra-ui/react';
 import { useSearchParams, useRouter } from 'next/navigation';
 import { useAuth } from '@/context/AuthContext';
 import { Recipe, ViewMode } from '@/types';
 import { usePWA } from '@/hooks/usePWA';
 import { getRecipe, getAllRecipes } from '@/lib/firestore';
+import { toaster } from '@/components/ui/toaster';
 import LoginPage from '@/components/LoginPage';
 import AppHeader from '@/components/AppHeader';
 import RecipesList from '@/components/RecipesList';
@@ -35,25 +36,28 @@ function HomeContent() {
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('');
   const [availableCategories, setAvailableCategories] = useState<string[]>([]);
+  const [listRefreshTrigger, setListRefreshTrigger] = useState(0);
 
   const { isInstallable, installPWA } = usePWA();
-  const handleViewChange = (view: ViewMode, recipeId?: string) => {
-    const params = new URLSearchParams(searchParams.toString());
-    if (view === 'list') {
-      // Remove view and recipe parameters for the default view to keep URL clean
-      params.delete('view');
-      params.delete('recipe');
-    } else {
-      params.set('view', view);
-      if (recipeId) {
-        params.set('recipe', recipeId);
-      } else {
+  const handleViewChange = useCallback(
+    (view: ViewMode, recipeId?: string) => {
+      const params = new URLSearchParams(searchParams.toString());
+      if (view === 'list') {
+        params.delete('view');
         params.delete('recipe');
+      } else {
+        params.set('view', view);
+        if (recipeId) {
+          params.set('recipe', recipeId);
+        } else {
+          params.delete('recipe');
+        }
       }
-    }
-    const newUrl = params.toString() ? `/?${params.toString()}` : '/';
-    router.push(newUrl);
-  };
+      const newUrl = params.toString() ? `/?${params.toString()}` : '/';
+      router.push(newUrl);
+    },
+    [router, searchParams]
+  );
 
   useEffect(() => {
     setViewMode(getViewFromUrl());
@@ -70,16 +74,13 @@ function HomeContent() {
           if (recipe) {
             setSelectedRecipe(recipe);
           } else {
-            // Recipe not found, redirect to list
             handleViewChange('list');
           }
         } catch (error) {
           console.error('Error loading recipe:', error);
-          // Redirect to list on error
           handleViewChange('list');
         }
       } else if (currentView === 'list') {
-        // Clear selected recipe when going to list view
         setSelectedRecipe(null);
       }
     };
@@ -87,7 +88,7 @@ function HomeContent() {
     if (user) {
       loadRecipeFromUrl();
     }
-  }, [searchParams, user]);
+  }, [searchParams, user, handleViewChange]);
 
   // Load available categories from existing recipes
   useEffect(() => {
@@ -135,8 +136,9 @@ function HomeContent() {
     handleViewChange('viewer', recipe.id);
   };
 
-  const handleSaveRecipe = (recipe: Recipe) => {
+  const handleSaveRecipe = (_recipe?: Recipe) => {
     setSelectedRecipe(null);
+    setListRefreshTrigger(prev => prev + 1);
     handleViewChange('list');
   };
 
@@ -181,34 +183,37 @@ function HomeContent() {
             markdown += `**Annokset:** ${recipe.servings} henkilöä\n\n`;
           }
 
-          markdown += `**Ainekset:**\n\n`;
-          recipe.ingredients.forEach(ingredient => {
-            markdown += `- ${ingredient}\n`;
-          });
-          markdown += '\n';
-
           if (recipe.components && recipe.components.length > 0) {
             markdown += `**Osat:**\n\n`;
             recipe.components.forEach(component => {
               markdown += `#### ${component.name}\n\n`;
               markdown += `**Ainekset:**\n\n`;
-              component.ingredients.forEach(ingredient => {
+              (component.ingredients ?? []).forEach(ingredient => {
                 markdown += `- ${ingredient}\n`;
               });
               markdown += '\n';
               markdown += `**Valmistus:**\n\n`;
-              component.steps.forEach((step, index) => {
+              (component.steps ?? []).forEach((step, index) => {
                 markdown += `${index + 1}. ${step}\n`;
               });
               markdown += '\n';
             });
+          } else {
+            if ((recipe.ingredients ?? []).length > 0) {
+              markdown += `**Ainekset:**\n\n`;
+              recipe.ingredients.forEach(ingredient => {
+                markdown += `- ${ingredient}\n`;
+              });
+              markdown += '\n';
+            }
+            if ((recipe.steps ?? []).length > 0) {
+              markdown += `**Valmistus:**\n\n`;
+              recipe.steps.forEach((step, index) => {
+                markdown += `${index + 1}. ${step}\n`;
+              });
+              markdown += '\n';
+            }
           }
-
-          markdown += `**Valmistus:**\n\n`;
-          recipe.steps.forEach((step, index) => {
-            markdown += `${index + 1}. ${step}\n`;
-          });
-          markdown += '\n';
 
           if (recipe.notes) {
             markdown += `**Muistiinpanot:**\n\n${recipe.notes}\n\n`;
@@ -228,8 +233,17 @@ function HomeContent() {
       link.click();
       document.body.removeChild(link);
       URL.revokeObjectURL(url);
+
+      toaster.success({
+        title: 'Vienti onnistui',
+        description: 'Reseptit ladattiin tiedostoon.',
+      });
     } catch (error) {
       console.error('Error exporting recipes:', error);
+      toaster.error({
+        title: 'Vienti epäonnistui',
+        description: 'Reseptien vienti epäonnistui. Yritä uudelleen.',
+      });
     }
   };
 
@@ -242,6 +256,7 @@ function HomeContent() {
             selectedCategory={selectedCategory}
             onEditRecipe={handleEditRecipe}
             onViewRecipe={handleViewRecipe}
+            refreshTrigger={listRefreshTrigger}
           />
         );
       case 'editor':
@@ -267,6 +282,7 @@ function HomeContent() {
             selectedCategory={selectedCategory}
             onEditRecipe={handleEditRecipe}
             onViewRecipe={handleViewRecipe}
+            refreshTrigger={listRefreshTrigger}
           />
         );
     }

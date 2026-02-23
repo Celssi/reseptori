@@ -20,6 +20,7 @@ import { useState, useEffect } from 'react';
 import { Plus, X, Save, ArrowLeft, Link, Download, Layers } from 'lucide-react';
 import { Recipe, RecipeComponent } from '@/types';
 import { createRecipe, updateRecipe } from '@/lib/firestore';
+import { auth } from '@/lib/firebase';
 import { useAuth } from '@/context/AuthContext';
 import { toaster } from '@/components/ui/toaster';
 import { getSectionColor } from '@/lib/categoryColors';
@@ -59,6 +60,7 @@ export default function RecipeEditor({
   const [components, setComponents] = useState<RecipeComponent[]>([]);
   const [isMultiComponent, setIsMultiComponent] = useState(false);
   const [notes, setNotes] = useState('');
+  const [servings, setServings] = useState<number | ''>('');
   const [loading, setLoading] = useState(false);
   const [scrapingUrl, setScrapingUrl] = useState('');
   const [scrapingLoading, setScrapingLoading] = useState(false);
@@ -79,6 +81,7 @@ export default function RecipeEditor({
       setIngredients(recipe.ingredients.length > 0 ? recipe.ingredients : ['']);
       setSteps(recipe.steps.length > 0 ? recipe.steps : ['']);
       setNotes(recipe.notes || '');
+      setServings(recipe.servings ?? '');
 
       // Check if recipe has components
       if (recipe.components && recipe.components.length > 0) {
@@ -295,11 +298,21 @@ export default function RecipeEditor({
     setScrapingLoading(true);
 
     try {
-      // Use Vertex AI for intelligent extraction
+      const token = await auth.currentUser?.getIdToken();
+      if (!token) {
+        setScrapingLoading(false);
+        toaster.error({
+          title: 'Virhe',
+          description: 'Kirjautuminen vaaditaan. Kirjaudu sisään uudelleen.',
+        });
+        return;
+      }
+
       const response = await fetch('/api/scrape', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
         },
         body: JSON.stringify({ url: scrapingUrl }),
       });
@@ -316,6 +329,7 @@ export default function RecipeEditor({
       setName(scrapedRecipe.name);
       setCategory(scrapedRecipe.category || 'Leivonnaiset');
       setNotes(scrapedRecipe.notes || '');
+      setServings(scrapedRecipe.servings ?? '');
 
       // Check if scraped recipe has components
       if (scrapedRecipe.components && scrapedRecipe.components.length > 0) {
@@ -325,11 +339,13 @@ export default function RecipeEditor({
         setSteps(['']);
       } else {
         setIngredients(
-          scrapedRecipe.ingredients.length > 0
+          (scrapedRecipe.ingredients?.length ?? 0) > 0
             ? scrapedRecipe.ingredients
             : ['']
         );
-        setSteps(scrapedRecipe.steps.length > 0 ? scrapedRecipe.steps : ['']);
+        setSteps(
+          (scrapedRecipe.steps?.length ?? 0) > 0 ? scrapedRecipe.steps : ['']
+        );
         setComponents([]);
         setIsMultiComponent(false);
       }
@@ -366,6 +382,7 @@ export default function RecipeEditor({
         category: category.trim(),
         notes: notes.trim() || undefined,
         createdBy: user?.uid || '',
+        servings: typeof servings === 'number' ? servings : undefined,
       };
 
       if (isMultiComponent) {
@@ -398,8 +415,6 @@ export default function RecipeEditor({
           delete recipeData[key];
         }
       });
-
-      console.log('Final recipe data to save:', Object.keys(recipeData));
 
       let savedRecipe: Recipe;
 
@@ -680,6 +695,26 @@ export default function RecipeEditor({
                       }
                     }}
                     placeholder="Esim. Mummin pannukakut"
+                    size={{ base: 'md', md: 'lg' }}
+                    borderColor="gray.300"
+                    _focus={{
+                      borderColor: 'orange.400',
+                      boxShadow: '0 0 0 1px orange.400',
+                    }}
+                  />
+                </Field>
+              </GridItem>
+              <GridItem colSpan={{ base: 1, md: 1 }} w="full">
+                <Field label="Annokset" optionalText="(valinnainen)">
+                  <Input
+                    type="number"
+                    min={1}
+                    value={servings}
+                    onChange={e => {
+                      const val = e.target.value;
+                      setServings(val === '' ? '' : parseInt(val, 10) || '');
+                    }}
+                    placeholder="Esim. 4"
                     size={{ base: 'md', md: 'lg' }}
                     borderColor="gray.300"
                     _focus={{
