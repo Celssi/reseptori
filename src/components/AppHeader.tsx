@@ -21,7 +21,6 @@ import {
   Download,
   Search,
   Plus,
-  Filter,
   FileDown,
 } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
@@ -40,6 +39,7 @@ import {
   MenuItem,
 } from '@/components/ui/menu';
 import { Avatar } from '@/components/ui/avatar';
+import { CategoryFilterSelect } from '@/components/CategoryFilterSelect';
 
 interface AppHeaderProps {
   onAddRecipe?: () => void;
@@ -96,16 +96,6 @@ export default function AppHeader({
       ? availableCategories.sort()
       : defaultCategories;
 
-  const renderCategoryOptions = () => (
-    <>
-      {categoriesToShow.map(category => (
-        <option key={category} value={category}>
-          {category}
-        </option>
-      ))}
-    </>
-  );
-
   const handleSignOut = async () => {
     try {
       await signOut();
@@ -158,53 +148,11 @@ export default function AppHeader({
                     <Search size={16} />
                   </Box>
                 </Box>
-                <Box position="relative" minW="180px">
-                  <select
-                    value={selectedCategory}
-                    onChange={e => onCategoryFilter?.(e.target.value)}
-                    style={{
-                      width: '100%',
-                      height: '2.5rem',
-                      paddingLeft: '2.5rem',
-                      paddingRight: '3rem',
-                      borderRadius: '0.375rem',
-                      borderWidth: '1px',
-                      borderColor: '#D1D5DB',
-                      backgroundColor: 'white',
-                      fontSize: '0.875rem',
-                      color: selectedCategory ? 'black' : '#9CA3AF',
-                      outline: 'none',
-                      appearance: 'none',
-                      backgroundImage: `url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%236b7280' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='m6 8 4 4 4-4'/%3e%3c/svg%3e")`,
-                      backgroundPosition: 'right 0.5rem center',
-                      backgroundRepeat: 'no-repeat',
-                      backgroundSize: '1.5em 1.5em',
-                    }}
-                    onFocus={e => {
-                      e.target.style.borderColor = '#60A5FA';
-                      e.target.style.boxShadow = '0 0 0 1px #60A5FA';
-                    }}
-                    onBlur={e => {
-                      e.target.style.borderColor = '#D1D5DB';
-                      e.target.style.boxShadow = 'none';
-                    }}
-                  >
-                    <option value="" style={{ color: '#9CA3AF' }}>
-                      Kaikki kategoriat
-                    </option>
-                    {renderCategoryOptions()}
-                  </select>
-                  <Box
-                    position="absolute"
-                    left={3}
-                    top="50%"
-                    transform="translateY(-50%)"
-                    color="gray.400"
-                    pointerEvents="none"
-                  >
-                    <Filter size={16} />
-                  </Box>
-                </Box>
+                <CategoryFilterSelect
+                  value={selectedCategory}
+                  onChange={v => onCategoryFilter?.(v)}
+                  categories={categoriesToShow}
+                />
               </HStack>
             )}
 
@@ -215,7 +163,12 @@ export default function AppHeader({
                   Lisää Resepti
                 </Button>
 
-                <Button onClick={onExportRecipes} size="sm" variant="outline">
+                <Button
+                  onClick={onExportRecipes}
+                  size="sm"
+                  variant="outline"
+                  colorPalette="gray"
+                >
                   <FileDown size={16} />
                   Vie Reseptit
                 </Button>
@@ -224,7 +177,7 @@ export default function AppHeader({
                   <Button
                     onClick={onInstall}
                     size="sm"
-                    colorPalette="blue"
+                    colorPalette="gray"
                     variant="outline"
                   >
                     <Download size={16} />
@@ -292,53 +245,13 @@ export default function AppHeader({
                   <Search size={16} />
                 </Box>
               </Box>
-              <Box position="relative" w="full">
-                <select
-                  value={selectedCategory}
-                  onChange={e => onCategoryFilter?.(e.target.value)}
-                  style={{
-                    width: '100%',
-                    height: '2.5rem',
-                    paddingLeft: '2.5rem',
-                    paddingRight: '3rem',
-                    borderRadius: '0.375rem',
-                    borderWidth: '1px',
-                    borderColor: '#D1D5DB',
-                    backgroundColor: 'white',
-                    fontSize: '0.875rem',
-                    color: selectedCategory ? 'black' : '#9CA3AF',
-                    outline: 'none',
-                    appearance: 'none',
-                    backgroundImage: `url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%236b7280' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='m6 8 4 4 4-4'/%3e%3c/svg%3e")`,
-                    backgroundPosition: 'right 0.5rem center',
-                    backgroundRepeat: 'no-repeat',
-                    backgroundSize: '1.5em 1.5em',
-                  }}
-                  onFocus={e => {
-                    e.target.style.borderColor = '#60A5FA';
-                    e.target.style.boxShadow = '0 0 0 1px #60A5FA';
-                  }}
-                  onBlur={e => {
-                    e.target.style.borderColor = '#D1D5DB';
-                    e.target.style.boxShadow = 'none';
-                  }}
-                >
-                  <option value="" style={{ color: '#9CA3AF' }}>
-                    Kaikki kategoriat
-                  </option>
-                  {renderCategoryOptions()}
-                </select>
-                <Box
-                  position="absolute"
-                  left={3}
-                  top="50%"
-                  transform="translateY(-50%)"
-                  color="gray.400"
-                  pointerEvents="none"
-                >
-                  <Filter size={16} />
-                </Box>
-              </Box>
+              <CategoryFilterSelect
+                w="full"
+                minW="unset"
+                value={selectedCategory}
+                onChange={v => onCategoryFilter?.(v)}
+                categories={categoriesToShow}
+              />
             </VStack>
           )}
         </Container>
@@ -399,6 +312,7 @@ export default function AppHeader({
                 justifyContent="flex-start"
                 size="md"
                 variant="outline"
+                colorPalette="gray"
               >
                 <FileDown size={16} />
                 Vie Reseptit
@@ -413,7 +327,7 @@ export default function AppHeader({
                   w="full"
                   justifyContent="flex-start"
                   size="md"
-                  colorPalette="blue"
+                  colorPalette="gray"
                   variant="outline"
                   mt={4}
                 >

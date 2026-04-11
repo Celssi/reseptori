@@ -13,6 +13,7 @@ import AppHeader from '@/components/AppHeader';
 import RecipesList from '@/components/RecipesList';
 import RecipeEditor from '@/components/RecipeEditor';
 import RecipeViewer from '@/components/RecipeViewer';
+import { AnimatePresence, motion } from 'motion/react';
 
 function HomeContent() {
   const { user, loading, isAllowedUser } = useAuth();
@@ -302,7 +303,17 @@ function HomeContent() {
         showSearch={viewMode === 'list'}
         onExportRecipes={handleExportRecipes}
       />
-      {renderView()}
+      <AnimatePresence mode="wait">
+        <motion.div
+          key={viewMode}
+          initial={{ opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: -8 }}
+          transition={{ duration: 0.2 }}
+        >
+          {renderView()}
+        </motion.div>
+      </AnimatePresence>
     </Box>
   );
 }

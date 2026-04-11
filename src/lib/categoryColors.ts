@@ -81,18 +81,7 @@ export function getCategoryColor(category: string): ColorPalette {
  * Maps the category color to appropriate section colors
  */
 export function getSectionColor(
-  section: 'basic' | 'ingredients' | 'steps' | 'notes'
+  _section: 'basic' | 'ingredients' | 'steps' | 'notes'
 ): ColorPalette {
-  switch (section) {
-    case 'basic':
-      return 'orange';
-    case 'ingredients':
-      return 'green';
-    case 'steps':
-      return 'blue';
-    case 'notes':
-      return 'purple';
-    default:
-      return 'gray';
-  }
+  return 'orange';
 }

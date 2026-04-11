@@ -8,6 +8,7 @@ import {
   Textarea,
   VStack,
   HStack,
+  Flex,
   IconButton,
   Text,
   Card,
@@ -24,23 +25,16 @@ import { auth } from '@/lib/firebase';
 import { useAuth } from '@/context/AuthContext';
 import { toaster } from '@/components/ui/toaster';
 import { getSectionColor } from '@/lib/categoryColors';
+import { RECIPE_CATEGORIES } from '@/lib/recipeCategories';
+import { useColorModeValue } from '@/components/ui/color-mode';
 
-const RECIPE_CATEGORIES = [
-  'Alkuruoat',
-  'Jälkiruuat',
-  'Kastikkeet',
-  'Keitot',
-  'Leivonnaiset',
-  'Leivät',
-  'Lisukkeet',
-  'Muut taikinat',
-  'Naposteltavat',
-  'Pataruuat',
-  'Puurot',
-  'Salaatit',
-  'Smoothiet ja juomat',
-  'Uuniruuat',
-].sort();
+const sectionCardProps = {
+  boxShadow: 'md' as const,
+  borderWidth: 1,
+  borderColor: 'gray.200',
+  borderLeftWidth: '3px',
+  borderLeftColor: 'orange.400',
+};
 
 interface RecipeEditorProps {
   recipe?: Recipe | null;
@@ -73,6 +67,11 @@ export default function RecipeEditor({
     components?: string;
   }>({});
   const { user } = useAuth();
+  const stickyBarBg = useColorModeValue(
+    'rgba(255,255,255,0.92)',
+    'rgba(26,32,44,0.92)'
+  );
+  const stickyBarBorder = useColorModeValue('gray.200', 'gray.600');
 
   useEffect(() => {
     if (recipe) {
@@ -285,12 +284,23 @@ export default function RecipeEditor({
       return;
     }
 
+    let parsedScrapeUrl: URL;
     try {
-      new URL(scrapingUrl);
+      parsedScrapeUrl = new URL(scrapingUrl);
     } catch {
       toaster.error({
         title: 'Virhe',
         description: 'Anna kelvollinen URL-osoite.',
+      });
+      return;
+    }
+    if (
+      parsedScrapeUrl.protocol !== 'http:' &&
+      parsedScrapeUrl.protocol !== 'https:'
+    ) {
+      toaster.error({
+        title: 'Virhe',
+        description: 'Käytä http- tai https-osoitetta.',
       });
       return;
     }
@@ -324,12 +334,38 @@ export default function RecipeEditor({
       }
 
       const scrapedRecipe = data.recipe;
+      if (!scrapedRecipe || typeof scrapedRecipe !== 'object') {
+        throw new Error('Reseptin lataaminen epäonnistui');
+      }
+      if (
+        typeof scrapedRecipe.name !== 'string' ||
+        !scrapedRecipe.name.trim()
+      ) {
+        throw new Error('Reseptin lataaminen epäonnistui');
+      }
+
+      const normalizedServings = ((): number | '' => {
+        const v = scrapedRecipe.servings;
+        if (v === null || v === undefined || v === '') {
+          return '';
+        }
+        if (typeof v === 'number' && Number.isFinite(v) && v >= 1) {
+          return Math.floor(v);
+        }
+        if (typeof v === 'string') {
+          const n = parseInt(v.trim(), 10);
+          if (Number.isFinite(n) && n >= 1) {
+            return n;
+          }
+        }
+        return '';
+      })();
 
       // Update form with scraped data
       setName(scrapedRecipe.name);
       setCategory(scrapedRecipe.category || 'Leivonnaiset');
       setNotes(scrapedRecipe.notes || '');
-      setServings(scrapedRecipe.servings ?? '');
+      setServings(normalizedServings);
 
       // Check if scraped recipe has components
       if (scrapedRecipe.components && scrapedRecipe.components.length > 0) {
@@ -449,7 +485,12 @@ export default function RecipeEditor({
   };
 
   return (
-    <Container maxW="5xl" py={{ base: 4, md: 8 }} px={{ base: 4, md: 6 }}>
+    <Container
+      maxW="5xl"
+      py={{ base: 4, md: 8 }}
+      px={{ base: 4, md: 6 }}
+      pb={{ base: 24, md: 8 }}
+    >
       <VStack gap={{ base: 4, md: 8 }} align="stretch">
         <Card.Root
           bg="gradient-to-r"
@@ -666,7 +707,7 @@ export default function RecipeEditor({
           </Card.Root>
         )}
 
-        <Card.Root boxShadow="md" borderWidth={1} borderColor="gray.200">
+        <Card.Root {...sectionCardProps}>
           <Card.Header pb={4}>
             <HStack gap={2} align="center">
               <Badge
@@ -777,16 +818,14 @@ export default function RecipeEditor({
 
         {/* Multi-component toggle */}
         <Card.Root
-          boxShadow="md"
-          borderWidth={1}
-          borderColor="purple.200"
+          {...sectionCardProps}
           bg="gradient-to-r"
-          gradientFrom="purple.50"
-          gradientTo="pink.50"
+          gradientFrom="orange.50"
+          gradientTo="gray.50"
         >
           <Card.Header pb={4}>
             <HStack gap={2} align="center">
-              <Badge colorPalette="purple" variant="subtle" px={3} py={1}>
+              <Badge colorPalette="orange" variant="subtle" px={3} py={1}>
                 <Layers size={14} />
                 Reseptin tyyppi
               </Badge>
@@ -806,7 +845,7 @@ export default function RecipeEditor({
                 <Button
                   onClick={toggleMultiComponent}
                   variant={isMultiComponent ? 'solid' : 'outline'}
-                  colorPalette="purple"
+                  colorPalette="orange"
                   size="sm"
                   w="full"
                 >
@@ -829,7 +868,7 @@ export default function RecipeEditor({
                 <Button
                   onClick={toggleMultiComponent}
                   variant={isMultiComponent ? 'solid' : 'outline'}
-                  colorPalette="purple"
+                  colorPalette="orange"
                   size="sm"
                   flexShrink={0}
                 >
@@ -855,10 +894,16 @@ export default function RecipeEditor({
 
         {!isMultiComponent && (
           <>
-            <Card.Root boxShadow="md" borderWidth={1} borderColor="gray.200">
+            <Card.Root {...sectionCardProps}>
               <Card.Header pb={4}>
-                <HStack justify="space-between" align="center">
-                  <HStack gap={2} align="center">
+                <Flex
+                  direction={{ base: 'column', sm: 'row' }}
+                  align={{ base: 'stretch', sm: 'center' }}
+                  justify="space-between"
+                  gap={3}
+                  w="full"
+                >
+                  <HStack gap={2} align="center" flexWrap="wrap" minW={0}>
                     <Badge
                       colorPalette={getSectionColor('ingredients')}
                       variant="subtle"
@@ -877,13 +922,15 @@ export default function RecipeEditor({
                     size="sm"
                     onClick={addIngredient}
                     variant="outline"
-                    colorPalette="green"
+                    colorPalette="orange"
                     boxShadow="sm"
+                    flexShrink={0}
+                    w={{ base: 'full', sm: 'auto' }}
                   >
                     <Plus size={16} />
                     Lisää ainesosa
                   </Button>
-                </HStack>
+                </Flex>
               </Card.Header>
               <Card.Body pt={0}>
                 <VStack gap={4} align="stretch">
@@ -894,12 +941,15 @@ export default function RecipeEditor({
                     {ingredients.map((ingredient, index) => (
                       <HStack
                         key={index}
-                        gap={3}
-                        p={3}
+                        gap={2}
+                        p={{ base: 2, md: 3 }}
                         bg="gray.50"
                         borderRadius="lg"
                         borderWidth={1}
                         borderColor="gray.200"
+                        align="center"
+                        w="full"
+                        minW={0}
                       >
                         <Box
                           minW={8}
@@ -912,36 +962,42 @@ export default function RecipeEditor({
                           justifyContent="center"
                           fontSize="sm"
                           fontWeight="semibold"
+                          flexShrink={0}
                         >
                           {index + 1}
                         </Box>
-                        <Input
-                          value={ingredient}
-                          onChange={e => {
-                            updateIngredient(index, e.target.value);
-                            if (errors.ingredients) {
-                              setErrors(prev => ({
-                                ...prev,
-                                ingredients: undefined,
-                              }));
-                            }
-                          }}
-                          placeholder={`Esim. 2 dl vehnäjauhoja`}
-                          size="lg"
-                          bg="white"
-                          borderColor="gray.300"
-                          _focus={{
-                            borderColor: 'green.400',
-                            boxShadow: '0 0 0 1px green.400',
-                          }}
-                        />
+                        <Box flex={1} minW={0}>
+                          <Input
+                            value={ingredient}
+                            onChange={e => {
+                              updateIngredient(index, e.target.value);
+                              if (errors.ingredients) {
+                                setErrors(prev => ({
+                                  ...prev,
+                                  ingredients: undefined,
+                                }));
+                              }
+                            }}
+                            placeholder={`Esim. 2 dl vehnäjauhoja`}
+                            size={{ base: 'md', md: 'lg' }}
+                            w="full"
+                            minW={0}
+                            bg="white"
+                            borderColor="gray.300"
+                            _focus={{
+                              borderColor: 'green.400',
+                              boxShadow: '0 0 0 1px green.400',
+                            }}
+                          />
+                        </Box>
                         {ingredients.length > 1 && (
                           <IconButton
                             onClick={() => removeIngredient(index)}
                             variant="ghost"
                             colorPalette="red"
                             aria-label="Poista ainesosa"
-                            size="lg"
+                            size={{ base: 'md', md: 'lg' }}
+                            flexShrink={0}
                           >
                             <X size={18} />
                           </IconButton>
@@ -953,15 +1009,16 @@ export default function RecipeEditor({
               </Card.Body>
             </Card.Root>
 
-            <Card.Root boxShadow="md" borderWidth={1} borderColor="gray.200">
+            <Card.Root {...sectionCardProps}>
               <Card.Header pb={4}>
-                <HStack
+                <Flex
+                  direction={{ base: 'column', sm: 'row' }}
+                  align={{ base: 'stretch', sm: 'center' }}
                   justify="space-between"
-                  align="center"
-                  wrap="wrap"
-                  gap={2}
+                  gap={3}
+                  w="full"
                 >
-                  <HStack gap={2} align="center" wrap="wrap">
+                  <HStack gap={2} align="center" flexWrap="wrap" minW={0}>
                     <Badge
                       colorPalette={getSectionColor('steps')}
                       variant="subtle"
@@ -977,12 +1034,13 @@ export default function RecipeEditor({
                     )}
                   </HStack>
                   <Button
-                    size={{ base: 'xs', md: 'sm' }}
+                    size="sm"
                     onClick={addStep}
                     variant="outline"
-                    colorPalette="blue"
+                    colorPalette="orange"
                     boxShadow="sm"
                     flexShrink={0}
+                    w={{ base: 'full', sm: 'auto' }}
                   >
                     <Plus size={16} />
                     <Text display={{ base: 'none', sm: 'inline' }}>
@@ -990,7 +1048,7 @@ export default function RecipeEditor({
                     </Text>
                     <Text display={{ base: 'inline', sm: 'none' }}>Lisää</Text>
                   </Button>
-                </HStack>
+                </Flex>
               </Card.Header>
               <Card.Body pt={0}>
                 <VStack gap={4} align="stretch">
@@ -1013,7 +1071,7 @@ export default function RecipeEditor({
                           align="stretch"
                           w="full"
                         >
-                          <HStack gap={{ base: 3, md: 4 }} align="center">
+                          <HStack gap={2} align="center" w="full" minW={0}>
                             <Box
                               minW={{ base: 8, md: 10 }}
                               h={{ base: 8, md: 10 }}
@@ -1034,6 +1092,7 @@ export default function RecipeEditor({
                               fontWeight="semibold"
                               color="gray.700"
                               flex={1}
+                              minW={0}
                             >
                               Vaihe {index + 1}
                             </Text>
@@ -1043,14 +1102,14 @@ export default function RecipeEditor({
                                 variant="ghost"
                                 colorPalette="red"
                                 aria-label="Poista vaihe"
-                                size={{ base: 'sm', md: 'md' }}
+                                size={{ base: 'md', md: 'md' }}
                                 flexShrink={0}
                               >
                                 <X size={16} />
                               </IconButton>
                             )}
                           </HStack>
-                          <Box w="full">
+                          <Box w="full" minW={0}>
                             <Textarea
                               value={step}
                               onChange={e => {
@@ -1065,12 +1124,15 @@ export default function RecipeEditor({
                               placeholder="Kuvaile tarkasti mitä tässä vaiheessa tehdään..."
                               minH={{ base: '120px', md: '100px' }}
                               resize="vertical"
+                              w="full"
+                              maxW="100%"
                               bg="white"
                               borderColor="gray.300"
                               fontSize={{ base: 'md', md: 'md' }}
                               lineHeight={{ base: '1.6', md: '1.5' }}
-                              px={{ base: 4, md: 3 }}
+                              px={{ base: 3, md: 3 }}
                               py={{ base: 3, md: 2 }}
+                              wordBreak="break-word"
                               _focus={{
                                 borderColor: 'blue.400',
                                 boxShadow: '0 0 0 1px blue.400',
@@ -1089,156 +1151,209 @@ export default function RecipeEditor({
 
         {/* Multi-component sections */}
         {isMultiComponent && (
-          <Card.Root boxShadow="md" borderWidth={1} borderColor="gray.200">
+          <Card.Root {...sectionCardProps} overflow="hidden">
             <Card.Header pb={4}>
-              <HStack justify="space-between" align="center">
-                <HStack gap={2} align="center">
-                  <Badge colorPalette="purple" variant="subtle" px={3} py={1}>
+              <Flex
+                direction={{ base: 'column', sm: 'row' }}
+                align={{ base: 'stretch', sm: 'center' }}
+                justify="space-between"
+                gap={3}
+                w="full"
+              >
+                <Badge
+                  colorPalette="orange"
+                  variant="subtle"
+                  px={3}
+                  py={1}
+                  alignSelf={{ base: 'flex-start', sm: 'center' }}
+                  flexShrink={0}
+                >
+                  <HStack gap={1}>
                     <Layers size={14} />
-                    Reseptin komponentit
-                  </Badge>
-                </HStack>
+                    <Text as="span">Reseptin komponentit</Text>
+                  </HStack>
+                </Badge>
                 <Button
                   size="sm"
                   onClick={addComponent}
                   variant="outline"
-                  colorPalette="purple"
+                  colorPalette="orange"
                   boxShadow="sm"
+                  w={{ base: 'full', sm: 'auto' }}
+                  flexShrink={0}
                 >
                   <Plus size={16} />
                   Lisää komponentti
                 </Button>
-              </HStack>
+              </Flex>
             </Card.Header>
-            <Card.Body pt={0}>
-              <VStack gap={6} align="stretch">
+            <Card.Body pt={0} overflow="hidden">
+              <VStack gap={{ base: 4, md: 6 }} align="stretch" w="full">
                 {components.length === 0 && (
                   <Text fontSize="sm" color="gray.500" fontStyle="italic">
-                    Lisää ensimmäinen komponentti (esim. "Kakku", "Toffeetäyte")
+                    Lisää ensimmäinen komponentti (esim. &quot;Kakku&quot;,
+                    &quot;Toffeetäyte&quot;)
                   </Text>
                 )}
                 {components.map((component, componentIndex) => (
                   <Box
                     key={componentIndex}
-                    p={5}
+                    p={{ base: 3, md: 5 }}
                     bg="gradient-to-r"
-                    gradientFrom="purple.25"
-                    gradientTo="pink.25"
+                    gradientFrom="orange.50"
+                    gradientTo="gray.50"
                     borderRadius="xl"
-                    borderWidth={2}
-                    borderColor="purple.200"
+                    borderWidth={{ base: 1, md: 2 }}
+                    borderColor="orange.200"
                     position="relative"
+                    w="full"
+                    minW={0}
+                    overflow="hidden"
                   >
-                    <VStack gap={5} align="stretch">
-                      {/* Component header */}
-                      <HStack justify="space-between" align="center">
-                        <HStack gap={3} flex={1}>
-                          <Box
-                            minW={8}
-                            h={8}
-                            bg="purple.100"
-                            color="purple.700"
-                            borderRadius="full"
-                            display="flex"
-                            alignItems="center"
-                            justifyContent="center"
-                            fontSize="sm"
-                            fontWeight="bold"
-                            flexShrink={0}
-                          >
-                            {componentIndex + 1}
-                          </Box>
-                          <Field label="Komponentin nimi" flex={1}>
-                            <Input
-                              value={component.name}
-                              onChange={e =>
-                                updateComponentName(
-                                  componentIndex,
-                                  e.target.value
-                                )
-                              }
-                              placeholder="Esim. Kakku, Toffeetäyte, Kuorrute"
-                              size="lg"
-                              bg="white"
-                              borderColor="purple.300"
-                              _focus={{
-                                borderColor: 'purple.400',
-                                boxShadow: '0 0 0 1px purple.400',
-                              }}
-                            />
+                    <VStack gap={{ base: 4, md: 5 }} align="stretch" w="full">
+                      <Flex
+                        direction={{ base: 'column', md: 'row' }}
+                        gap={3}
+                        align={{ base: 'stretch', md: 'flex-start' }}
+                        justify="space-between"
+                        w="full"
+                        minW={0}
+                      >
+                        <Box flex={1} minW={0} w="full">
+                          <Field label="Komponentin nimi">
+                            <HStack gap={2} w="full" minW={0} align="center">
+                              <Box
+                                minW={8}
+                                h={8}
+                                bg="orange.100"
+                                color="orange.700"
+                                borderRadius="full"
+                                display="flex"
+                                alignItems="center"
+                                justifyContent="center"
+                                fontSize="sm"
+                                fontWeight="bold"
+                                flexShrink={0}
+                              >
+                                {componentIndex + 1}
+                              </Box>
+                              <Box flex={1} minW={0}>
+                                <Input
+                                  value={component.name}
+                                  onChange={e =>
+                                    updateComponentName(
+                                      componentIndex,
+                                      e.target.value
+                                    )
+                                  }
+                                  placeholder="Esim. Kakku, Toffeetäyte, Kuorrute"
+                                  size={{ base: 'md', md: 'lg' }}
+                                  w="full"
+                                  minW={0}
+                                  bg="white"
+                                  borderColor="orange.300"
+                                  _focus={{
+                                    borderColor: 'orange.400',
+                                    boxShadow: '0 0 0 1px orange.400',
+                                  }}
+                                />
+                              </Box>
+                            </HStack>
                           </Field>
-                        </HStack>
+                        </Box>
                         {components.length > 1 && (
                           <IconButton
                             onClick={() => removeComponent(componentIndex)}
                             variant="ghost"
                             colorPalette="red"
                             aria-label="Poista komponentti"
-                            size="lg"
+                            size={{ base: 'md', md: 'lg' }}
+                            alignSelf={{ base: 'flex-end', md: 'flex-start' }}
+                            flexShrink={0}
+                            mt={{ base: 0, md: '1.75rem' }}
                           >
                             <X size={18} />
                           </IconButton>
                         )}
-                      </HStack>
+                      </Flex>
 
-                      {/* Component ingredients */}
-                      <Box>
-                        <HStack justify="space-between" align="center" mb={3}>
+                      <Box w="full" minW={0}>
+                        <Flex
+                          direction={{ base: 'column', sm: 'row' }}
+                          align={{ base: 'stretch', sm: 'center' }}
+                          justify="space-between"
+                          gap={2}
+                          mb={3}
+                          w="full"
+                        >
                           <Text
                             fontSize="md"
                             fontWeight="semibold"
-                            color="purple.700"
+                            color="gray.700"
                           >
                             Ainesosat
                           </Text>
                           <Button
-                            size="xs"
+                            size="sm"
                             onClick={() =>
                               addComponentIngredient(componentIndex)
                             }
                             variant="outline"
-                            colorPalette="green"
+                            colorPalette="orange"
+                            w={{ base: 'full', sm: 'auto' }}
+                            flexShrink={0}
                           >
                             <Plus size={14} />
                             Lisää
                           </Button>
-                        </HStack>
-                        <VStack gap={2} align="stretch">
+                        </Flex>
+                        <VStack gap={2} align="stretch" w="full">
                           {component.ingredients.map(
                             (ingredient, ingredientIndex) => (
-                              <HStack key={ingredientIndex} gap={2}>
+                              <HStack
+                                key={ingredientIndex}
+                                gap={2}
+                                align="center"
+                                w="full"
+                                minW={0}
+                              >
                                 <Box
-                                  minW={6}
-                                  h={6}
-                                  bg="green.100"
-                                  color="green.700"
+                                  minW={7}
+                                  h={7}
+                                  bg="orange.100"
+                                  color="orange.700"
                                   borderRadius="full"
                                   display="flex"
                                   alignItems="center"
                                   justifyContent="center"
                                   fontSize="xs"
                                   fontWeight="semibold"
+                                  flexShrink={0}
                                 >
                                   {ingredientIndex + 1}
                                 </Box>
-                                <Input
-                                  value={ingredient}
-                                  onChange={e =>
-                                    updateComponentIngredient(
-                                      componentIndex,
-                                      ingredientIndex,
-                                      e.target.value
-                                    )
-                                  }
-                                  placeholder="Esim. 2 dl vehnäjauhoja"
-                                  size="md"
-                                  bg="white"
-                                  borderColor="green.300"
-                                  _focus={{
-                                    borderColor: 'green.400',
-                                    boxShadow: '0 0 0 1px green.400',
-                                  }}
-                                />
+                                <Box flex={1} minW={0}>
+                                  <Input
+                                    value={ingredient}
+                                    onChange={e =>
+                                      updateComponentIngredient(
+                                        componentIndex,
+                                        ingredientIndex,
+                                        e.target.value
+                                      )
+                                    }
+                                    placeholder="Esim. 2 dl vehnäjauhoja"
+                                    size={{ base: 'md', md: 'md' }}
+                                    w="full"
+                                    minW={0}
+                                    bg="white"
+                                    borderColor="gray.300"
+                                    _focus={{
+                                      borderColor: 'orange.400',
+                                      boxShadow: '0 0 0 1px orange.400',
+                                    }}
+                                  />
+                                </Box>
                                 {component.ingredients.length > 1 && (
                                   <IconButton
                                     onClick={() =>
@@ -1250,7 +1365,8 @@ export default function RecipeEditor({
                                     variant="ghost"
                                     colorPalette="red"
                                     aria-label="Poista ainesosa"
-                                    size="sm"
+                                    size="md"
+                                    flexShrink={0}
                                   >
                                     <X size={14} />
                                   </IconButton>
@@ -1261,43 +1377,58 @@ export default function RecipeEditor({
                         </VStack>
                       </Box>
 
-                      {/* Component steps */}
-                      <Box>
-                        <HStack justify="space-between" align="center" mb={3}>
+                      <Box w="full" minW={0}>
+                        <Flex
+                          direction={{ base: 'column', sm: 'row' }}
+                          align={{ base: 'stretch', sm: 'center' }}
+                          justify="space-between"
+                          gap={2}
+                          mb={3}
+                          w="full"
+                        >
                           <Text
                             fontSize="md"
                             fontWeight="semibold"
-                            color="purple.700"
+                            color="gray.700"
                           >
                             Valmistusohjeet
                           </Text>
                           <Button
-                            size="xs"
+                            size="sm"
                             onClick={() => addComponentStep(componentIndex)}
                             variant="outline"
-                            colorPalette="blue"
+                            colorPalette="orange"
+                            w={{ base: 'full', sm: 'auto' }}
+                            flexShrink={0}
                           >
                             <Plus size={14} />
                             Lisää
                           </Button>
-                        </HStack>
-                        <VStack gap={3} align="stretch">
+                        </Flex>
+                        <VStack gap={3} align="stretch" w="full">
                           {component.steps.map((step, stepIndex) => (
                             <Box
                               key={stepIndex}
-                              p={3}
+                              p={{ base: 3, md: 3 }}
                               bg="white"
                               borderRadius="lg"
                               borderWidth={1}
                               borderColor="gray.200"
+                              w="full"
+                              minW={0}
                             >
-                              <VStack gap={2} align="stretch">
-                                <HStack gap={3} align="center">
+                              <VStack gap={2} align="stretch" w="full">
+                                <HStack
+                                  gap={2}
+                                  align="center"
+                                  w="full"
+                                  minW={0}
+                                >
                                   <Box
-                                    minW={6}
-                                    h={6}
-                                    bg="blue.100"
-                                    color="blue.700"
+                                    minW={7}
+                                    h={7}
+                                    bg="orange.100"
+                                    color="orange.700"
                                     borderRadius="full"
                                     display="flex"
                                     alignItems="center"
@@ -1313,6 +1444,7 @@ export default function RecipeEditor({
                                     fontWeight="semibold"
                                     color="gray.700"
                                     flex={1}
+                                    minW={0}
                                   >
                                     Vaihe {stepIndex + 1}
                                   </Text>
@@ -1327,7 +1459,8 @@ export default function RecipeEditor({
                                       variant="ghost"
                                       colorPalette="red"
                                       aria-label="Poista vaihe"
-                                      size="sm"
+                                      size="md"
+                                      flexShrink={0}
                                     >
                                       <X size={14} />
                                     </IconButton>
@@ -1343,14 +1476,18 @@ export default function RecipeEditor({
                                     )
                                   }
                                   placeholder="Kuvaile tarkasti mitä tässä vaiheessa tehdään..."
-                                  minH="80px"
+                                  minH={{ base: '100px', md: '80px' }}
                                   resize="vertical"
+                                  w="full"
+                                  maxW="100%"
+                                  minW={0}
                                   bg="white"
                                   borderColor="gray.300"
-                                  fontSize="sm"
+                                  fontSize={{ base: 'md', sm: 'sm' }}
+                                  wordBreak="break-word"
                                   _focus={{
-                                    borderColor: 'blue.400',
-                                    boxShadow: '0 0 0 1px blue.400',
+                                    borderColor: 'orange.400',
+                                    boxShadow: '0 0 0 1px orange.400',
                                   }}
                                 />
                               </VStack>
@@ -1366,7 +1503,7 @@ export default function RecipeEditor({
           </Card.Root>
         )}
 
-        <Card.Root boxShadow="md" borderWidth={1} borderColor="gray.200">
+        <Card.Root {...sectionCardProps}>
           <Card.Header pb={4}>
             <HStack gap={2} align="center">
               <Badge
@@ -1394,8 +1531,8 @@ export default function RecipeEditor({
                 bg="white"
                 borderColor="gray.300"
                 _focus={{
-                  borderColor: 'purple.400',
-                  boxShadow: '0 0 0 1px purple.400',
+                  borderColor: 'orange.400',
+                  boxShadow: '0 0 0 1px orange.400',
                 }}
               />
             </VStack>
@@ -1404,6 +1541,35 @@ export default function RecipeEditor({
 
         <Box h={4} />
       </VStack>
+
+      <Box
+        display={{ base: 'block', md: 'none' }}
+        position="fixed"
+        bottom={0}
+        left={0}
+        right={0}
+        zIndex={50}
+        px={4}
+        py={3}
+        pb="calc(0.75rem + env(safe-area-inset-bottom, 0px))"
+        bg={stickyBarBg}
+        backdropFilter="blur(10px)"
+        borderTopWidth="1px"
+        borderColor={stickyBarBorder}
+      >
+        <Button
+          onClick={handleSave}
+          loading={loading}
+          loadingText="Tallennetaan..."
+          colorPalette="orange"
+          size="lg"
+          w="full"
+          boxShadow="md"
+        >
+          <Save size={20} />
+          Tallenna
+        </Button>
+      </Box>
     </Container>
   );
 }

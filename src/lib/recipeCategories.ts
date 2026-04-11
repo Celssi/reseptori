@@ -1,0 +1,16 @@
+export const RECIPE_CATEGORIES = [
+  'Alkuruoat',
+  'Jälkiruuat',
+  'Kastikkeet',
+  'Keitot',
+  'Leivonnaiset',
+  'Leivät',
+  'Lisukkeet',
+  'Muut taikinat',
+  'Naposteltavat',
+  'Pataruuat',
+  'Puurot',
+  'Salaatit',
+  'Smoothiet ja juomat',
+  'Uuniruuat',
+].sort();

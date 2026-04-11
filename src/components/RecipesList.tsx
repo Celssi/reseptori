@@ -1,7 +1,6 @@
 'use client';
 
 import {
-  Box,
   Container,
   SimpleGrid,
   Text,
@@ -10,7 +9,6 @@ import {
   Button,
   Spinner,
   Center,
-  Badge,
   IconButton,
   useDisclosure,
 } from '@chakra-ui/react';
@@ -33,8 +31,8 @@ import {
   DialogBody,
   DialogFooter,
 } from '@/components/ui/dialog';
-import { useColorModeValue } from '@/components/ui/color-mode';
-import { getCategoryColor } from '@/lib/categoryColors';
+import { CategoryBadge } from '@/components/recipe/CategoryBadge';
+import { RecipePanel } from '@/components/recipe/RecipePanel';
 
 interface RecipesListProps {
   searchTerm?: string;
@@ -62,8 +60,6 @@ export default function RecipesList({
     onOpen: openDeleteDialogDisclosure,
     onClose: closeDeleteDialogDisclosure,
   } = useDisclosure();
-  const cardBg = useColorModeValue('white', 'gray.800');
-  const borderColor = useColorModeValue('gray.200', 'gray.700');
 
   useEffect(() => {
     loadRecipes();
@@ -176,73 +172,51 @@ export default function RecipesList({
       <Container maxW="6xl" py={8}>
         <SimpleGrid columns={{ base: 1, md: 2, lg: 3 }} gap={6}>
           {filteredRecipes.map(recipe => (
-            <Box
+            <RecipePanel
               key={recipe.id}
-              bg={cardBg}
-              borderColor={borderColor}
-              borderWidth="1px"
-              borderRadius="lg"
-              overflow="hidden"
-              _hover={{
-                transform: 'translateY(-2px)',
-                shadow: 'lg',
-              }}
-              transition="all 0.2s"
-              cursor="pointer"
               onClick={() => onViewRecipe?.(recipe)}
-              p={6}
+              p={5}
             >
-              <VStack align="start" gap={4}>
-                <VStack align="start" gap={2} w="full">
-                  <HStack justify="space-between" w="full">
-                    <Badge
-                      colorPalette={getCategoryColor(recipe.category)}
-                      size="sm"
+              <VStack align="start" gap={3} w="full">
+                <HStack justify="space-between" w="full" align="flex-start">
+                  <CategoryBadge category={recipe.category} />
+                  <HStack gap={1}>
+                    <IconButton
+                      size="xs"
+                      variant="ghost"
+                      aria-label="Muokkaa reseptiä"
+                      onClick={e => {
+                        e.stopPropagation();
+                        onEditRecipe?.(recipe);
+                      }}
                     >
-                      {recipe.category}
-                    </Badge>
-                    <HStack gap={1}>
+                      <Edit size={14} />
+                    </IconButton>
+                    {user?.uid === recipe.createdBy && (
                       <IconButton
                         size="xs"
                         variant="ghost"
-                        aria-label="Muokkaa reseptiä"
+                        colorPalette="red"
+                        aria-label="Poista resepti"
                         onClick={e => {
                           e.stopPropagation();
-                          onEditRecipe?.(recipe);
+                          openDeleteDialog(recipe);
                         }}
                       >
-                        <Edit size={14} />
+                        <Trash2 size={14} />
                       </IconButton>
-                      {user?.uid === recipe.createdBy && (
-                        <IconButton
-                          size="xs"
-                          variant="ghost"
-                          colorPalette="red"
-                          aria-label="Poista resepti"
-                          onClick={e => {
-                            e.stopPropagation();
-                            openDeleteDialog(recipe);
-                          }}
-                        >
-                          <Trash2 size={14} />
-                        </IconButton>
-                      )}
-                    </HStack>
+                    )}
                   </HStack>
-
-                  <Text fontSize="lg" fontWeight="semibold" lineHeight="short">
-                    {recipe.name}
-                  </Text>
-                </VStack>
-
-                <HStack gap={4} fontSize="sm" color="gray.600">
-                  {recipe.servings && (
-                    <HStack gap={1}>
-                      <Users size={14} />
-                      <Text>{recipe.servings} hlö</Text>
-                    </HStack>
-                  )}
                 </HStack>
+
+                <Text
+                  fontSize="lg"
+                  fontWeight="semibold"
+                  lineHeight="short"
+                  w="full"
+                >
+                  {recipe.name}
+                </Text>
 
                 <Text
                   fontSize="sm"
@@ -264,14 +238,34 @@ export default function RecipesList({
                       : ''}
                 </Text>
 
-                <Text fontSize="xs" color="gray.500">
-                  Lisätty{' '}
-                  {formatRecipeDate(recipe.createdAt).toLocaleDateString(
-                    'fi-FI'
-                  )}
-                </Text>
+                <HStack
+                  gap={3}
+                  fontSize="xs"
+                  color="gray.500"
+                  flexWrap="wrap"
+                  w="full"
+                  pt={1}
+                >
+                  {recipe.servings ? (
+                    <HStack gap={1}>
+                      <Users size={13} aria-hidden />
+                      <Text>{recipe.servings} hlö</Text>
+                    </HStack>
+                  ) : null}
+                  {recipe.servings ? (
+                    <Text color="gray.400" aria-hidden>
+                      ·
+                    </Text>
+                  ) : null}
+                  <Text>
+                    Lisätty{' '}
+                    {formatRecipeDate(recipe.createdAt).toLocaleDateString(
+                      'fi-FI'
+                    )}
+                  </Text>
+                </HStack>
               </VStack>
-            </Box>
+            </RecipePanel>
           ))}
         </SimpleGrid>
       </Container>

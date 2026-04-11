@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { VertexAI } from '@google-cloud/vertexai';
+import { VertexAI, type Tool, type VertexInit } from '@google-cloud/vertexai';
 import { verifyIdToken } from '@/lib/firebase-admin';
 
 interface RecipeComponent {
@@ -18,46 +18,84 @@ interface ExtractedContent {
   notes?: string;
 }
 
+const ALLOWED_SCRAPE_TYPES = ['recipe', 'article'] as const;
+type ScrapeType = (typeof ALLOWED_SCRAPE_TYPES)[number];
+
 const project = process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID || 'celssi';
 const location = 'us-central1';
 
-// Initialize Vertex AI client
-let vertexAI: VertexAI;
-let model: any;
+const SYSTEM_INSTRUCTION =
+  'You are a helpful assistant that can read web content using URL context tools.';
+
+const PRIMARY_GENERATION_CONFIG = {
+  maxOutputTokens: 8192,
+  temperature: 0.1,
+  topP: 0.8,
+} as const;
+
+/** Vertex URL context; SDK Tool union may lag behind API. */
+const URL_CONTEXT_TOOLS = [{ urlContext: {} }] as unknown as Tool[];
+
+type GenerativeModel = ReturnType<VertexAI['getGenerativeModel']>;
+
+let model: GenerativeModel | null = null;
 
 try {
   const isProduction = process.env.NODE_ENV === 'production';
 
-  let vertexAIConfig: any = {
-    project: project,
-    location: location,
+  const vertexAIConfig: VertexInit = {
+    project,
+    location,
   };
 
   if (!isProduction && !process.env.GOOGLE_APPLICATION_CREDENTIALS) {
-    // Local development with key file
     vertexAIConfig.googleAuthOptions = {
       keyFilename: './gcp-key.json',
     };
   } else if (process.env.GOOGLE_APPLICATION_CREDENTIALS) {
-    // Environment variable set
     vertexAIConfig.googleAuthOptions = {
       keyFilename: process.env.GOOGLE_APPLICATION_CREDENTIALS,
     };
   }
 
-  vertexAI = new VertexAI(vertexAIConfig);
+  const vertexAI = new VertexAI(vertexAIConfig);
   model = vertexAI.getGenerativeModel({
     model: 'gemini-2.5-flash',
-    generationConfig: {
-      maxOutputTokens: 8192,
-      temperature: 0.1,
-      topP: 0.8,
-    },
-    systemInstruction:
-      'You are a helpful assistant that can read web content using URL context tools.',
+    generationConfig: { ...PRIMARY_GENERATION_CONFIG },
+    systemInstruction: SYSTEM_INSTRUCTION,
   });
 } catch (initError) {
   console.error('Failed to initialize Vertex AI client:', initError);
+}
+
+interface TextPart {
+  text?: string;
+}
+
+function joinPartsText(parts: TextPart[]): string {
+  return parts
+    .map(p => p.text ?? '')
+    .join('')
+    .trim();
+}
+
+function isScrapeType(value: unknown): value is ScrapeType {
+  return (
+    typeof value === 'string' &&
+    (ALLOWED_SCRAPE_TYPES as readonly string[]).includes(value)
+  );
+}
+
+function parseAllowedHttpUrl(urlString: string): URL | null {
+  try {
+    const u = new URL(urlString.trim());
+    if (u.protocol !== 'http:' && u.protocol !== 'https:') {
+      return null;
+    }
+    return u;
+  } catch {
+    return null;
+  }
 }
 
 export async function POST(request: NextRequest) {
@@ -83,13 +121,41 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const { url, type = 'recipe' } = await request.json();
+    const body = (await request.json()) as {
+      url?: unknown;
+      type?: unknown;
+    };
+    const rawUrl = body.url;
+    const typeRaw = body.type;
 
-    if (!url) {
-      return NextResponse.json({ error: 'URL is required' }, { status: 400 });
+    if (typeof rawUrl !== 'string' || !rawUrl.trim()) {
+      return NextResponse.json(
+        { error: 'URL-osoite puuttuu.' },
+        { status: 400 }
+      );
     }
 
-    // Generic content extraction
+    const parsedUrl = parseAllowedHttpUrl(rawUrl);
+    if (!parsedUrl) {
+      return NextResponse.json(
+        { error: 'Anna kelvollinen http- tai https-URL.' },
+        { status: 400 }
+      );
+    }
+
+    const url = parsedUrl.href;
+
+    if (typeof typeRaw === 'string' && !isScrapeType(typeRaw)) {
+      return NextResponse.json(
+        {
+          error: `Tuntematon tyyppi. Sallitut arvot: ${ALLOWED_SCRAPE_TYPES.join(', ')}.`,
+        },
+        { status: 400 }
+      );
+    }
+
+    const type: ScrapeType = isScrapeType(typeRaw) ? typeRaw : 'recipe';
+
     const extractedData = await extractWithVertexAI(url, type);
 
     if (!extractedData || !extractedData.name) {
@@ -102,7 +168,6 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Add source URL to notes
     const result = {
       ...extractedData,
       notes: `${extractedData.notes ? extractedData.notes + '\n\n' : ''}Lähde: ${url}`,
@@ -126,7 +191,7 @@ export async function POST(request: NextRequest) {
 
 async function extractWithVertexAI(
   url: string,
-  type: string
+  type: ScrapeType
 ): Promise<ExtractedContent | null> {
   try {
     if (!model) {
@@ -136,36 +201,24 @@ async function extractWithVertexAI(
 
     const prompt = generateUrlPrompt(type, url);
 
-    // Use URL context tool to allow the model to actually fetch the URL content
     const result = await model.generateContent({
       contents: [{ role: 'user', parts: [{ text: prompt }] }],
-      tools: [{ urlContext: {} }],
-      generationConfig: {
-        maxOutputTokens: 8192,
-        temperature: 0.1,
-        topP: 0.8,
-      },
+      tools: URL_CONTEXT_TOOLS,
+      generationConfig: { ...PRIMARY_GENERATION_CONFIG },
     });
 
-    const response_obj = await result.response;
+    const responseObj = await result.response;
 
-    // Combine all text parts since response might be split
-    const parts = response_obj.candidates?.[0]?.content?.parts || [];
-    const responseText = parts
-      .map((part: any) => part.text || '')
-      .join('')
-      .trim();
+    const parts = (responseObj.candidates?.[0]?.content?.parts ||
+      []) as TextPart[];
+    const responseText = joinPartsText(parts);
 
-    // Check finish reason for recitation issues
-    const candidate = response_obj.candidates?.[0];
+    const candidate = responseObj.candidates?.[0];
     const finishReason = candidate?.finishReason;
 
-    // Handle RECITATION finish reason (AI thinks it's copying copyrighted content)
     if (finishReason === 'RECITATION' || responseText.length < 50) {
       try {
-        // Try multiple different prompts to avoid recitation - ALL IN FINNISH
         const workaroundPrompts = [
-          // Strategy 1: Ask for interpretation/summary in Finnish
           `Analysoi ruokaohjeet sivustolta ${url} ja anna tulkintasi JSON-muodossa. Tiivistä keskeiset tiedot omin sanoin SUOMEKSI:
 {
   "name": "ruoan nimi suomeksi",
@@ -176,7 +229,6 @@ async function extractWithVertexAI(
 
 TÄRKEÄÄ: Vastaa VAIN suomeksi, älä kopioi tekstiä suoraan vaan tulkitse omin sanoin.`,
 
-          // Strategy 2: Ask for structured data extraction in Finnish
           `Pura ruokatiedot sivustolta ${url} ja järjestä ne tähän muotoon SUOMEKSI:
 {
   "name": "ruoan nimi",
@@ -187,7 +239,6 @@ TÄRKEÄÄ: Vastaa VAIN suomeksi, älä kopioi tekstiä suoraan vaan tulkitse om
 
 Käytä vain suomen kieltä ja omin sanoin kerrottuna.`,
 
-          // Strategy 3: Ask for recipe adaptation in Finnish
           `Sivuston ${url} reseptin pohjalta, luo yksinkertaistettu versio JSON-muodossa SUOMEKSI:
 {
   "name": "yksinkertaistettu nimi",
@@ -199,37 +250,32 @@ Käytä vain suomen kieltä ja omin sanoin kerrottuna.`,
 Vastaa VAIN suomen kielellä ja omin sanoin.`,
         ];
 
-        // Try each prompt until one works
         for (let i = 0; i < workaroundPrompts.length; i++) {
-          const prompt = workaroundPrompts[i];
+          const retryPrompt = workaroundPrompts[i];
 
           try {
             const retryResult = await model.generateContent({
-              contents: [{ role: 'user', parts: [{ text: prompt }] }],
-              tools: [{ urlContext: {} }],
+              contents: [{ role: 'user', parts: [{ text: retryPrompt }] }],
+              tools: URL_CONTEXT_TOOLS,
               generationConfig: {
                 maxOutputTokens: 4096,
-                temperature: 0.4 + i * 0.1, // Increase temperature with each attempt
+                temperature: 0.4 + i * 0.1,
                 topP: 0.9,
               },
             });
 
             const retryResponse = await retryResult.response;
-            const retryParts =
-              retryResponse.candidates?.[0]?.content?.parts || [];
-            const retryText = retryParts
-              .map((part: any) => part.text || '')
-              .join('')
-              .trim();
+            const retryParts = (retryResponse.candidates?.[0]?.content?.parts ||
+              []) as TextPart[];
+            const retryText = joinPartsText(retryParts);
             const retryFinishReason =
               retryResponse.candidates?.[0]?.finishReason;
 
-            // Success if we get a complete response without recitation
             if (retryFinishReason !== 'RECITATION' && retryText.length > 50) {
               return parseAIResponse(retryText);
             }
           } catch {
-            continue; // Try next strategy
+            continue;
           }
         }
       } catch {
@@ -248,24 +294,94 @@ Vastaa VAIN suomen kielellä ja omin sanoin.`,
   }
 }
 
+function normalizeStringArray(value: unknown): string[] {
+  if (Array.isArray(value)) {
+    return value
+      .map(x => (typeof x === 'string' ? x : String(x)))
+      .filter(s => s.trim().length > 0);
+  }
+  if (typeof value === 'string' && value.trim()) {
+    return [value.trim()];
+  }
+  return [];
+}
+
+function normalizeRecipeComponent(raw: unknown): RecipeComponent | null {
+  if (!raw || typeof raw !== 'object') {
+    return null;
+  }
+  const o = raw as Record<string, unknown>;
+  const name = typeof o.name === 'string' ? o.name.trim() : '';
+  if (!name) {
+    return null;
+  }
+  return {
+    name,
+    ingredients: normalizeStringArray(o.ingredients),
+    steps: normalizeStringArray(o.steps),
+  };
+}
+
+function normalizeExtractedContent(data: unknown): ExtractedContent | null {
+  if (!data || typeof data !== 'object') {
+    return null;
+  }
+  const o = data as Record<string, unknown>;
+  if (o.error) {
+    return null;
+  }
+  const name = typeof o.name === 'string' ? o.name.trim() : '';
+  if (!name) {
+    return null;
+  }
+
+  const ingredients = normalizeStringArray(o.ingredients);
+  const steps = normalizeStringArray(o.steps);
+
+  let components: RecipeComponent[] | undefined;
+  if (o.components !== undefined) {
+    if (!Array.isArray(o.components)) {
+      return null;
+    }
+    const comps = o.components
+      .map(normalizeRecipeComponent)
+      .filter((c): c is RecipeComponent => c !== null);
+    if (o.components.length > 0 && comps.length === 0) {
+      return null;
+    }
+    if (comps.length > 0) {
+      components = comps;
+    }
+  }
+
+  const out: ExtractedContent = { name, ingredients, steps };
+  if (components) {
+    out.components = components;
+  }
+  if (typeof o.category === 'string' && o.category.trim()) {
+    out.category = o.category.trim();
+  }
+  if (typeof o.notes === 'string') {
+    out.notes = o.notes;
+  }
+  if (typeof o.servings === 'number' && Number.isFinite(o.servings)) {
+    out.servings = o.servings;
+  } else if (typeof o.servings === 'string') {
+    const n = Number(o.servings);
+    if (Number.isFinite(n)) {
+      out.servings = n;
+    }
+  }
+  return out;
+}
+
 function parseAIResponse(responseText: string): ExtractedContent | null {
   try {
-    // Clean the response in case there's extra text
     const jsonMatch = responseText.match(/\{[\s\S]*\}/);
     const jsonText = jsonMatch ? jsonMatch[0] : responseText;
 
-    const extractedData = JSON.parse(jsonText.trim());
-
-    if (extractedData.error) {
-      return null;
-    }
-
-    // Validate that we have essential data
-    if (!extractedData.name) {
-      return null;
-    }
-
-    return extractedData;
+    const parsed: unknown = JSON.parse(jsonText.trim());
+    return normalizeExtractedContent(parsed);
   } catch (parseError) {
     if (process.env.NODE_ENV !== 'production') {
       console.error('Failed to parse AI response:', parseError, responseText);
@@ -274,7 +390,7 @@ function parseAIResponse(responseText: string): ExtractedContent | null {
   }
 }
 
-function generateUrlPrompt(type: string, url: string): string {
+function generateUrlPrompt(type: ScrapeType, url: string): string {
   switch (type) {
     case 'recipe':
       return `
@@ -356,28 +472,6 @@ IMPORTANT:
 - If no article found, respond: {"error": "Ei artikkelia löytynyt"}
 - Use "ingredients" for key points or bullet points
 - Use "steps" for main content paragraphs
-- No extra text
-
-JSON:`;
-
-    default:
-      return `
-Extract the main content from: ${url}
-
-Extract the content and provide the output as a JSON object:
-{
-  "name": "main title or heading",
-  "ingredients": ["key element 1", "key element 2", ...],
-  "steps": ["content section 1", "content section 2", ...],
-  "category": "content type or category",
-  "notes": "additional info or metadata"
-}
-
-IMPORTANT:
-- Respond with ONLY clean JSON
-- If no meaningful content found, respond: {"error": "Ei sisältöä löytynyt"}
-- Use "ingredients" for lists or key concepts
-- Use "steps" for main content sections
 - No extra text
 
 JSON:`;

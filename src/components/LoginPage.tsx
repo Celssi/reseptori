@@ -12,6 +12,7 @@ import { useState } from 'react';
 import { useAuth } from '@/context/AuthContext';
 import { FcGoogle } from 'react-icons/fc';
 import { toaster } from '@/components/ui/toaster';
+import { Alert } from '@/components/ui/alert';
 
 export default function LoginPage() {
   const [isLoading, setIsLoading] = useState(false);
@@ -55,18 +56,7 @@ export default function LoginPage() {
 
         <Box w="full" maxW="sm">
           {error && (
-            <Box
-              bg="red.50"
-              border="1px"
-              borderColor="red.200"
-              borderRadius="md"
-              p={3}
-              mb={4}
-            >
-              <Text color="red.700" fontSize="sm">
-                {error}
-              </Text>
-            </Box>
+            <Alert status="error" mb={4} title={error} borderRadius="md" />
           )}
 
           <Button
