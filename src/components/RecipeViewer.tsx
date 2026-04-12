@@ -8,24 +8,15 @@ import {
   VStack,
   HStack,
   IconButton,
-  Badge,
 } from '@chakra-ui/react';
-import {
-  ArrowLeft,
-  Edit,
-  Users,
-  Calendar,
-  ChevronDown,
-  ChevronUp,
-  Layers,
-} from 'lucide-react';
+import { ArrowLeft, Edit, Users, ChevronDown, ChevronUp } from 'lucide-react';
 import { Recipe } from '@/types';
-import { formatRecipeDate } from '@/lib/firestore';
 import { CategoryBadge } from '@/components/recipe/CategoryBadge';
 import { RecipePanel } from '@/components/recipe/RecipePanel';
 import { CollapsiblePanel } from '@/components/recipe/CollapsiblePanel';
 import { IngredientBulletList } from '@/components/recipe/IngredientBulletList';
 import { ViewerStepRow } from '@/components/recipe/ViewerStepRow';
+import { useColorModeValue } from '@/components/ui/color-mode';
 
 interface RecipeViewerProps {
   recipe: Recipe;
@@ -100,20 +91,15 @@ export default function RecipeViewer({
     });
   };
 
-  const isComponentCompleted = (componentIndex: number) => {
-    const key = `${componentIndex}`;
-    const componentSteps = completedComponentSteps.get(key) || new Set();
-    const component = recipe.components?.[componentIndex];
-    return component ? componentSteps.size === component.steps.length : false;
-  };
+  const sectionSeparatorColor = useColorModeValue('gray.200', 'gray.700');
 
   return (
-    <Container maxW="4xl" py={{ base: 4, md: 8 }} px={{ base: 4, md: 6 }}>
-      <VStack gap={{ base: 4, md: 6 }} align="stretch">
-        <RecipePanel p={{ base: 4, md: 6 }}>
-          <VStack align="stretch" gap={4}>
-            <HStack justify="space-between" align="flex-start" gap={3}>
-              <HStack gap={3} align="flex-start" flex={1} minW={0}>
+    <Container maxW="4xl" py={{ base: 3, md: 8 }} px={{ base: 4, md: 6 }}>
+      <VStack gap={{ base: 3, md: 6 }} align="stretch">
+        <RecipePanel p={{ base: 3, md: 6 }}>
+          <VStack align="stretch" gap={{ base: 3, md: 4 }}>
+            <HStack justify="space-between" align="flex-start" gap={2}>
+              <HStack gap={2} align="flex-start" flex={1} minW={0}>
                 <IconButton
                   onClick={onBack}
                   variant="ghost"
@@ -121,10 +107,11 @@ export default function RecipeViewer({
                   size="sm"
                   flexShrink={0}
                   mt={0.5}
+                  display={{ base: 'none', md: 'inline-flex' }}
                 >
                   <ArrowLeft size={20} />
                 </IconButton>
-                <VStack align="start" gap={2} flex={1} minW={0}>
+                <VStack align="start" gap={1.5} flex={1} minW={0}>
                   <Text
                     fontSize={{ base: 'xl', md: '2xl' }}
                     fontWeight="bold"
@@ -146,46 +133,40 @@ export default function RecipeViewer({
               </IconButton>
             </HStack>
 
-            <HStack gap={{ base: 3, md: 5 }} flexWrap="wrap" fontSize="sm">
-              {recipe.servings ? (
-                <HStack gap={2} color="gray.600">
-                  <Users size={16} aria-hidden />
-                  <Text>
-                    <Text as="span" fontWeight="semibold">
-                      {recipe.servings}
-                    </Text>{' '}
-                    annosta
-                  </Text>
-                </HStack>
-              ) : null}
-              <HStack gap={2} color="gray.600">
-                <Calendar size={16} aria-hidden />
+            {recipe.servings ? (
+              <HStack gap={2} color="gray.600" fontSize="sm" flexWrap="wrap">
+                <Users size={16} aria-hidden />
                 <Text>
-                  Lisätty{' '}
-                  {formatRecipeDate(recipe.createdAt).toLocaleDateString(
-                    'fi-FI'
-                  )}
+                  <Text as="span" fontWeight="semibold">
+                    {recipe.servings}
+                  </Text>{' '}
+                  annosta
                 </Text>
               </HStack>
-            </HStack>
+            ) : null}
           </VStack>
         </RecipePanel>
 
         {recipe.components && recipe.components.length > 0 ? (
-          <VStack gap={4} align="stretch">
+          <VStack gap={{ base: 3, md: 4 }} align="stretch">
             {recipe.components.map((component, componentIndex) => (
-              <RecipePanel key={componentIndex} p={6}>
+              <RecipePanel key={componentIndex} p={{ base: 3, md: 5 }}>
                 <CollapsiblePanel
                   isCollapsed={
                     collapsedComponents.get(`${componentIndex}`) ?? false
                   }
                   maxExpanded={1000}
                   header={
-                    <HStack justify="space-between" align="center" mb={4}>
-                      <HStack gap={3}>
+                    <HStack
+                      justify="space-between"
+                      align="center"
+                      gap={2}
+                      mb={{ base: 2, md: 3 }}
+                    >
+                      <HStack gap={2} align="center" flex={1} minW={0}>
                         <Box
-                          w={8}
-                          h={8}
+                          w={{ base: 7, md: 8 }}
+                          h={{ base: 7, md: 8 }}
                           bg="orange.100"
                           color="orange.700"
                           borderRadius="full"
@@ -194,27 +175,19 @@ export default function RecipeViewer({
                           justifyContent="center"
                           fontSize="sm"
                           fontWeight="bold"
+                          flexShrink={0}
                         >
                           {componentIndex + 1}
                         </Box>
-                        <VStack align="start" gap={1}>
-                          <Text fontSize="xl" fontWeight="semibold">
-                            {component.name}
-                          </Text>
-                          <Badge
-                            colorPalette={
-                              isComponentCompleted(componentIndex)
-                                ? 'green'
-                                : 'orange'
-                            }
-                            size="sm"
-                          >
-                            <Layers size={12} />
-                            {isComponentCompleted(componentIndex)
-                              ? 'Valmis'
-                              : 'Komponentti'}
-                          </Badge>
-                        </VStack>
+                        <Text
+                          fontSize={{ base: 'lg', md: 'xl' }}
+                          fontWeight="semibold"
+                          lineHeight="short"
+                          flex={1}
+                          minW={0}
+                        >
+                          {component.name}
+                        </Text>
                       </HStack>
                       <IconButton
                         onClick={() => toggleComponentCollapse(componentIndex)}
@@ -225,6 +198,7 @@ export default function RecipeViewer({
                             : 'Piilota komponentti'
                         }
                         size="sm"
+                        flexShrink={0}
                       >
                         {collapsedComponents.get(`${componentIndex}`) ? (
                           <ChevronDown size={20} />
@@ -235,8 +209,12 @@ export default function RecipeViewer({
                     </HStack>
                   }
                 >
-                  <VStack align="start" gap={4}>
-                    <Text fontSize="md" fontWeight="semibold" color="gray.700">
+                  <VStack align="start" gap={{ base: 2, md: 3 }}>
+                    <Text
+                      fontSize={{ base: 'sm', md: 'md' }}
+                      fontWeight="semibold"
+                      color="gray.700"
+                    >
                       Ainesosat:
                     </Text>
                     <IngredientBulletList ingredients={component.ingredients} />
@@ -246,12 +224,16 @@ export default function RecipeViewer({
             ))}
           </VStack>
         ) : (
-          <RecipePanel p={6}>
+          <RecipePanel p={{ base: 3, md: 5 }}>
             <CollapsiblePanel
               isCollapsed={isIngredientsCollapsed}
               maxExpanded={1000}
               header={
-                <HStack justify="space-between" align="center" mb={4}>
+                <HStack
+                  justify="space-between"
+                  align="center"
+                  mb={{ base: 2, md: 3 }}
+                >
                   <Text fontSize="xl" fontWeight="semibold">
                     Ainesosat
                   </Text>
@@ -282,20 +264,35 @@ export default function RecipeViewer({
         )}
 
         {recipe.components && recipe.components.length > 0 ? (
-          <VStack gap={4} align="stretch">
+          <Box
+            role="separator"
+            borderTopWidth="1px"
+            borderColor={sectionSeparatorColor}
+            my={{ base: 2, md: 3 }}
+            aria-hidden
+          />
+        ) : null}
+
+        {recipe.components && recipe.components.length > 0 ? (
+          <VStack gap={{ base: 3, md: 4 }} align="stretch">
             {recipe.components.map((component, componentIndex) => (
-              <RecipePanel key={componentIndex} p={{ base: 5, md: 6 }}>
+              <RecipePanel key={componentIndex} p={{ base: 3, md: 5 }}>
                 <CollapsiblePanel
                   isCollapsed={
                     collapsedComponents.get(`${componentIndex}`) ?? false
                   }
                   maxExpanded={2000}
                   header={
-                    <HStack justify="space-between" align="center" mb={4}>
-                      <HStack gap={3}>
+                    <HStack
+                      justify="space-between"
+                      align="center"
+                      gap={2}
+                      mb={{ base: 2, md: 3 }}
+                    >
+                      <HStack gap={2} align="center" flex={1} minW={0}>
                         <Box
-                          w={8}
-                          h={8}
+                          w={{ base: 7, md: 8 }}
+                          h={{ base: 7, md: 8 }}
                           bg="orange.100"
                           color="orange.700"
                           borderRadius="full"
@@ -304,27 +301,19 @@ export default function RecipeViewer({
                           justifyContent="center"
                           fontSize="sm"
                           fontWeight="bold"
+                          flexShrink={0}
                         >
                           {componentIndex + 1}
                         </Box>
-                        <VStack align="start" gap={1}>
-                          <Text fontSize="xl" fontWeight="semibold">
-                            {component.name} - Valmistus
-                          </Text>
-                          <Badge
-                            colorPalette={
-                              isComponentCompleted(componentIndex)
-                                ? 'green'
-                                : 'orange'
-                            }
-                            size="sm"
-                          >
-                            <Layers size={12} />
-                            {isComponentCompleted(componentIndex)
-                              ? 'Kaikki valmista'
-                              : `${component.steps.length} vaihetta`}
-                          </Badge>
-                        </VStack>
+                        <Text
+                          fontSize={{ base: 'lg', md: 'xl' }}
+                          fontWeight="semibold"
+                          lineHeight="short"
+                          flex={1}
+                          minW={0}
+                        >
+                          {component.name}
+                        </Text>
                       </HStack>
                       <IconButton
                         onClick={() => toggleComponentCollapse(componentIndex)}
@@ -335,6 +324,7 @@ export default function RecipeViewer({
                             : 'Piilota valmistusohjeet'
                         }
                         size="sm"
+                        flexShrink={0}
                       >
                         {collapsedComponents.get(`${componentIndex}`) ? (
                           <ChevronDown size={20} />
@@ -345,7 +335,7 @@ export default function RecipeViewer({
                     </HStack>
                   }
                 >
-                  <VStack align="start" gap={{ base: 4, md: 3 }}>
+                  <VStack align="start" gap={{ base: 3, md: 3 }}>
                     {component.steps.map((step, stepIndex) => {
                       const isCompleted =
                         completedComponentSteps
@@ -374,7 +364,7 @@ export default function RecipeViewer({
             ))}
           </VStack>
         ) : (
-          <RecipePanel p={{ base: 5, md: 6 }}>
+          <RecipePanel p={{ base: 3, md: 5 }}>
             <CollapsiblePanel
               isCollapsed={isInstructionsCollapsed}
               maxExpanded={2000}
@@ -382,7 +372,7 @@ export default function RecipeViewer({
                 <HStack
                   justify="space-between"
                   align="center"
-                  mb={{ base: 5, md: 4 }}
+                  mb={{ base: 2, md: 3 }}
                 >
                   <Text
                     fontSize={{ base: 'xl', md: 'xl' }}
@@ -411,7 +401,7 @@ export default function RecipeViewer({
                 </HStack>
               }
             >
-              <VStack align="start" gap={{ base: 5, md: 4 }}>
+              <VStack align="start" gap={{ base: 3, md: 4 }}>
                 {recipe.steps.map((step, index) => {
                   const isCompleted = completedSteps.has(index);
                   return (
@@ -432,7 +422,7 @@ export default function RecipeViewer({
         )}
 
         {recipe.notes && (
-          <RecipePanel p={6}>
+          <RecipePanel p={{ base: 3, md: 6 }}>
             <Text fontSize="xl" fontWeight="semibold" mb={4}>
               Lisätietoja
             </Text>

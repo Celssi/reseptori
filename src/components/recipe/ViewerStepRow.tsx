@@ -1,7 +1,8 @@
 'use client';
 
-import { Box, Text, VStack, HStack, IconButton } from '@chakra-ui/react';
+import { Box, Text, HStack, IconButton } from '@chakra-ui/react';
 import { Check } from 'lucide-react';
+import { useColorModeValue } from '@/components/ui/color-mode';
 
 export type ViewerStepBorderStyle = 'simple' | 'nested';
 export type ViewerStepAccent = 'orange' | 'blue';
@@ -59,10 +60,14 @@ export function ViewerStepRow({
             : { base: 'gray.200', md: 'transparent' },
         };
 
+  const stepLabel = `Vaihe ${stepIndex + 1}`;
+  const checkboxIdleBg = useColorModeValue('white', 'gray.700');
+  const checkboxHoverBg = useColorModeValue('gray.50', 'gray.600');
+
   return (
     <Box
       w="full"
-      p={{ base: 4, md: 3 }}
+      p={{ base: 3, md: 3 }}
       bg={
         isCompleted
           ? { base: 'green.50', md: 'green.25' }
@@ -71,8 +76,10 @@ export function ViewerStepRow({
       {...outerSurface}
       opacity={isCompleted ? 0.7 : 1}
       transition="all 0.2s ease-in-out"
+      role="group"
+      aria-label={stepLabel}
     >
-      <HStack align="start" gap={{ base: 3, md: 3 }} w="full">
+      <HStack align="flex-start" gap={{ base: 2, md: 3 }} w="full">
         <Box
           minW={numberMinW}
           h={numberH}
@@ -85,41 +92,39 @@ export function ViewerStepRow({
           fontSize={numberFontSize}
           fontWeight="bold"
           flexShrink={0}
-          mt={1}
+          mt="3px"
+          aria-hidden
         >
           {stepIndex + 1}
         </Box>
-        <VStack align="start" gap={{ base: 2, md: 1 }} flex={1}>
-          <Text
-            fontSize={{ base: 'sm', md: 'sm' }}
-            fontWeight="semibold"
-            color="gray.700"
-            textDecoration={isCompleted ? 'line-through' : 'none'}
-          >
-            Vaihe {stepIndex + 1}
-          </Text>
-          <Text
-            fontSize={{ base: 'md', md: 'md' }}
-            lineHeight={{ base: '1.6', md: 'tall' }}
-            wordBreak="break-word"
-            whiteSpace="pre-wrap"
-            textDecoration={isCompleted ? 'line-through' : 'none'}
-            color={isCompleted ? 'gray.500' : 'inherit'}
-          >
-            {body}
-          </Text>
-        </VStack>
+        <Text
+          flex={1}
+          minW={0}
+          fontSize={{ base: 'md', md: 'md' }}
+          lineHeight={{ base: 1.5, md: 'tall' }}
+          wordBreak="break-word"
+          whiteSpace="pre-wrap"
+          textDecoration={isCompleted ? 'line-through' : 'none'}
+          color={isCompleted ? 'gray.500' : 'inherit'}
+        >
+          {body}
+        </Text>
         <IconButton
           onClick={onToggleComplete}
           variant={isCompleted ? 'solid' : 'outline'}
           colorPalette={isCompleted ? 'green' : 'orange'}
-          borderWidth={isCompleted ? undefined : '2px'}
+          borderWidth={isCompleted ? undefined : '1px'}
+          bg={isCompleted ? undefined : checkboxIdleBg}
+          _hover={isCompleted ? undefined : { bg: checkboxHoverBg }}
           aria-label={
-            isCompleted ? 'Merkitse keskeneräiseksi' : 'Merkitse valmiiksi'
+            isCompleted
+              ? `${stepLabel}: merkitse keskeneräiseksi`
+              : `${stepLabel}: merkitse valmiiksi`
           }
           size="sm"
           flexShrink={0}
-          alignSelf="center"
+          alignSelf="flex-start"
+          mt="1px"
         >
           {isCompleted ? <Check size={16} /> : null}
         </IconButton>

@@ -34,6 +34,7 @@
     "@types/node": "^24",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "baseline-browser-mapping": "^2.10.18",
     "prettier": "^3.7.4"
   }
 }
