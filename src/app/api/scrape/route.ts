@@ -22,7 +22,7 @@ const ALLOWED_SCRAPE_TYPES = ['recipe', 'article'] as const;
 type ScrapeType = (typeof ALLOWED_SCRAPE_TYPES)[number];
 
 const project = process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID || 'celssi';
-const location = 'us-central1';
+const location = 'europe-west1';
 
 const SYSTEM_INSTRUCTION =
   'You are a helpful assistant that can read web content using URL context tools.';

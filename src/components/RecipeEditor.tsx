@@ -746,7 +746,7 @@ export default function RecipeEditor({
                 </Field>
               </GridItem>
               <GridItem colSpan={{ base: 1, md: 1 }} w="full">
-                <Field label="Annokset" optionalText="(valinnainen)">
+                <Field label="Annokset" optionalText=" (valinnainen)">
                   <Input
                     type="number"
                     min={1}
