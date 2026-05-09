@@ -21,7 +21,7 @@ interface ExtractedContent {
 const ALLOWED_SCRAPE_TYPES = ['recipe', 'article'] as const;
 type ScrapeType = (typeof ALLOWED_SCRAPE_TYPES)[number];
 
-const project = process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID || 'celssi';
+const project = 'celssi';
 const location = 'europe-west1';
 
 const SYSTEM_INSTRUCTION =
