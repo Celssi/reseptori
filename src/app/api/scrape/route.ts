@@ -189,6 +189,48 @@ export async function POST(request: NextRequest) {
   }
 }
 
+async function tryWorkaroundPromptAtIndex(
+  generativeModel: GenerativeModel,
+  workaroundPrompts: string[],
+  index: number
+): Promise<ExtractedContent | null> {
+  if (index >= workaroundPrompts.length) {
+    return null;
+  }
+
+  const retryPrompt = workaroundPrompts[index];
+
+  try {
+    const retryResult = await generativeModel.generateContent({
+      contents: [{ role: 'user', parts: [{ text: retryPrompt }] }],
+      tools: URL_CONTEXT_TOOLS,
+      generationConfig: {
+        maxOutputTokens: 4096,
+        temperature: 0.4 + index * 0.1,
+        topP: 0.9,
+      },
+    });
+
+    const retryResponse = await retryResult.response;
+    const retryParts = (retryResponse.candidates?.[0]?.content?.parts ||
+      []) as TextPart[];
+    const retryText = joinPartsText(retryParts);
+    const retryFinishReason = retryResponse.candidates?.[0]?.finishReason;
+
+    if (retryFinishReason !== 'RECITATION' && retryText.length > 50) {
+      return parseAIResponse(retryText);
+    }
+  } catch {
+    // try next prompt
+  }
+
+  return tryWorkaroundPromptAtIndex(
+    generativeModel,
+    workaroundPrompts,
+    index + 1
+  );
+}
+
 async function extractWithVertexAI(
   url: string,
   type: ScrapeType
@@ -250,33 +292,14 @@ Käytä vain suomen kieltä ja omin sanoin kerrottuna.`,
 Vastaa VAIN suomen kielellä ja omin sanoin.`,
         ];
 
-        for (let i = 0; i < workaroundPrompts.length; i++) {
-          const retryPrompt = workaroundPrompts[i];
+        const retryFromWorkarounds = await tryWorkaroundPromptAtIndex(
+          model,
+          workaroundPrompts,
+          0
+        );
 
-          try {
-            const retryResult = await model.generateContent({
-              contents: [{ role: 'user', parts: [{ text: retryPrompt }] }],
-              tools: URL_CONTEXT_TOOLS,
-              generationConfig: {
-                maxOutputTokens: 4096,
-                temperature: 0.4 + i * 0.1,
-                topP: 0.9,
-              },
-            });
-
-            const retryResponse = await retryResult.response;
-            const retryParts = (retryResponse.candidates?.[0]?.content?.parts ||
-              []) as TextPart[];
-            const retryText = joinPartsText(retryParts);
-            const retryFinishReason =
-              retryResponse.candidates?.[0]?.finishReason;
-
-            if (retryFinishReason !== 'RECITATION' && retryText.length > 50) {
-              return parseAIResponse(retryText);
-            }
-          } catch {
-            continue;
-          }
+        if (retryFromWorkarounds) {
+          return retryFromWorkarounds;
         }
       } catch {
         // All retry strategies failed
@@ -296,9 +319,14 @@ Vastaa VAIN suomen kielellä ja omin sanoin.`,
 
 function normalizeStringArray(value: unknown): string[] {
   if (Array.isArray(value)) {
-    return value
-      .map(x => (typeof x === 'string' ? x : String(x)))
-      .filter(s => s.trim().length > 0);
+    const result: string[] = [];
+    for (const item of value) {
+      const normalized = typeof item === 'string' ? item : String(item);
+      if (normalized.trim().length > 0) {
+        result.push(normalized);
+      }
+    }
+    return result;
   }
   if (typeof value === 'string' && value.trim()) {
     return [value.trim()];

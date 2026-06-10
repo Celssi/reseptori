@@ -1,8 +1,15 @@
 'use client';
 
-import React, { createContext, useContext, useEffect, useState } from 'react';
 import {
-  User,
+  createContext,
+  use,
+  useEffect,
+  useState,
+  useCallback,
+  type ReactNode,
+} from 'react';
+import {
+  type User,
   signInWithPopup,
   signOut as firebaseSignOut,
   onAuthStateChanged,
@@ -20,35 +27,44 @@ interface AuthContextType {
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
-export function AuthProvider({ children }: { children: React.ReactNode }) {
+async function signOut() {
+  try {
+    await firebaseSignOut(auth);
+  } catch (error) {
+    console.error('Error signing out:', error);
+    throw error;
+  }
+}
+
+export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
 
+  const isAllowedUser = useCallback((email: string | null): boolean => {
+    return email ? ALLOWED_EMAILS.includes(email) : false;
+  }, []);
+
   useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, async user => {
-      if (user && isAllowedUser(user.email)) {
+    const unsubscribe = onAuthStateChanged(auth, async firebaseUser => {
+      if (firebaseUser && isAllowedUser(firebaseUser.email)) {
         try {
           await createUser({
-            email: user.email!,
-            displayName: user.displayName || '',
-            photoURL: user.photoURL,
+            email: firebaseUser.email!,
+            displayName: firebaseUser.displayName || '',
+            photoURL: firebaseUser.photoURL,
           });
         } catch (error) {
           console.error('Error creating/updating user:', error);
         }
       }
-      setUser(user);
+      setUser(firebaseUser);
       setLoading(false);
     });
 
     return unsubscribe;
-  }, []);
+  }, [isAllowedUser]);
 
-  const isAllowedUser = (email: string | null): boolean => {
-    return email ? ALLOWED_EMAILS.includes(email) : false;
-  };
-
-  const signInWithGoogle = async () => {
+  const signInWithGoogle = useCallback(async () => {
     try {
       const result = await signInWithPopup(auth, googleProvider);
       const userEmail = result.user.email;
@@ -63,16 +79,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       console.error('Error signing in with Google:', error);
       throw error;
     }
-  };
-
-  const signOut = async () => {
-    try {
-      await firebaseSignOut(auth);
-    } catch (error) {
-      console.error('Error signing out:', error);
-      throw error;
-    }
-  };
+  }, [isAllowedUser]);
 
   const value = {
     user,
@@ -86,7 +93,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 }
 
 export function useAuth() {
-  const context = useContext(AuthContext);
+  const context = use(AuthContext);
   if (context === undefined) {
     throw new Error('useAuth must be used within an AuthProvider');
   }

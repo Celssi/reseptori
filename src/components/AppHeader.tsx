@@ -41,6 +41,25 @@ import {
 import { Avatar } from '@/components/ui/avatar';
 import { CategoryFilterSelect } from '@/components/CategoryFilterSelect';
 
+const EMPTY_CATEGORIES: string[] = [];
+
+const DEFAULT_CATEGORIES = [
+  'Alkuruoat',
+  'Jälkiruuat',
+  'Kastikkeet',
+  'Keitot',
+  'Leivonnaiset',
+  'Leivät',
+  'Lisukkeet',
+  'Muut taikinat',
+  'Naposteltavat',
+  'Pataruuat',
+  'Puurot',
+  'Salaatit',
+  'Smoothiet ja juomat',
+  'Uuniruuat',
+];
+
 interface AppHeaderProps {
   onAddRecipe?: () => void;
   onSearch?: (searchTerm: string) => void;
@@ -54,13 +73,280 @@ interface AppHeaderProps {
   onExportRecipes?: () => void;
 }
 
+interface HeaderSearchFieldsProps {
+  searchTerm: string;
+  selectedCategory: string;
+  categoriesToShow: string[];
+  onSearch?: (searchTerm: string) => void;
+  onCategoryFilter?: (category: string) => void;
+  layout: 'desktop' | 'mobile';
+}
+
+function HeaderSearchFields({
+  searchTerm,
+  selectedCategory,
+  categoriesToShow,
+  onSearch,
+  onCategoryFilter,
+  layout,
+}: HeaderSearchFieldsProps) {
+  const isDesktop = layout === 'desktop';
+
+  const searchInput = (
+    <Box
+      position="relative"
+      flex={isDesktop ? 1 : undefined}
+      w={isDesktop ? undefined : 'full'}
+    >
+      <Input
+        placeholder="Etsi reseptejä..."
+        value={searchTerm}
+        onChange={e => onSearch?.(e.target.value)}
+        pl={10}
+      />
+      <Box
+        position="absolute"
+        left={3}
+        top="50%"
+        transform="translateY(-50%)"
+        color="gray.400"
+      >
+        <Search size={16} />
+      </Box>
+    </Box>
+  );
+
+  const categorySelect = (
+    <CategoryFilterSelect
+      w={isDesktop ? undefined : 'full'}
+      minW={isDesktop ? undefined : 'unset'}
+      value={selectedCategory}
+      onChange={v => onCategoryFilter?.(v)}
+      categories={categoriesToShow}
+    />
+  );
+
+  if (isDesktop) {
+    return (
+      <HStack gap={4} flex={1} maxW="2xl" mx={8}>
+        {searchInput}
+        {categorySelect}
+      </HStack>
+    );
+  }
+
+  return (
+    <VStack gap={3} pb={3} w="full">
+      {searchInput}
+      {categorySelect}
+    </VStack>
+  );
+}
+
+interface HeaderDesktopActionsProps {
+  onAddRecipe?: () => void;
+  onExportRecipes?: () => void;
+  isInstallable?: boolean;
+  onInstall?: () => void;
+  onSignOut: () => Promise<void>;
+  userDisplayName?: string | null;
+  userPhotoUrl?: string | null;
+}
+
+function HeaderDesktopActions({
+  onAddRecipe,
+  onExportRecipes,
+  isInstallable,
+  onInstall,
+  onSignOut,
+  userDisplayName,
+  userPhotoUrl,
+}: HeaderDesktopActionsProps) {
+  return (
+    <HStack gap={4}>
+      <Button onClick={onAddRecipe} colorPalette="orange" size="sm">
+        <Plus size={16} />
+        Lisää Resepti
+      </Button>
+
+      <Button
+        onClick={onExportRecipes}
+        size="sm"
+        variant="outline"
+        colorPalette="gray"
+      >
+        <FileDown size={16} />
+        Vie Reseptit
+      </Button>
+
+      {isInstallable && (
+        <Button
+          onClick={onInstall}
+          size="sm"
+          colorPalette="gray"
+          variant="outline"
+        >
+          <Download size={16} />
+          Asenna Sovellus
+        </Button>
+      )}
+
+      <MenuRoot>
+        <MenuTrigger asChild>
+          <IconButton variant="ghost" aria-label="User menu">
+            <Avatar
+              size="sm"
+              name={userDisplayName || ''}
+              src={userPhotoUrl || ''}
+            />
+          </IconButton>
+        </MenuTrigger>
+        <MenuContent>
+          <MenuItem value="user-info" fontSize="sm">
+            {userDisplayName}
+          </MenuItem>
+          <MenuItem value="sign-out" onClick={onSignOut} fontSize="sm">
+            <LogOut size={16} />
+            Kirjaudu Ulos
+          </MenuItem>
+        </MenuContent>
+      </MenuRoot>
+    </HStack>
+  );
+}
+
+interface HeaderMobileDrawerProps {
+  isOpen: boolean;
+  onClose: () => void;
+  onAddRecipe?: () => void;
+  onExportRecipes?: () => void;
+  isInstallable?: boolean;
+  onInstall?: () => void;
+  onSignOut: () => Promise<void>;
+  userDisplayName?: string | null;
+  userEmail?: string | null;
+  userPhotoUrl?: string | null;
+}
+
+function HeaderMobileDrawer({
+  isOpen,
+  onClose,
+  onAddRecipe,
+  onExportRecipes,
+  isInstallable,
+  onInstall,
+  onSignOut,
+  userDisplayName,
+  userEmail,
+  userPhotoUrl,
+}: HeaderMobileDrawerProps) {
+  return (
+    <DrawerRoot
+      open={isOpen}
+      placement="end"
+      onOpenChange={e => !e.open && onClose()}
+    >
+      <DrawerContent>
+        <DrawerCloseTrigger />
+        <DrawerHeader borderBottomWidth="1px">
+          <VStack align="start" gap={2}>
+            <Text fontSize="lg" fontWeight="bold">
+              Valikko
+            </Text>
+            <HStack gap={3}>
+              <Avatar
+                size="sm"
+                name={userDisplayName || ''}
+                src={userPhotoUrl || ''}
+              />
+              <VStack align="start" gap={0}>
+                <Text fontSize="sm" fontWeight="medium">
+                  {userDisplayName || 'Käyttäjä'}
+                </Text>
+                <Text fontSize="xs" color="gray.500">
+                  {userEmail}
+                </Text>
+              </VStack>
+            </HStack>
+          </VStack>
+        </DrawerHeader>
+
+        <DrawerBody pt={6}>
+          <VStack align="start" gap={4} w="full">
+            <Button
+              onClick={() => {
+                onAddRecipe?.();
+                onClose();
+              }}
+              w="full"
+              justifyContent="flex-start"
+              size="md"
+              colorPalette="orange"
+            >
+              <Plus size={16} />
+              Lisää Uusi Resepti
+            </Button>
+
+            <Button
+              onClick={() => {
+                onExportRecipes?.();
+                onClose();
+              }}
+              w="full"
+              justifyContent="flex-start"
+              size="md"
+              variant="outline"
+              colorPalette="gray"
+            >
+              <FileDown size={16} />
+              Vie Reseptit
+            </Button>
+
+            {isInstallable && (
+              <Button
+                onClick={() => {
+                  onInstall?.();
+                  onClose();
+                }}
+                w="full"
+                justifyContent="flex-start"
+                size="md"
+                colorPalette="gray"
+                variant="outline"
+                mt={4}
+              >
+                <Download size={16} />
+                Asenna Sovellus
+              </Button>
+            )}
+
+            <Box borderTop="1px" borderColor="gray.200" w="full" pt={4} mt={6}>
+              <Button
+                variant="ghost"
+                onClick={onSignOut}
+                w="full"
+                justifyContent="flex-start"
+                size="md"
+                colorPalette="red"
+              >
+                <LogOut size={16} />
+                Kirjaudu Ulos
+              </Button>
+            </Box>
+          </VStack>
+        </DrawerBody>
+      </DrawerContent>
+    </DrawerRoot>
+  );
+}
+
 export default function AppHeader({
   onAddRecipe,
   onSearch,
   searchTerm = '',
   onCategoryFilter,
   selectedCategory = '',
-  availableCategories = [],
+  availableCategories = EMPTY_CATEGORIES,
   isInstallable,
   onInstall,
   showSearch = true,
@@ -73,28 +359,10 @@ export default function AppHeader({
   const isMobile = useBreakpointValue({ base: true, md: false });
   const iconSize = useBreakpointValue({ base: 24, md: 20 });
 
-  // Fallback categories if none are provided
-  const defaultCategories = [
-    'Alkuruoat',
-    'Jälkiruuat',
-    'Kastikkeet',
-    'Keitot',
-    'Leivonnaiset',
-    'Leivät',
-    'Lisukkeet',
-    'Muut taikinat',
-    'Naposteltavat',
-    'Pataruuat',
-    'Puurot',
-    'Salaatit',
-    'Smoothiet ja juomat',
-    'Uuniruuat',
-  ];
-
   const categoriesToShow =
     availableCategories.length > 0
       ? availableCategories.sort()
-      : defaultCategories;
+      : DEFAULT_CATEGORIES;
 
   const handleSignOut = async () => {
     try {
@@ -130,86 +398,26 @@ export default function AppHeader({
             </HStack>
 
             {!isMobile && showSearch && (
-              <HStack gap={4} flex={1} maxW="2xl" mx={8}>
-                <Box position="relative" flex={1}>
-                  <Input
-                    placeholder="Etsi reseptejä..."
-                    value={searchTerm}
-                    onChange={e => onSearch?.(e.target.value)}
-                    pl={10}
-                  />
-                  <Box
-                    position="absolute"
-                    left={3}
-                    top="50%"
-                    transform="translateY(-50%)"
-                    color="gray.400"
-                  >
-                    <Search size={16} />
-                  </Box>
-                </Box>
-                <CategoryFilterSelect
-                  value={selectedCategory}
-                  onChange={v => onCategoryFilter?.(v)}
-                  categories={categoriesToShow}
-                />
-              </HStack>
+              <HeaderSearchFields
+                layout="desktop"
+                searchTerm={searchTerm}
+                selectedCategory={selectedCategory}
+                categoriesToShow={categoriesToShow}
+                onSearch={onSearch}
+                onCategoryFilter={onCategoryFilter}
+              />
             )}
 
             {!isMobile && (
-              <HStack gap={4}>
-                <Button onClick={onAddRecipe} colorPalette="orange" size="sm">
-                  <Plus size={16} />
-                  Lisää Resepti
-                </Button>
-
-                <Button
-                  onClick={onExportRecipes}
-                  size="sm"
-                  variant="outline"
-                  colorPalette="gray"
-                >
-                  <FileDown size={16} />
-                  Vie Reseptit
-                </Button>
-
-                {isInstallable && (
-                  <Button
-                    onClick={onInstall}
-                    size="sm"
-                    colorPalette="gray"
-                    variant="outline"
-                  >
-                    <Download size={16} />
-                    Asenna Sovellus
-                  </Button>
-                )}
-
-                <MenuRoot>
-                  <MenuTrigger asChild>
-                    <IconButton variant="ghost" aria-label="User menu">
-                      <Avatar
-                        size="sm"
-                        name={user?.displayName || ''}
-                        src={user?.photoURL || ''}
-                      />
-                    </IconButton>
-                  </MenuTrigger>
-                  <MenuContent>
-                    <MenuItem value="user-info" fontSize="sm">
-                      {user?.displayName || user?.email}
-                    </MenuItem>
-                    <MenuItem
-                      value="sign-out"
-                      onClick={handleSignOut}
-                      fontSize="sm"
-                    >
-                      <LogOut size={16} />
-                      Kirjaudu Ulos
-                    </MenuItem>
-                  </MenuContent>
-                </MenuRoot>
-              </HStack>
+              <HeaderDesktopActions
+                onAddRecipe={onAddRecipe}
+                onExportRecipes={onExportRecipes}
+                isInstallable={isInstallable}
+                onInstall={onInstall}
+                onSignOut={handleSignOut}
+                userDisplayName={user?.displayName || user?.email}
+                userPhotoUrl={user?.photoURL}
+              />
             )}
 
             {isMobile && (
@@ -227,138 +435,30 @@ export default function AppHeader({
           </Flex>
 
           {isMobile && showSearch && (
-            <VStack gap={3} pb={3}>
-              <Box position="relative" w="full">
-                <Input
-                  placeholder="Etsi reseptejä..."
-                  value={searchTerm}
-                  onChange={e => onSearch?.(e.target.value)}
-                  pl={10}
-                />
-                <Box
-                  position="absolute"
-                  left={3}
-                  top="50%"
-                  transform="translateY(-50%)"
-                  color="gray.400"
-                >
-                  <Search size={16} />
-                </Box>
-              </Box>
-              <CategoryFilterSelect
-                w="full"
-                minW="unset"
-                value={selectedCategory}
-                onChange={v => onCategoryFilter?.(v)}
-                categories={categoriesToShow}
-              />
-            </VStack>
+            <HeaderSearchFields
+              layout="mobile"
+              searchTerm={searchTerm}
+              selectedCategory={selectedCategory}
+              categoriesToShow={categoriesToShow}
+              onSearch={onSearch}
+              onCategoryFilter={onCategoryFilter}
+            />
           )}
         </Container>
       </Box>
 
-      <DrawerRoot
-        open={isOpen}
-        placement="end"
-        onOpenChange={e => !e.open && onClose()}
-      >
-        <DrawerContent>
-          <DrawerCloseTrigger />
-          <DrawerHeader borderBottomWidth="1px">
-            <VStack align="start" gap={2}>
-              <Text fontSize="lg" fontWeight="bold">
-                Valikko
-              </Text>
-              <HStack gap={3}>
-                <Avatar
-                  size="sm"
-                  name={user?.displayName || ''}
-                  src={user?.photoURL || ''}
-                />
-                <VStack align="start" gap={0}>
-                  <Text fontSize="sm" fontWeight="medium">
-                    {user?.displayName || 'Käyttäjä'}
-                  </Text>
-                  <Text fontSize="xs" color="gray.500">
-                    {user?.email}
-                  </Text>
-                </VStack>
-              </HStack>
-            </VStack>
-          </DrawerHeader>
-
-          <DrawerBody pt={6}>
-            <VStack align="start" gap={4} w="full">
-              <Button
-                onClick={() => {
-                  onAddRecipe?.();
-                  onClose();
-                }}
-                w="full"
-                justifyContent="flex-start"
-                size="md"
-                colorPalette="orange"
-              >
-                <Plus size={16} />
-                Lisää Uusi Resepti
-              </Button>
-
-              <Button
-                onClick={() => {
-                  onExportRecipes?.();
-                  onClose();
-                }}
-                w="full"
-                justifyContent="flex-start"
-                size="md"
-                variant="outline"
-                colorPalette="gray"
-              >
-                <FileDown size={16} />
-                Vie Reseptit
-              </Button>
-
-              {isInstallable && (
-                <Button
-                  onClick={() => {
-                    onInstall?.();
-                    onClose();
-                  }}
-                  w="full"
-                  justifyContent="flex-start"
-                  size="md"
-                  colorPalette="gray"
-                  variant="outline"
-                  mt={4}
-                >
-                  <Download size={16} />
-                  Asenna Sovellus
-                </Button>
-              )}
-
-              <Box
-                borderTop="1px"
-                borderColor="gray.200"
-                w="full"
-                pt={4}
-                mt={6}
-              >
-                <Button
-                  variant="ghost"
-                  onClick={handleSignOut}
-                  w="full"
-                  justifyContent="flex-start"
-                  size="md"
-                  colorPalette="red"
-                >
-                  <LogOut size={16} />
-                  Kirjaudu Ulos
-                </Button>
-              </Box>
-            </VStack>
-          </DrawerBody>
-        </DrawerContent>
-      </DrawerRoot>
+      <HeaderMobileDrawer
+        isOpen={isOpen}
+        onClose={onClose}
+        onAddRecipe={onAddRecipe}
+        onExportRecipes={onExportRecipes}
+        isInstallable={isInstallable}
+        onInstall={onInstall}
+        onSignOut={handleSignOut}
+        userDisplayName={user?.displayName || user?.email}
+        userEmail={user?.email}
+        userPhotoUrl={user?.photoURL}
+      />
     </>
   );
 }

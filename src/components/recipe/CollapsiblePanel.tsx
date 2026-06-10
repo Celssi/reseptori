@@ -12,24 +12,22 @@ export interface CollapsiblePanelProps {
 
 export function CollapsiblePanel({
   isCollapsed,
-  maxExpanded,
   header,
   children,
 }: CollapsiblePanelProps) {
-  const maxHeightExpanded =
-    typeof maxExpanded === 'number' ? `${maxExpanded}px` : maxExpanded;
-
   return (
     <>
       {header}
       <Box
-        style={{
-          maxHeight: isCollapsed ? '0' : maxHeightExpanded,
-          overflow: 'hidden',
-          transition: 'max-height 0.3s ease-in-out',
-        }}
+        display="grid"
+        gridTemplateRows={isCollapsed ? '0fr' : '1fr'}
+        opacity={isCollapsed ? 0 : 1}
+        transition="grid-template-rows 0.3s ease-in-out, opacity 0.3s ease-in-out"
+        overflow="hidden"
       >
-        {children}
+        <Box minH={0} overflow="hidden">
+          {children}
+        </Box>
       </Box>
     </>
   );

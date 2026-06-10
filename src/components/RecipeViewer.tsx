@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useReducer } from 'react';
 import {
   Box,
   Container,
@@ -9,14 +9,14 @@ import {
   HStack,
   IconButton,
 } from '@chakra-ui/react';
-import { ArrowLeft, Edit, Users, ChevronDown, ChevronUp } from 'lucide-react';
-import { Recipe } from '@/types';
-import { CategoryBadge } from '@/components/recipe/CategoryBadge';
+import { ChevronDown, ChevronUp } from 'lucide-react';
+import { Recipe, RecipeComponent } from '@/types';
 import { RecipePanel } from '@/components/recipe/RecipePanel';
 import { CollapsiblePanel } from '@/components/recipe/CollapsiblePanel';
 import { IngredientBulletList } from '@/components/recipe/IngredientBulletList';
 import { ViewerStepRow } from '@/components/recipe/ViewerStepRow';
 import { useColorModeValue } from '@/components/ui/color-mode';
+import { RecipeViewerHeader } from '@/components/recipe/RecipeViewerHeader';
 
 interface RecipeViewerProps {
   recipe: Recipe;
@@ -24,209 +24,309 @@ interface RecipeViewerProps {
   onBack?: () => void;
 }
 
+type ViewerState = {
+  isIngredientsCollapsed: boolean;
+  isInstructionsCollapsed: boolean;
+  completedSteps: Set<number>;
+  completedComponentSteps: Map<string, Set<number>>;
+  collapsedComponents: Map<string, boolean>;
+};
+
+type ViewerAction =
+  | { type: 'toggleIngredientsCollapsed' }
+  | { type: 'toggleInstructionsCollapsed' }
+  | { type: 'toggleStep'; stepIndex: number }
+  | {
+      type: 'toggleComponentStep';
+      componentKey: string;
+      stepIndex: number;
+      totalSteps: number;
+    }
+  | { type: 'toggleComponentCollapse'; componentKey: string };
+
+function viewerReducer(state: ViewerState, action: ViewerAction): ViewerState {
+  switch (action.type) {
+    case 'toggleIngredientsCollapsed':
+      return {
+        ...state,
+        isIngredientsCollapsed: !state.isIngredientsCollapsed,
+      };
+    case 'toggleInstructionsCollapsed':
+      return {
+        ...state,
+        isInstructionsCollapsed: !state.isInstructionsCollapsed,
+      };
+    case 'toggleStep': {
+      const completedSteps = new Set(state.completedSteps);
+      if (completedSteps.has(action.stepIndex)) {
+        completedSteps.delete(action.stepIndex);
+      } else {
+        completedSteps.add(action.stepIndex);
+      }
+      return { ...state, completedSteps };
+    }
+    case 'toggleComponentStep': {
+      const completedComponentSteps = new Map(state.completedComponentSteps);
+      const componentSteps =
+        completedComponentSteps.get(action.componentKey) || new Set();
+      const nextSteps = new Set(componentSteps);
+      if (nextSteps.has(action.stepIndex)) {
+        nextSteps.delete(action.stepIndex);
+      } else {
+        nextSteps.add(action.stepIndex);
+      }
+      completedComponentSteps.set(action.componentKey, nextSteps);
+
+      const collapsedComponents = new Map(state.collapsedComponents);
+      if (nextSteps.size === action.totalSteps) {
+        collapsedComponents.set(action.componentKey, true);
+      }
+
+      return { ...state, completedComponentSteps, collapsedComponents };
+    }
+    case 'toggleComponentCollapse': {
+      const collapsedComponents = new Map(state.collapsedComponents);
+      collapsedComponents.set(
+        action.componentKey,
+        !collapsedComponents.get(action.componentKey)
+      );
+      return { ...state, collapsedComponents };
+    }
+    default:
+      return state;
+  }
+}
+
+const initialViewerState: ViewerState = {
+  isIngredientsCollapsed: false,
+  isInstructionsCollapsed: false,
+  completedSteps: new Set(),
+  completedComponentSteps: new Map(),
+  collapsedComponents: new Map(),
+};
+
+function componentKey(component: RecipeComponent, index: number) {
+  return `${component.name}-${index}`;
+}
+
+interface ComponentIngredientsPanelProps {
+  component: RecipeComponent;
+  componentIndex: number;
+  isCollapsed: boolean;
+  onToggleCollapse: () => void;
+}
+
+function ComponentIngredientsPanel({
+  component,
+  componentIndex,
+  isCollapsed,
+  onToggleCollapse,
+}: ComponentIngredientsPanelProps) {
+  return (
+    <RecipePanel p={{ base: 3, md: 5 }}>
+      <CollapsiblePanel
+        isCollapsed={isCollapsed}
+        maxExpanded={1000}
+        header={
+          <HStack
+            justify="space-between"
+            align="center"
+            gap={2}
+            mb={{ base: 2, md: 3 }}
+          >
+            <HStack gap={2} align="center" flex={1} minW={0}>
+              <Box
+                w={{ base: 7, md: 8 }}
+                h={{ base: 7, md: 8 }}
+                bg="orange.100"
+                color="orange.700"
+                borderRadius="full"
+                display="flex"
+                alignItems="center"
+                justifyContent="center"
+                fontSize="sm"
+                fontWeight="bold"
+                flexShrink={0}
+              >
+                {componentIndex + 1}
+              </Box>
+              <Text
+                fontSize={{ base: 'lg', md: 'xl' }}
+                fontWeight="semibold"
+                lineHeight="short"
+                flex={1}
+                minW={0}
+              >
+                {component.name}
+              </Text>
+            </HStack>
+            <IconButton
+              onClick={onToggleCollapse}
+              variant="ghost"
+              aria-label={
+                isCollapsed ? 'Näytä komponentti' : 'Piilota komponentti'
+              }
+              size="sm"
+              flexShrink={0}
+            >
+              {isCollapsed ? (
+                <ChevronDown size={20} />
+              ) : (
+                <ChevronUp size={20} />
+              )}
+            </IconButton>
+          </HStack>
+        }
+      >
+        <VStack align="start" gap={{ base: 2, md: 3 }}>
+          <Text
+            fontSize={{ base: 'sm', md: 'md' }}
+            fontWeight="semibold"
+            color="gray.700"
+          >
+            Ainesosat:
+          </Text>
+          <IngredientBulletList ingredients={component.ingredients} />
+        </VStack>
+      </CollapsiblePanel>
+    </RecipePanel>
+  );
+}
+
+interface ComponentStepsPanelProps {
+  component: RecipeComponent;
+  componentIndex: number;
+  componentId: string;
+  isCollapsed: boolean;
+  completedSteps: Set<number> | undefined;
+  onToggleCollapse: () => void;
+  onToggleStep: (stepIndex: number) => void;
+}
+
+function ComponentStepsPanel({
+  component,
+  componentIndex,
+  isCollapsed,
+  completedSteps,
+  onToggleCollapse,
+  onToggleStep,
+}: ComponentStepsPanelProps) {
+  return (
+    <RecipePanel p={{ base: 3, md: 5 }}>
+      <CollapsiblePanel
+        isCollapsed={isCollapsed}
+        maxExpanded={2000}
+        header={
+          <HStack
+            justify="space-between"
+            align="center"
+            gap={2}
+            mb={{ base: 2, md: 3 }}
+          >
+            <HStack gap={2} align="center" flex={1} minW={0}>
+              <Box
+                w={{ base: 7, md: 8 }}
+                h={{ base: 7, md: 8 }}
+                bg="orange.100"
+                color="orange.700"
+                borderRadius="full"
+                display="flex"
+                alignItems="center"
+                justifyContent="center"
+                fontSize="sm"
+                fontWeight="bold"
+                flexShrink={0}
+              >
+                {componentIndex + 1}
+              </Box>
+              <Text
+                fontSize={{ base: 'lg', md: 'xl' }}
+                fontWeight="semibold"
+                lineHeight="short"
+                flex={1}
+                minW={0}
+              >
+                {component.name}
+              </Text>
+            </HStack>
+            <IconButton
+              onClick={onToggleCollapse}
+              variant="ghost"
+              aria-label={
+                isCollapsed
+                  ? 'Näytä valmistusohjeet'
+                  : 'Piilota valmistusohjeet'
+              }
+              size="sm"
+              flexShrink={0}
+            >
+              {isCollapsed ? (
+                <ChevronDown size={20} />
+              ) : (
+                <ChevronUp size={20} />
+              )}
+            </IconButton>
+          </HStack>
+        }
+      >
+        <VStack align="start" gap={{ base: 3, md: 3 }}>
+          {component.steps.map((step, stepIndex) => (
+            <ViewerStepRow
+              key={`${component.name}-${stepIndex}-${step}`}
+              stepIndex={stepIndex}
+              body={step}
+              isCompleted={completedSteps?.has(stepIndex) || false}
+              onToggleComplete={() => onToggleStep(stepIndex)}
+              accent="blue"
+              borderStyle="nested"
+            />
+          ))}
+        </VStack>
+      </CollapsiblePanel>
+    </RecipePanel>
+  );
+}
+
 export default function RecipeViewer({
   recipe,
   onEdit,
   onBack,
 }: RecipeViewerProps) {
-  const [isIngredientsCollapsed, setIsIngredientsCollapsed] = useState(false);
-  const [isInstructionsCollapsed, setIsInstructionsCollapsed] = useState(false);
-  const [completedSteps, setCompletedSteps] = useState<Set<number>>(new Set());
-  const [completedComponentSteps, setCompletedComponentSteps] = useState<
-    Map<string, Set<number>>
-  >(new Map());
-  const [collapsedComponents, setCollapsedComponents] = useState<
-    Map<string, boolean>
-  >(new Map());
-
-  const toggleStepCompletion = (stepIndex: number) => {
-    setCompletedSteps(prev => {
-      const newSet = new Set(prev);
-      if (newSet.has(stepIndex)) {
-        newSet.delete(stepIndex);
-      } else {
-        newSet.add(stepIndex);
-      }
-      return newSet;
-    });
-  };
-
-  const toggleComponentStepCompletion = (
-    componentIndex: number,
-    stepIndex: number
-  ) => {
-    const key = `${componentIndex}`;
-    setCompletedComponentSteps(prev => {
-      const newMap = new Map(prev);
-      const componentSteps = newMap.get(key) || new Set();
-      const newSet = new Set(componentSteps);
-
-      if (newSet.has(stepIndex)) {
-        newSet.delete(stepIndex);
-      } else {
-        newSet.add(stepIndex);
-      }
-
-      newMap.set(key, newSet);
-
-      const component = recipe.components?.[componentIndex];
-      if (component && newSet.size === component.steps.length) {
-        setCollapsedComponents(prevCollapsed => {
-          const newCollapsed = new Map(prevCollapsed);
-          newCollapsed.set(key, true);
-          return newCollapsed;
-        });
-      }
-
-      return newMap;
-    });
-  };
-
-  const toggleComponentCollapse = (componentIndex: number) => {
-    const key = `${componentIndex}`;
-    setCollapsedComponents(prev => {
-      const newMap = new Map(prev);
-      newMap.set(key, !newMap.get(key));
-      return newMap;
-    });
-  };
-
+  const [state, dispatch] = useReducer(viewerReducer, initialViewerState);
   const sectionSeparatorColor = useColorModeValue('gray.200', 'gray.700');
+  const hasComponents = Boolean(
+    recipe.components && recipe.components.length > 0
+  );
 
   return (
     <Container maxW="4xl" py={{ base: 3, md: 8 }} px={{ base: 4, md: 6 }}>
       <VStack gap={{ base: 3, md: 6 }} align="stretch">
-        <RecipePanel p={{ base: 3, md: 6 }}>
-          <VStack align="stretch" gap={{ base: 3, md: 4 }}>
-            <HStack justify="space-between" align="flex-start" gap={2}>
-              <HStack gap={2} align="flex-start" flex={1} minW={0}>
-                <IconButton
-                  onClick={onBack}
-                  variant="ghost"
-                  aria-label="Takaisin"
-                  size="sm"
-                  flexShrink={0}
-                  mt={0.5}
-                  display={{ base: 'none', md: 'inline-flex' }}
-                >
-                  <ArrowLeft size={20} />
-                </IconButton>
-                <VStack align="start" gap={1.5} flex={1} minW={0}>
-                  <Text
-                    fontSize={{ base: 'xl', md: '2xl' }}
-                    fontWeight="bold"
-                    lineHeight="short"
-                  >
-                    {recipe.name}
-                  </Text>
-                  <CategoryBadge category={recipe.category} />
-                </VStack>
-              </HStack>
-              <IconButton
-                onClick={onEdit}
-                variant="outline"
-                aria-label="Muokkaa reseptiä"
-                size="sm"
-                flexShrink={0}
-              >
-                <Edit size={16} />
-              </IconButton>
-            </HStack>
+        <RecipeViewerHeader recipe={recipe} onEdit={onEdit} onBack={onBack} />
 
-            {recipe.servings ? (
-              <HStack gap={2} color="gray.600" fontSize="sm" flexWrap="wrap">
-                <Users size={16} aria-hidden />
-                <Text>
-                  <Text as="span" fontWeight="semibold">
-                    {recipe.servings}
-                  </Text>{' '}
-                  annosta
-                </Text>
-              </HStack>
-            ) : null}
-          </VStack>
-        </RecipePanel>
-
-        {recipe.components && recipe.components.length > 0 ? (
+        {hasComponents ? (
           <VStack gap={{ base: 3, md: 4 }} align="stretch">
-            {recipe.components.map((component, componentIndex) => (
-              <RecipePanel key={componentIndex} p={{ base: 3, md: 5 }}>
-                <CollapsiblePanel
-                  isCollapsed={
-                    collapsedComponents.get(`${componentIndex}`) ?? false
+            {recipe.components!.map((component, componentIndex) => {
+              const key = componentKey(component, componentIndex);
+              return (
+                <ComponentIngredientsPanel
+                  key={`ingredients-${key}`}
+                  component={component}
+                  componentIndex={componentIndex}
+                  isCollapsed={state.collapsedComponents.get(key) ?? false}
+                  onToggleCollapse={() =>
+                    dispatch({
+                      type: 'toggleComponentCollapse',
+                      componentKey: key,
+                    })
                   }
-                  maxExpanded={1000}
-                  header={
-                    <HStack
-                      justify="space-between"
-                      align="center"
-                      gap={2}
-                      mb={{ base: 2, md: 3 }}
-                    >
-                      <HStack gap={2} align="center" flex={1} minW={0}>
-                        <Box
-                          w={{ base: 7, md: 8 }}
-                          h={{ base: 7, md: 8 }}
-                          bg="orange.100"
-                          color="orange.700"
-                          borderRadius="full"
-                          display="flex"
-                          alignItems="center"
-                          justifyContent="center"
-                          fontSize="sm"
-                          fontWeight="bold"
-                          flexShrink={0}
-                        >
-                          {componentIndex + 1}
-                        </Box>
-                        <Text
-                          fontSize={{ base: 'lg', md: 'xl' }}
-                          fontWeight="semibold"
-                          lineHeight="short"
-                          flex={1}
-                          minW={0}
-                        >
-                          {component.name}
-                        </Text>
-                      </HStack>
-                      <IconButton
-                        onClick={() => toggleComponentCollapse(componentIndex)}
-                        variant="ghost"
-                        aria-label={
-                          collapsedComponents.get(`${componentIndex}`)
-                            ? 'Näytä komponentti'
-                            : 'Piilota komponentti'
-                        }
-                        size="sm"
-                        flexShrink={0}
-                      >
-                        {collapsedComponents.get(`${componentIndex}`) ? (
-                          <ChevronDown size={20} />
-                        ) : (
-                          <ChevronUp size={20} />
-                        )}
-                      </IconButton>
-                    </HStack>
-                  }
-                >
-                  <VStack align="start" gap={{ base: 2, md: 3 }}>
-                    <Text
-                      fontSize={{ base: 'sm', md: 'md' }}
-                      fontWeight="semibold"
-                      color="gray.700"
-                    >
-                      Ainesosat:
-                    </Text>
-                    <IngredientBulletList ingredients={component.ingredients} />
-                  </VStack>
-                </CollapsiblePanel>
-              </RecipePanel>
-            ))}
+                />
+              );
+            })}
           </VStack>
         ) : (
           <RecipePanel p={{ base: 3, md: 5 }}>
             <CollapsiblePanel
-              isCollapsed={isIngredientsCollapsed}
+              isCollapsed={state.isIngredientsCollapsed}
               maxExpanded={1000}
               header={
                 <HStack
@@ -239,17 +339,17 @@ export default function RecipeViewer({
                   </Text>
                   <IconButton
                     onClick={() =>
-                      setIsIngredientsCollapsed(!isIngredientsCollapsed)
+                      dispatch({ type: 'toggleIngredientsCollapsed' })
                     }
                     variant="ghost"
                     aria-label={
-                      isIngredientsCollapsed
+                      state.isIngredientsCollapsed
                         ? 'Näytä ainesosat'
                         : 'Piilota ainesosat'
                     }
                     size="sm"
                   >
-                    {isIngredientsCollapsed ? (
+                    {state.isIngredientsCollapsed ? (
                       <ChevronDown size={20} />
                     ) : (
                       <ChevronUp size={20} />
@@ -263,7 +363,7 @@ export default function RecipeViewer({
           </RecipePanel>
         )}
 
-        {recipe.components && recipe.components.length > 0 ? (
+        {hasComponents ? (
           <Box
             role="separator"
             borderTopWidth="1px"
@@ -273,100 +373,40 @@ export default function RecipeViewer({
           />
         ) : null}
 
-        {recipe.components && recipe.components.length > 0 ? (
+        {hasComponents ? (
           <VStack gap={{ base: 3, md: 4 }} align="stretch">
-            {recipe.components.map((component, componentIndex) => (
-              <RecipePanel key={componentIndex} p={{ base: 3, md: 5 }}>
-                <CollapsiblePanel
-                  isCollapsed={
-                    collapsedComponents.get(`${componentIndex}`) ?? false
+            {recipe.components!.map((component, componentIndex) => {
+              const key = componentKey(component, componentIndex);
+              return (
+                <ComponentStepsPanel
+                  key={`steps-${key}`}
+                  component={component}
+                  componentIndex={componentIndex}
+                  componentId={key}
+                  isCollapsed={state.collapsedComponents.get(key) ?? false}
+                  completedSteps={state.completedComponentSteps.get(key)}
+                  onToggleCollapse={() =>
+                    dispatch({
+                      type: 'toggleComponentCollapse',
+                      componentKey: key,
+                    })
                   }
-                  maxExpanded={2000}
-                  header={
-                    <HStack
-                      justify="space-between"
-                      align="center"
-                      gap={2}
-                      mb={{ base: 2, md: 3 }}
-                    >
-                      <HStack gap={2} align="center" flex={1} minW={0}>
-                        <Box
-                          w={{ base: 7, md: 8 }}
-                          h={{ base: 7, md: 8 }}
-                          bg="orange.100"
-                          color="orange.700"
-                          borderRadius="full"
-                          display="flex"
-                          alignItems="center"
-                          justifyContent="center"
-                          fontSize="sm"
-                          fontWeight="bold"
-                          flexShrink={0}
-                        >
-                          {componentIndex + 1}
-                        </Box>
-                        <Text
-                          fontSize={{ base: 'lg', md: 'xl' }}
-                          fontWeight="semibold"
-                          lineHeight="short"
-                          flex={1}
-                          minW={0}
-                        >
-                          {component.name}
-                        </Text>
-                      </HStack>
-                      <IconButton
-                        onClick={() => toggleComponentCollapse(componentIndex)}
-                        variant="ghost"
-                        aria-label={
-                          collapsedComponents.get(`${componentIndex}`)
-                            ? 'Näytä valmistusohjeet'
-                            : 'Piilota valmistusohjeet'
-                        }
-                        size="sm"
-                        flexShrink={0}
-                      >
-                        {collapsedComponents.get(`${componentIndex}`) ? (
-                          <ChevronDown size={20} />
-                        ) : (
-                          <ChevronUp size={20} />
-                        )}
-                      </IconButton>
-                    </HStack>
+                  onToggleStep={stepIndex =>
+                    dispatch({
+                      type: 'toggleComponentStep',
+                      componentKey: key,
+                      stepIndex,
+                      totalSteps: component.steps.length,
+                    })
                   }
-                >
-                  <VStack align="start" gap={{ base: 3, md: 3 }}>
-                    {component.steps.map((step, stepIndex) => {
-                      const isCompleted =
-                        completedComponentSteps
-                          .get(`${componentIndex}`)
-                          ?.has(stepIndex) || false;
-                      return (
-                        <ViewerStepRow
-                          key={stepIndex}
-                          stepIndex={stepIndex}
-                          body={step}
-                          isCompleted={isCompleted}
-                          onToggleComplete={() =>
-                            toggleComponentStepCompletion(
-                              componentIndex,
-                              stepIndex
-                            )
-                          }
-                          accent="blue"
-                          borderStyle="nested"
-                        />
-                      );
-                    })}
-                  </VStack>
-                </CollapsiblePanel>
-              </RecipePanel>
-            ))}
+                />
+              );
+            })}
           </VStack>
         ) : (
           <RecipePanel p={{ base: 3, md: 5 }}>
             <CollapsiblePanel
-              isCollapsed={isInstructionsCollapsed}
+              isCollapsed={state.isInstructionsCollapsed}
               maxExpanded={2000}
               header={
                 <HStack
@@ -382,17 +422,17 @@ export default function RecipeViewer({
                   </Text>
                   <IconButton
                     onClick={() =>
-                      setIsInstructionsCollapsed(!isInstructionsCollapsed)
+                      dispatch({ type: 'toggleInstructionsCollapsed' })
                     }
                     variant="ghost"
                     aria-label={
-                      isInstructionsCollapsed
+                      state.isInstructionsCollapsed
                         ? 'Näytä valmistusohjeet'
                         : 'Piilota valmistusohjeet'
                     }
                     size="sm"
                   >
-                    {isInstructionsCollapsed ? (
+                    {state.isInstructionsCollapsed ? (
                       <ChevronDown size={20} />
                     ) : (
                       <ChevronUp size={20} />
@@ -402,20 +442,19 @@ export default function RecipeViewer({
               }
             >
               <VStack align="start" gap={{ base: 3, md: 4 }}>
-                {recipe.steps.map((step, index) => {
-                  const isCompleted = completedSteps.has(index);
-                  return (
-                    <ViewerStepRow
-                      key={index}
-                      stepIndex={index}
-                      body={step}
-                      isCompleted={isCompleted}
-                      onToggleComplete={() => toggleStepCompletion(index)}
-                      accent="orange"
-                      borderStyle="simple"
-                    />
-                  );
-                })}
+                {recipe.steps.map((step, index) => (
+                  <ViewerStepRow
+                    key={`${index}-${step}`}
+                    stepIndex={index}
+                    body={step}
+                    isCompleted={state.completedSteps.has(index)}
+                    onToggleComplete={() =>
+                      dispatch({ type: 'toggleStep', stepIndex: index })
+                    }
+                    accent="orange"
+                    borderStyle="simple"
+                  />
+                ))}
               </VStack>
             </CollapsiblePanel>
           </RecipePanel>

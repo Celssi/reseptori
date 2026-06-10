@@ -12,7 +12,7 @@ import {
   IconButton,
   useDisclosure,
 } from '@chakra-ui/react';
-import { useState, useEffect } from 'react';
+import { useReducer, useEffect, useMemo } from 'react';
 import { Users, Edit, Trash2 } from 'lucide-react';
 import { Recipe } from '@/types';
 import {
@@ -42,6 +42,78 @@ interface RecipesListProps {
   refreshTrigger?: number;
 }
 
+type RecipesListState = {
+  recipes: Recipe[];
+  loading: boolean;
+  searchResults: Recipe[] | null;
+  recipeToDelete: Recipe | null;
+  deleting: boolean;
+};
+
+type RecipesListAction =
+  | { type: 'setRecipes'; recipes: Recipe[] }
+  | { type: 'setLoading'; loading: boolean }
+  | { type: 'setSearchResults'; searchResults: Recipe[] | null }
+  | { type: 'setRecipeToDelete'; recipe: Recipe | null }
+  | { type: 'setDeleting'; deleting: boolean }
+  | { type: 'removeRecipe'; recipeId: string };
+
+function recipesListReducer(
+  state: RecipesListState,
+  action: RecipesListAction
+): RecipesListState {
+  switch (action.type) {
+    case 'setRecipes':
+      return { ...state, recipes: action.recipes };
+    case 'setLoading':
+      return { ...state, loading: action.loading };
+    case 'setSearchResults':
+      return { ...state, searchResults: action.searchResults };
+    case 'setRecipeToDelete':
+      return { ...state, recipeToDelete: action.recipe };
+    case 'setDeleting':
+      return { ...state, deleting: action.deleting };
+    case 'removeRecipe':
+      return {
+        ...state,
+        recipes: state.recipes.filter(recipe => recipe.id !== action.recipeId),
+        searchResults: state.searchResults
+          ? state.searchResults.filter(recipe => recipe.id !== action.recipeId)
+          : null,
+      };
+    default:
+      return state;
+  }
+}
+
+const initialRecipesListState: RecipesListState = {
+  recipes: [],
+  loading: true,
+  searchResults: null,
+  recipeToDelete: null,
+  deleting: false,
+};
+
+function filterRecipes(
+  recipes: Recipe[],
+  searchTerm: string,
+  selectedCategory: string
+): Recipe[] {
+  const base = searchTerm.trim()
+    ? recipes
+    : selectedCategory
+      ? recipes.filter(recipe => recipe.category === selectedCategory)
+      : recipes;
+
+  if (!searchTerm.trim()) {
+    return base;
+  }
+
+  return selectedCategory
+    ? base.filter(recipe => recipe.category === selectedCategory)
+    : base;
+}
+
 export default function RecipesList({
   searchTerm = '',
   selectedCategory = '',
@@ -49,11 +121,11 @@ export default function RecipesList({
   onViewRecipe,
   refreshTrigger = 0,
 }: RecipesListProps) {
-  const [recipes, setRecipes] = useState<Recipe[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [filteredRecipes, setFilteredRecipes] = useState<Recipe[]>([]);
-  const [recipeToDelete, setRecipeToDelete] = useState<Recipe | null>(null);
-  const [deleting, setDeleting] = useState(false);
+  const [state, dispatch] = useReducer(
+    recipesListReducer,
+    initialRecipesListState
+  );
+  const { recipes, loading, searchResults, recipeToDelete, deleting } = state;
   const { user } = useAuth();
   const {
     open: isDeleteDialogOpen,
@@ -62,63 +134,64 @@ export default function RecipesList({
   } = useDisclosure();
 
   useEffect(() => {
+    const loadRecipes = async () => {
+      try {
+        dispatch({ type: 'setLoading', loading: true });
+        dispatch({ type: 'setRecipes', recipes: await getAllRecipes() });
+      } catch (error) {
+        console.error('Error loading recipes:', error);
+        toaster.error({
+          title: 'Virhe',
+          description: 'Reseptien lataaminen epäonnistui.',
+        });
+      } finally {
+        dispatch({ type: 'setLoading', loading: false });
+      }
+    };
+
     loadRecipes();
   }, [refreshTrigger]);
 
   useEffect(() => {
-    if (searchTerm.trim()) {
-      searchRecipes(searchTerm).then(searchResults => {
-        // Apply category filter to search results
-        const filteredResults = selectedCategory
-          ? searchResults.filter(recipe => recipe.category === selectedCategory)
-          : searchResults;
-        setFilteredRecipes(filteredResults);
-      });
-    } else {
-      // Apply category filter to all recipes
-      const filteredResults = selectedCategory
-        ? recipes.filter(recipe => recipe.category === selectedCategory)
-        : recipes;
-      setFilteredRecipes(filteredResults);
+    if (!searchTerm.trim()) {
+      dispatch({ type: 'setSearchResults', searchResults: null });
+      return;
     }
-  }, [searchTerm, selectedCategory, recipes]);
 
-  const loadRecipes = async () => {
-    try {
-      setLoading(true);
-      const recipesData = await getAllRecipes();
-      setRecipes(recipesData);
-      setFilteredRecipes(recipesData);
-    } catch (error) {
-      console.error('Error loading recipes:', error);
-      toaster.error({
-        title: 'Virhe',
-        description: 'Reseptien lataaminen epäonnistui.',
-      });
-    } finally {
-      setLoading(false);
-    }
-  };
+    let cancelled = false;
+    searchRecipes(searchTerm).then(results => {
+      if (!cancelled) {
+        dispatch({ type: 'setSearchResults', searchResults: results });
+      }
+    });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [searchTerm]);
+
+  const filteredRecipes = useMemo(() => {
+    const source = searchResults ?? recipes;
+    return filterRecipes(source, searchTerm, selectedCategory);
+  }, [recipes, searchResults, searchTerm, selectedCategory]);
 
   const openDeleteDialog = (recipe: Recipe) => {
-    setRecipeToDelete(recipe);
+    dispatch({ type: 'setRecipeToDelete', recipe });
     openDeleteDialogDisclosure();
   };
 
   const closeDeleteDialog = () => {
     closeDeleteDialogDisclosure();
-    setRecipeToDelete(null);
+    dispatch({ type: 'setRecipeToDelete', recipe: null });
   };
 
   const confirmDelete = async () => {
     if (!recipeToDelete) return;
 
-    setDeleting(true);
+    dispatch({ type: 'setDeleting', deleting: true });
     try {
       await deleteRecipe(recipeToDelete.id);
-      setRecipes(prev =>
-        prev.filter(recipe => recipe.id !== recipeToDelete.id)
-      );
+      dispatch({ type: 'removeRecipe', recipeId: recipeToDelete.id });
       toaster.success({
         title: 'Onnistui',
         description: 'Resepti poistettu.',
@@ -131,7 +204,7 @@ export default function RecipesList({
         description: 'Reseptin poistaminen epäonnistui.',
       });
     } finally {
-      setDeleting(false);
+      dispatch({ type: 'setDeleting', deleting: false });
     }
   };
 

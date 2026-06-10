@@ -11,8 +11,8 @@ export function IngredientBulletList({
 }: IngredientBulletListProps) {
   return (
     <VStack align="start" gap={{ base: 2, md: 2.5 }} pl={{ base: 1, md: 2 }}>
-      {ingredients.map((ingredient, index) => (
-        <HStack key={index} align="start" gap={{ base: 1.5, md: 2 }}>
+      {ingredients.map(ingredient => (
+        <HStack key={ingredient} align="start" gap={{ base: 1.5, md: 2 }}>
           <Text
             fontSize={{ base: 'md', md: 'lg' }}
             color="orange.500"

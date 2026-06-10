@@ -73,7 +73,7 @@ export const createUser = async (userData: {
   }
 };
 
-export const getUser = async (email: string): Promise<User | null> => {
+const getUser = async (email: string): Promise<User | null> => {
   const userRef = doc(db, 'users', email);
   const userDoc = await getDoc(userRef);
 
@@ -139,9 +139,7 @@ export const getAllRecipes = async (): Promise<Recipe[]> => {
   );
 };
 
-export const getRecipesByCategory = async (
-  category: string
-): Promise<Recipe[]> => {
+const getRecipesByCategory = async (category: string): Promise<Recipe[]> => {
   const recipesRef = collection(db, 'recipes');
   const q = query(
     recipesRef,
