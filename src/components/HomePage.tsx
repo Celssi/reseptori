@@ -12,7 +12,7 @@ import { useAuth } from '@/context/AuthContext';
 import { Recipe, ViewMode } from '@/types';
 import { usePWA } from '@/hooks/usePWA';
 import { getRecipe, getAllRecipes } from '@/lib/firestore';
-import { toaster } from '@/components/ui/toaster';
+import { toaster } from '@/components/ui/toaster-instance';
 import { motionTransition, useMotionSafeTransition } from '@/lib/motion';
 import LoginPage from '@/components/LoginPage';
 import AppHeader from '@/components/AppHeader';
@@ -276,6 +276,7 @@ function HomeContent() {
   useEffect(() => {
     if (!user) return;
 
+    let cancelled = false;
     const currentView = getViewFromSearchParams(searchParams);
 
     const loadRecipeFromUrl = async () => {
@@ -285,12 +286,14 @@ function HomeContent() {
       ) {
         try {
           const recipe = await getRecipe(recipeIdFromUrl);
+          if (cancelled) return;
           if (recipe) {
             dispatch({ type: 'setSelectedRecipe', recipe });
           } else {
             handleViewChange('list');
           }
         } catch (error) {
+          if (cancelled) return;
           console.error('Error loading recipe:', error);
           handleViewChange('list');
         }
@@ -299,14 +302,20 @@ function HomeContent() {
       }
     };
 
-    loadRecipeFromUrl();
+    void loadRecipeFromUrl();
+    return () => {
+      cancelled = true;
+    };
   }, [recipeIdFromUrl, searchParams, user, handleViewChange]);
 
   useEffect(() => {
+    let cancelled = false;
+
     const loadCategories = async () => {
       if (user) {
         try {
           const recipes = await getAllRecipes();
+          if (cancelled) return;
           const uniqueCategories = [
             ...new Set(recipes.map(recipe => recipe.category)),
           ].sort();
@@ -315,12 +324,16 @@ function HomeContent() {
             categories: uniqueCategories,
           });
         } catch (error) {
+          if (cancelled) return;
           console.error('Error loading categories:', error);
         }
       }
     };
 
-    loadCategories();
+    void loadCategories();
+    return () => {
+      cancelled = true;
+    };
   }, [user]);
 
   if (loading) {

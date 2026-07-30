@@ -11,7 +11,7 @@ import {
 import { useState } from 'react';
 import { useAuth } from '@/context/AuthContext';
 import { FcGoogle } from 'react-icons/fc';
-import { toaster } from '@/components/ui/toaster';
+import { toaster } from '@/components/ui/toaster-instance';
 import { Alert } from '@/components/ui/alert';
 
 export default function LoginPage() {

@@ -58,6 +58,7 @@ export function CategoryFilterSelect({
   return (
     <Box position="relative" minW={minW} w={w}>
       <select
+        aria-label="Suodata kategorioittain"
         value={value}
         onChange={e => onChange(e.target.value)}
         style={selectStyle}

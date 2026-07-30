@@ -22,7 +22,7 @@ import {
   formatRecipeDate,
 } from '@/lib/firestore';
 import { useAuth } from '@/context/AuthContext';
-import { toaster } from '@/components/ui/toaster';
+import { toaster } from '@/components/ui/toaster-instance';
 import {
   DialogRoot,
   DialogContent,
@@ -134,22 +134,32 @@ export default function RecipesList({
   } = useDisclosure();
 
   useEffect(() => {
+    let cancelled = false;
+
     const loadRecipes = async () => {
       try {
         dispatch({ type: 'setLoading', loading: true });
-        dispatch({ type: 'setRecipes', recipes: await getAllRecipes() });
+        const recipes = await getAllRecipes();
+        if (cancelled) return;
+        dispatch({ type: 'setRecipes', recipes });
       } catch (error) {
+        if (cancelled) return;
         console.error('Error loading recipes:', error);
         toaster.error({
           title: 'Virhe',
           description: 'Reseptien lataaminen epäonnistui.',
         });
       } finally {
-        dispatch({ type: 'setLoading', loading: false });
+        if (!cancelled) {
+          dispatch({ type: 'setLoading', loading: false });
+        }
       }
     };
 
-    loadRecipes();
+    void loadRecipes();
+    return () => {
+      cancelled = true;
+    };
   }, [refreshTrigger]);
 
   useEffect(() => {
@@ -333,7 +343,8 @@ export default function RecipesList({
                   <Text>
                     Lisätty{' '}
                     {formatRecipeDate(recipe.createdAt).toLocaleDateString(
-                      'fi-FI'
+                      'fi-FI',
+                      { timeZone: 'Europe/Helsinki' }
                     )}
                   </Text>
                 </HStack>

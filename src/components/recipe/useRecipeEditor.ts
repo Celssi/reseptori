@@ -5,7 +5,7 @@ import { Recipe } from '@/types';
 import { createRecipe, updateRecipe } from '@/lib/firestore';
 import { auth } from '@/lib/firebase';
 import { useAuth } from '@/context/AuthContext';
-import { toaster } from '@/components/ui/toaster';
+import { toaster } from '@/components/ui/toaster-instance';
 import {
   createEmptyComponent,
   createInitialEditorState,
@@ -306,11 +306,18 @@ export function useRecipeEditor(
         body: JSON.stringify({ url: state.scrapingUrl }),
       });
 
-      const data = await response.json();
-
       if (!response.ok) {
-        throw new Error(data.error || 'Reseptin lataaminen epäonnistui');
+        let message = 'Reseptin lataaminen epäonnistui';
+        try {
+          const errorBody = (await response.json()) as { error?: string };
+          if (errorBody.error) message = errorBody.error;
+        } catch {
+          // ignore non-JSON error bodies
+        }
+        throw new Error(message);
       }
+
+      const data = await response.json();
 
       const scrapedRecipe = data.recipe;
       if (!scrapedRecipe || typeof scrapedRecipe !== 'object') {

@@ -22,7 +22,8 @@ const ALLOWED_SCRAPE_TYPES = ['recipe', 'article'] as const;
 type ScrapeType = (typeof ALLOWED_SCRAPE_TYPES)[number];
 
 const project = 'celssi';
-const location = 'europe-west1';
+/** Gemini 3.x is available on global / multi-region (eu, us) endpoints only. */
+const location = 'eu';
 
 const SYSTEM_INSTRUCTION =
   'You are a helpful assistant that can read web content using URL context tools.';
@@ -60,7 +61,7 @@ try {
 
   const vertexAI = new VertexAI(vertexAIConfig);
   model = vertexAI.getGenerativeModel({
-    model: 'gemini-2.5-flash',
+    model: 'gemini-3.1-flash-lite',
     generationConfig: { ...PRIMARY_GENERATION_CONFIG },
     systemInstruction: SYSTEM_INSTRUCTION,
   });

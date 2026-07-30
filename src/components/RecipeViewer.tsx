@@ -444,7 +444,7 @@ export default function RecipeViewer({
               <VStack align="start" gap={{ base: 3, md: 4 }}>
                 {recipe.steps.map((step, index) => (
                   <ViewerStepRow
-                    key={`${index}-${step}`}
+                    key={step}
                     stepIndex={index}
                     body={step}
                     isCompleted={state.completedSteps.has(index)}

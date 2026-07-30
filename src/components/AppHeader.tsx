@@ -361,7 +361,7 @@ export default function AppHeader({
 
   const categoriesToShow =
     availableCategories.length > 0
-      ? availableCategories.sort()
+      ? [...availableCategories].sort()
       : DEFAULT_CATEGORIES;
 
   const handleSignOut = async () => {
