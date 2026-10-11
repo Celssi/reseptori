@@ -26,6 +26,66 @@ const accentIncompleteColor: Record<ViewerStepAccent, string> = {
   blue: 'blue.700',
 };
 
+function viewerStepLook({
+  stepIndex,
+  isCompleted,
+  accent,
+  borderStyle,
+  checkboxIdleBg,
+  checkboxHoverBg,
+}: {
+  stepIndex: number;
+  isCompleted: boolean;
+  accent: ViewerStepAccent;
+  borderStyle: ViewerStepBorderStyle;
+  checkboxIdleBg: string;
+  checkboxHoverBg: string;
+}) {
+  const nested = borderStyle === 'nested';
+  const stepLabel = `Vaihe ${stepIndex + 1}`;
+
+  return {
+    stepLabel,
+    numberMinW: nested ? { base: 7, md: 7 } : { base: 8, md: 8 },
+    numberH: nested ? { base: 7, md: 7 } : { base: 8, md: 8 },
+    numberFontSize: nested
+      ? { base: 'xs', md: 'xs' }
+      : { base: 'sm', md: 'sm' },
+    outerSurface: nested
+      ? {
+          borderRadius: { base: 'lg' as const, md: 'md' as const },
+          borderWidth: { base: 1, md: 1 },
+          borderColor: isCompleted
+            ? { base: 'green.200', md: 'green.200' }
+            : { base: 'gray.200', md: 'gray.200' },
+        }
+      : {
+          borderRadius: { base: 'lg' as const, md: 'none' as const },
+          borderWidth: { base: 1, md: 0 },
+          borderColor: isCompleted
+            ? { base: 'green.200', md: 'transparent' }
+            : { base: 'gray.200', md: 'transparent' },
+        },
+    rowBg: isCompleted
+      ? { base: 'green.50', md: 'green.25' }
+      : { base: 'gray.50', md: 'transparent' },
+    opacity: isCompleted ? 0.7 : 1,
+    numberBg: isCompleted ? 'green.100' : accentIncompleteBg[accent],
+    numberColor: isCompleted ? 'green.700' : accentIncompleteColor[accent],
+    textDecoration: isCompleted ? 'line-through' : 'none',
+    textColor: isCompleted ? 'gray.500' : 'inherit',
+    buttonVariant: isCompleted ? ('solid' as const) : ('outline' as const),
+    buttonColorPalette: isCompleted ? ('green' as const) : ('orange' as const),
+    buttonBorderWidth: isCompleted ? undefined : '1px',
+    buttonBg: isCompleted ? undefined : checkboxIdleBg,
+    buttonHover: isCompleted ? undefined : { bg: checkboxHoverBg },
+    buttonAriaLabel: isCompleted
+      ? `${stepLabel}: merkitse keskeneräiseksi`
+      : `${stepLabel}: merkitse valmiiksi`,
+    showCheck: isCompleted,
+  };
+}
+
 export function ViewerStepRow({
   stepIndex,
   body,
@@ -34,62 +94,39 @@ export function ViewerStepRow({
   accent,
   borderStyle,
 }: ViewerStepRowProps) {
-  const numberMinW =
-    borderStyle === 'nested' ? { base: 7, md: 7 } : { base: 8, md: 8 };
-  const numberH =
-    borderStyle === 'nested' ? { base: 7, md: 7 } : { base: 8, md: 8 };
-  const numberFontSize =
-    borderStyle === 'nested'
-      ? { base: 'xs', md: 'xs' }
-      : { base: 'sm', md: 'sm' };
-
-  const outerSurface =
-    borderStyle === 'nested'
-      ? {
-          borderRadius: { base: 'lg', md: 'md' },
-          borderWidth: { base: 1, md: 1 },
-          borderColor: isCompleted
-            ? { base: 'green.200', md: 'green.200' }
-            : { base: 'gray.200', md: 'gray.200' },
-        }
-      : {
-          borderRadius: { base: 'lg', md: 'none' },
-          borderWidth: { base: 1, md: 0 },
-          borderColor: isCompleted
-            ? { base: 'green.200', md: 'transparent' }
-            : { base: 'gray.200', md: 'transparent' },
-        };
-
-  const stepLabel = `Vaihe ${stepIndex + 1}`;
   const checkboxIdleBg = useColorModeValue('white', 'gray.700');
   const checkboxHoverBg = useColorModeValue('gray.50', 'gray.600');
+  const look = viewerStepLook({
+    stepIndex,
+    isCompleted,
+    accent,
+    borderStyle,
+    checkboxIdleBg,
+    checkboxHoverBg,
+  });
 
   return (
     <Box
       w="full"
       p={{ base: 3, md: 3 }}
-      bg={
-        isCompleted
-          ? { base: 'green.50', md: 'green.25' }
-          : { base: 'gray.50', md: 'transparent' }
-      }
-      {...outerSurface}
-      opacity={isCompleted ? 0.7 : 1}
+      bg={look.rowBg}
+      {...look.outerSurface}
+      opacity={look.opacity}
       transition="all 0.2s ease-in-out"
       role="group"
-      aria-label={stepLabel}
+      aria-label={look.stepLabel}
     >
       <HStack align="flex-start" gap={{ base: 2, md: 3 }} w="full">
         <Box
-          minW={numberMinW}
-          h={numberH}
-          bg={isCompleted ? 'green.100' : accentIncompleteBg[accent]}
-          color={isCompleted ? 'green.700' : accentIncompleteColor[accent]}
+          minW={look.numberMinW}
+          h={look.numberH}
+          bg={look.numberBg}
+          color={look.numberColor}
           borderRadius="full"
           display="flex"
           alignItems="center"
           justifyContent="center"
-          fontSize={numberFontSize}
+          fontSize={look.numberFontSize}
           fontWeight="bold"
           flexShrink={0}
           mt="3px"
@@ -104,29 +141,25 @@ export function ViewerStepRow({
           lineHeight={{ base: 1.5, md: 'tall' }}
           wordBreak="break-word"
           whiteSpace="pre-wrap"
-          textDecoration={isCompleted ? 'line-through' : 'none'}
-          color={isCompleted ? 'gray.500' : 'inherit'}
+          textDecoration={look.textDecoration}
+          color={look.textColor}
         >
           {body}
         </Text>
         <IconButton
           onClick={onToggleComplete}
-          variant={isCompleted ? 'solid' : 'outline'}
-          colorPalette={isCompleted ? 'green' : 'orange'}
-          borderWidth={isCompleted ? undefined : '1px'}
-          bg={isCompleted ? undefined : checkboxIdleBg}
-          _hover={isCompleted ? undefined : { bg: checkboxHoverBg }}
-          aria-label={
-            isCompleted
-              ? `${stepLabel}: merkitse keskeneräiseksi`
-              : `${stepLabel}: merkitse valmiiksi`
-          }
+          variant={look.buttonVariant}
+          colorPalette={look.buttonColorPalette}
+          borderWidth={look.buttonBorderWidth}
+          bg={look.buttonBg}
+          _hover={look.buttonHover}
+          aria-label={look.buttonAriaLabel}
           size="sm"
           flexShrink={0}
           alignSelf="flex-start"
           mt="1px"
         >
-          {isCompleted ? <Check size={16} /> : null}
+          {look.showCheck ? <Check size={16} /> : null}
         </IconButton>
       </HStack>
     </Box>

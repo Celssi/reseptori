@@ -109,6 +109,69 @@ function componentKey(component: RecipeComponent, index: number) {
   return `${component.name}-${index}`;
 }
 
+interface ComponentSectionHeaderProps {
+  componentIndex: number;
+  name: string;
+  isCollapsed: boolean;
+  onToggleCollapse: () => void;
+  expandLabel: string;
+  collapseLabel: string;
+}
+
+function ComponentSectionHeader({
+  componentIndex,
+  name,
+  isCollapsed,
+  onToggleCollapse,
+  expandLabel,
+  collapseLabel,
+}: ComponentSectionHeaderProps) {
+  return (
+    <HStack
+      justify="space-between"
+      align="center"
+      gap={2}
+      mb={{ base: 2, md: 3 }}
+    >
+      <HStack gap={2} align="center" flex={1} minW={0}>
+        <Box
+          w={{ base: 7, md: 8 }}
+          h={{ base: 7, md: 8 }}
+          bg="orange.100"
+          color="orange.700"
+          borderRadius="full"
+          display="flex"
+          alignItems="center"
+          justifyContent="center"
+          fontSize="sm"
+          fontWeight="bold"
+          flexShrink={0}
+        >
+          {componentIndex + 1}
+        </Box>
+        <Text
+          fontSize={{ base: 'lg', md: 'xl' }}
+          fontWeight="semibold"
+          lineHeight="short"
+          flex={1}
+          minW={0}
+        >
+          {name}
+        </Text>
+      </HStack>
+      <IconButton
+        onClick={onToggleCollapse}
+        variant="ghost"
+        aria-label={isCollapsed ? expandLabel : collapseLabel}
+        size="sm"
+        flexShrink={0}
+      >
+        {isCollapsed ? <ChevronDown size={20} /> : <ChevronUp size={20} />}
+      </IconButton>
+    </HStack>
+  );
+}
+
 interface ComponentIngredientsPanelProps {
   component: RecipeComponent;
   componentIndex: number;
@@ -128,54 +191,14 @@ function ComponentIngredientsPanel({
         isCollapsed={isCollapsed}
         maxExpanded={1000}
         header={
-          <HStack
-            justify="space-between"
-            align="center"
-            gap={2}
-            mb={{ base: 2, md: 3 }}
-          >
-            <HStack gap={2} align="center" flex={1} minW={0}>
-              <Box
-                w={{ base: 7, md: 8 }}
-                h={{ base: 7, md: 8 }}
-                bg="orange.100"
-                color="orange.700"
-                borderRadius="full"
-                display="flex"
-                alignItems="center"
-                justifyContent="center"
-                fontSize="sm"
-                fontWeight="bold"
-                flexShrink={0}
-              >
-                {componentIndex + 1}
-              </Box>
-              <Text
-                fontSize={{ base: 'lg', md: 'xl' }}
-                fontWeight="semibold"
-                lineHeight="short"
-                flex={1}
-                minW={0}
-              >
-                {component.name}
-              </Text>
-            </HStack>
-            <IconButton
-              onClick={onToggleCollapse}
-              variant="ghost"
-              aria-label={
-                isCollapsed ? 'Näytä komponentti' : 'Piilota komponentti'
-              }
-              size="sm"
-              flexShrink={0}
-            >
-              {isCollapsed ? (
-                <ChevronDown size={20} />
-              ) : (
-                <ChevronUp size={20} />
-              )}
-            </IconButton>
-          </HStack>
+          <ComponentSectionHeader
+            componentIndex={componentIndex}
+            name={component.name}
+            isCollapsed={isCollapsed}
+            onToggleCollapse={onToggleCollapse}
+            expandLabel="Näytä komponentti"
+            collapseLabel="Piilota komponentti"
+          />
         }
       >
         <VStack align="start" gap={{ base: 2, md: 3 }}>
@@ -217,56 +240,14 @@ function ComponentStepsPanel({
         isCollapsed={isCollapsed}
         maxExpanded={2000}
         header={
-          <HStack
-            justify="space-between"
-            align="center"
-            gap={2}
-            mb={{ base: 2, md: 3 }}
-          >
-            <HStack gap={2} align="center" flex={1} minW={0}>
-              <Box
-                w={{ base: 7, md: 8 }}
-                h={{ base: 7, md: 8 }}
-                bg="orange.100"
-                color="orange.700"
-                borderRadius="full"
-                display="flex"
-                alignItems="center"
-                justifyContent="center"
-                fontSize="sm"
-                fontWeight="bold"
-                flexShrink={0}
-              >
-                {componentIndex + 1}
-              </Box>
-              <Text
-                fontSize={{ base: 'lg', md: 'xl' }}
-                fontWeight="semibold"
-                lineHeight="short"
-                flex={1}
-                minW={0}
-              >
-                {component.name}
-              </Text>
-            </HStack>
-            <IconButton
-              onClick={onToggleCollapse}
-              variant="ghost"
-              aria-label={
-                isCollapsed
-                  ? 'Näytä valmistusohjeet'
-                  : 'Piilota valmistusohjeet'
-              }
-              size="sm"
-              flexShrink={0}
-            >
-              {isCollapsed ? (
-                <ChevronDown size={20} />
-              ) : (
-                <ChevronUp size={20} />
-              )}
-            </IconButton>
-          </HStack>
+          <ComponentSectionHeader
+            componentIndex={componentIndex}
+            name={component.name}
+            isCollapsed={isCollapsed}
+            onToggleCollapse={onToggleCollapse}
+            expandLabel="Näytä valmistusohjeet"
+            collapseLabel="Piilota valmistusohjeet"
+          />
         }
       >
         <VStack align="start" gap={{ base: 3, md: 3 }}>

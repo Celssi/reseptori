@@ -94,6 +94,35 @@ const initialRecipesListState: RecipesListState = {
   deleting: false,
 };
 
+function emptyRecipesCopy(searchTerm: string, selectedCategory: string) {
+  if (!searchTerm && !selectedCategory) {
+    return {
+      title: 'Ei reseptejä vielä',
+      description: 'Lisää ensimmäinen reseptisi aloittaaksesi!',
+    };
+  }
+
+  const searchPart = searchTerm ? `Hakusanalla "${searchTerm}"` : '';
+  const joiner = searchTerm && selectedCategory ? ' ja ' : '';
+  const categoryPart = selectedCategory
+    ? `kategoriassa "${selectedCategory}"`
+    : '';
+
+  return {
+    title: 'Ei hakutuloksia',
+    description: `${searchPart}${joiner}${categoryPart} ei löytynyt reseptejä.`,
+  };
+}
+
+function recipeListPreview(recipe: Recipe) {
+  if (recipe.components && recipe.components.length > 0) {
+    return recipe.components.map(component => component.name).join(', ');
+  }
+
+  const preview = recipe.ingredients.slice(0, 3).join(', ');
+  return recipe.ingredients.length > 3 ? `${preview}...` : preview;
+}
+
 function filterRecipes(
   recipes: Recipe[],
   searchTerm: string,
@@ -227,22 +256,17 @@ export default function RecipesList({
   }
 
   if (filteredRecipes.length === 0) {
+    const emptyCopy = emptyRecipesCopy(searchTerm, selectedCategory);
     return (
       <Container maxW="4xl" py={8}>
         <Center py={20}>
           <VStack gap={4}>
             <Text fontSize="6xl">🍳</Text>
             <Text fontSize="xl" fontWeight="semibold" color="gray.600">
-              {searchTerm || selectedCategory
-                ? 'Ei hakutuloksia'
-                : 'Ei reseptejä vielä'}
+              {emptyCopy.title}
             </Text>
             <Text color="gray.500" textAlign="center">
-              {searchTerm || selectedCategory
-                ? `${searchTerm ? `Hakusanalla "${searchTerm}"` : ''}${
-                    searchTerm && selectedCategory ? ' ja ' : ''
-                  }${selectedCategory ? `kategoriassa "${selectedCategory}"` : ''} ei löytynyt reseptejä.`
-                : 'Lisää ensimmäinen reseptisi aloittaaksesi!'}
+              {emptyCopy.description}
             </Text>
           </VStack>
         </Center>
@@ -311,14 +335,7 @@ export default function RecipesList({
                     overflow: 'hidden',
                   }}
                 >
-                  {recipe.components && recipe.components.length > 0
-                    ? recipe.components.map(c => c.name).join(', ')
-                    : recipe.ingredients.slice(0, 3).join(', ')}
-                  {recipe.components && recipe.components.length > 0
-                    ? ''
-                    : recipe.ingredients.length > 3
-                      ? '...'
-                      : ''}
+                  {recipeListPreview(recipe)}
                 </Text>
 
                 <HStack
