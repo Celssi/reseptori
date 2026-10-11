@@ -20,12 +20,7 @@ service cloud.firestore {
     
     // Recipes collection
     match /recipes/{recipeId} {
-      allow read, write: if isAuthenticated() && isAllowedUser() && (
-        // User can access their own recipes
-        resource.data.createdBy == request.auth.uid ||
-        // User can access shared recipes (all recipes are shared)
-        true
-      );
+      allow read, write: if isAuthenticated() && isAllowedUser();
       
       // Allow creating recipes
       allow create: if isAuthenticated() && isAllowedUser() && 

@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { VertexAI, type Tool, type VertexInit } from '@google-cloud/vertexai';
+import { ALLOWED_EMAILS } from '@/lib/firebase';
 import { verifyIdToken } from '@/lib/firebase-admin';
 
 interface RecipeComponent {
@@ -18,7 +19,7 @@ interface ExtractedContent {
   notes?: string;
 }
 
-const ALLOWED_SCRAPE_TYPES = ['recipe', 'article'] as const;
+const ALLOWED_SCRAPE_TYPES = ['recipe'] as const;
 type ScrapeType = (typeof ALLOWED_SCRAPE_TYPES)[number];
 
 const project = 'celssi';
@@ -114,7 +115,14 @@ export async function POST(request: NextRequest) {
     }
 
     try {
-      await verifyIdToken(token);
+      const decoded = await verifyIdToken(token);
+      const email = decoded.email ?? '';
+      if (!email || !ALLOWED_EMAILS.includes(email)) {
+        return NextResponse.json(
+          { error: 'Ei käyttöoikeutta.' },
+          { status: 403 }
+        );
+      }
     } catch {
       return NextResponse.json(
         { error: 'Virheellinen tai vanhentunut istunto.' },
@@ -480,28 +488,6 @@ TÄRKEÄÄ:
 - Etsi malleja kuten: kakku + kuorrute, pohja + täyte, taikina + täyte, useita kerroksia
 - Kun järjestät komponentteihin, varmista että KAIKKI ainesosat ja vaiheet säilyvät alkuperäisessä muodossaan
 - VASTAA AINA SUOMEKSI - käännä englanninkieliset reseptit suomeksi mutta säilytä tarkat mitat
-
-JSON:`;
-
-    case 'article':
-      return `
-Extract the article content from: ${url}
-
-Extract the article details and provide the output as a JSON object:
-{
-  "name": "article title",
-  "ingredients": ["key point 1", "key point 2", ...],
-  "steps": ["paragraph 1", "paragraph 2", ...],
-  "category": "article category",
-  "notes": "author, date, or metadata"
-}
-
-IMPORTANT:
-- Respond with ONLY clean JSON
-- If no article found, respond: {"error": "Ei artikkelia löytynyt"}
-- Use "ingredients" for key points or bullet points
-- Use "steps" for main content paragraphs
-- No extra text
 
 JSON:`;
   }
