@@ -5,7 +5,7 @@
   "scripts": {
     "dev": "next dev --turbopack",
     "build": "node scripts/update-cache-version.js reseptori && next build --turbopack",
-    "build:docker": "next build --turbopack",
+    "build:docker": "node scripts/update-cache-version.js reseptori && next build --turbopack",
     "start": "next start",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
