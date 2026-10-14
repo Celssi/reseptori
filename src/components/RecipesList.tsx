@@ -9,11 +9,10 @@ import {
   Button,
   Spinner,
   Center,
-  IconButton,
   useDisclosure,
 } from '@chakra-ui/react';
 import { useReducer, useEffect, useMemo } from 'react';
-import { Users, Edit, Trash2 } from 'lucide-react';
+import { Users } from 'lucide-react';
 import { Recipe } from '@/types';
 import {
   getAllRecipes,
@@ -32,6 +31,7 @@ import {
   DialogFooter,
 } from '@/components/ui/dialog';
 import { CategoryBadge } from '@/components/recipe/CategoryBadge';
+import { RecipeCardActions } from '@/components/recipe/RecipeCardActions';
 import { RecipePanel } from '@/components/recipe/RecipePanel';
 
 interface RecipesListProps {
@@ -287,33 +287,11 @@ export default function RecipesList({
               <VStack align="start" gap={3} w="full">
                 <HStack justify="space-between" w="full" align="flex-start">
                   <CategoryBadge category={recipe.category} />
-                  <HStack gap={1}>
-                    <IconButton
-                      size="xs"
-                      variant="ghost"
-                      aria-label="Muokkaa reseptiä"
-                      onClick={e => {
-                        e.stopPropagation();
-                        onEditRecipe?.(recipe);
-                      }}
-                    >
-                      <Edit size={14} />
-                    </IconButton>
-                    {user?.uid === recipe.createdBy && (
-                      <IconButton
-                        size="xs"
-                        variant="ghost"
-                        colorPalette="red"
-                        aria-label="Poista resepti"
-                        onClick={e => {
-                          e.stopPropagation();
-                          openDeleteDialog(recipe);
-                        }}
-                      >
-                        <Trash2 size={14} />
-                      </IconButton>
-                    )}
-                  </HStack>
+                  <RecipeCardActions
+                    canDelete={user?.uid === recipe.createdBy}
+                    onEdit={() => onEditRecipe?.(recipe)}
+                    onDelete={() => openDeleteDialog(recipe)}
+                  />
                 </HStack>
 
                 <Text

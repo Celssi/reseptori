@@ -97,9 +97,11 @@ function HeaderSearchFields({
       position="relative"
       flex={isDesktop ? 1 : undefined}
       w={isDesktop ? undefined : 'full'}
+      minW={isDesktop ? '9rem' : undefined}
     >
       <Input
-        placeholder="Etsi reseptejä..."
+        placeholder="Etsi reseptejä"
+        aria-label="Etsi reseptejä"
         value={searchTerm}
         onChange={e => onSearch?.(e.target.value)}
         pl={10}
@@ -110,6 +112,7 @@ function HeaderSearchFields({
         top="50%"
         transform="translateY(-50%)"
         color="gray.400"
+        pointerEvents="none"
       >
         <Search size={16} />
       </Box>
@@ -128,7 +131,7 @@ function HeaderSearchFields({
 
   if (isDesktop) {
     return (
-      <HStack gap={4} flex={1} maxW="2xl" mx={8}>
+      <HStack gap={3} flex={1} maxW="3xl" mx={6} minW={0}>
         {searchInput}
         {categorySelect}
       </HStack>
@@ -356,7 +359,7 @@ export default function AppHeader({
   const bgColor = useColorModeValue('white', 'gray.800');
   const borderColor = useColorModeValue('gray.200', 'gray.700');
   const { open: isOpen, onOpen, onClose } = useDisclosure();
-  const isMobile = useBreakpointValue({ base: true, md: false });
+  const isMobile = useBreakpointValue({ base: true, lg: false });
   const iconSize = useBreakpointValue({ base: 24, md: 20 });
 
   const categoriesToShow =
