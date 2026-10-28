@@ -13,6 +13,7 @@ import {
   setDoc,
 } from 'firebase/firestore';
 import { db } from './firebase';
+import { stripUndefinedFields } from './recipeWriteData';
 import { Recipe, RecipeComponent, User } from '@/types';
 
 export function formatRecipeDate(ts: unknown): Date {
@@ -91,11 +92,14 @@ export const createRecipe = async (
   recipeData: Omit<Recipe, 'id' | 'createdAt' | 'updatedAt'>
 ) => {
   const now = Timestamp.now();
-  const docRef = await addDoc(collection(db, 'recipes'), {
-    ...recipeData,
-    createdAt: now,
-    updatedAt: now,
-  });
+  const docRef = await addDoc(
+    collection(db, 'recipes'),
+    stripUndefinedFields({
+      ...recipeData,
+      createdAt: now,
+      updatedAt: now,
+    })
+  );
   return docRef.id;
 };
 
@@ -104,10 +108,13 @@ export const updateRecipe = async (
   updates: Partial<Recipe>
 ) => {
   const recipeRef = doc(db, 'recipes', recipeId);
-  await updateDoc(recipeRef, {
-    ...updates,
-    updatedAt: Timestamp.now(),
-  });
+  await updateDoc(
+    recipeRef,
+    stripUndefinedFields({
+      ...updates,
+      updatedAt: Timestamp.now(),
+    })
+  );
 };
 
 export const deleteRecipe = async (recipeId: string) => {

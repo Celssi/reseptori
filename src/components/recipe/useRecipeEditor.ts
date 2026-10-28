@@ -4,6 +4,7 @@ import { useReducer } from 'react';
 import { Recipe } from '@/types';
 import { createRecipe, updateRecipe } from '@/lib/firestore';
 import { auth } from '@/lib/firebase';
+import { buildRecipeWriteData } from '@/lib/recipeWriteData';
 import { useAuth } from '@/context/AuthContext';
 import { toaster } from '@/components/ui/toaster-instance';
 import {
@@ -381,37 +382,29 @@ export function useRecipeEditor(
       return;
     }
 
+    if (!user?.uid) {
+      console.error('Error saving recipe: missing authenticated user');
+      toaster.error({
+        title: 'Virhe',
+        description: 'Kirjautuminen vaaditaan. Kirjaudu sisään uudelleen.',
+      });
+      return;
+    }
+
     patch({ loading: true });
 
     try {
-      let recipeData: Omit<Recipe, 'id' | 'createdAt' | 'updatedAt'>;
-
-      if (state.isMultiComponent) {
-        recipeData = {
-          name: state.name.trim(),
-          category: state.category.trim(),
-          notes: state.notes.trim() || undefined,
-          createdBy: user?.uid || '',
-          servings:
-            typeof state.servings === 'number' ? state.servings : undefined,
-          components: editorComponentsToRecipeComponents(state.components),
-          ingredients: [],
-          steps: [],
-        };
-      } else {
-        recipeData = {
-          name: state.name.trim(),
-          category: state.category.trim(),
-          notes: state.notes.trim() || undefined,
-          createdBy: user?.uid || '',
-          servings:
-            typeof state.servings === 'number' ? state.servings : undefined,
-          ingredients: listItemsToStrings(state.ingredients).filter(ing =>
-            ing.trim()
-          ),
-          steps: listItemsToStrings(state.steps).filter(step => step.trim()),
-        };
-      }
+      const recipeData = buildRecipeWriteData({
+        name: state.name,
+        category: state.category,
+        notes: state.notes,
+        servings: state.servings,
+        createdBy: user.uid,
+        isMultiComponent: state.isMultiComponent,
+        ingredients: listItemsToStrings(state.ingredients),
+        steps: listItemsToStrings(state.steps),
+        components: editorComponentsToRecipeComponents(state.components),
+      });
 
       let savedRecipe: Recipe;
 
