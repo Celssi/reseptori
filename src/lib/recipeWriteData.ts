@@ -29,23 +29,21 @@ export function stripUndefinedFields(
 
 /**
  * Builds the Firestore write payload from editor values.
- * Optional empty fields (notes, servings) are omitted rather than set to undefined.
+ * Notes are always a string (empty when unused). Servings is omitted when empty.
+ * Never writes undefined (Firestore rejects it).
  */
 export function buildRecipeWriteData(
   input: BuildRecipeWriteDataInput
 ): RecipeWriteData {
-  const notes = input.notes.trim();
   const payload: Record<string, unknown> = {
     name: input.name.trim(),
     category: input.category.trim(),
     createdBy: input.createdBy,
+    notes: input.notes.trim(),
     ingredients: [],
     steps: [],
   };
 
-  if (notes) {
-    payload.notes = notes;
-  }
   if (typeof input.servings === 'number') {
     payload.servings = input.servings;
   }

@@ -10,6 +10,7 @@ import {
   VStack,
 } from '@chakra-ui/react';
 import { Layers } from 'lucide-react';
+import { Field } from '@/components/ui/field';
 import { getSectionColor } from '@/lib/categoryColors';
 import { sectionCardProps } from '@/components/recipe/recipeEditorLayout';
 
@@ -135,23 +136,26 @@ export function RecipeEditorNotesSection({
       </Card.Header>
       <Card.Body pt={0}>
         <VStack gap={4} align="stretch">
-          <Text fontSize="sm" color="gray.600" fontStyle="italic">
-            Vinkkejä, muunnoksia tai muita hyödyllisiä huomioita reseptistä
-          </Text>
-          <Textarea
-            value={notes}
-            onChange={e => onNotesChange(e.target.value)}
-            placeholder="Esim. Voit korvata sokerin hunajalla tai lisätä marjoja makuun..."
-            minH="120px"
-            resize="vertical"
-            size="lg"
-            bg="white"
-            borderColor="gray.300"
-            _focus={{
-              borderColor: 'orange.400',
-              boxShadow: '0 0 0 1px orange.400',
-            }}
-          />
+          <Field
+            label="Lisätiedot"
+            optionalText=" (valinnainen)"
+            helperText="Vinkkejä, muunnoksia tai muita hyödyllisiä huomioita reseptistä"
+          >
+            <Textarea
+              value={notes}
+              onChange={e => onNotesChange(e.target.value)}
+              placeholder="Esim. Voit korvata sokerin hunajalla tai lisätä marjoja makuun..."
+              minH="120px"
+              resize="vertical"
+              size="lg"
+              bg="white"
+              borderColor="gray.300"
+              _focus={{
+                borderColor: 'orange.400',
+                boxShadow: '0 0 0 1px orange.400',
+              }}
+            />
+          </Field>
         </VStack>
       </Card.Body>
     </Card.Root>

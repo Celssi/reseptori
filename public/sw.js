@@ -1,4 +1,4 @@
-const CACHE_NAME = 'reseptori-v2026-10-28T17-31-06-273Z';
+const CACHE_NAME = 'reseptori-v2026-10-29T06-57-21-922Z';
 const urlsToCache = [
   '/',
   '/manifest.json',

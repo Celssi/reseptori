@@ -52,6 +52,7 @@ describe('buildRecipeWriteData', () => {
       name: 'Täytekakku',
       category: 'Jälkiruuat',
       createdBy: 'user-uid-123',
+      notes: '',
       ingredients: [
         '1 1/2 dl sokeria',
         '2 dl vehnäjauhoja',
@@ -65,7 +66,6 @@ describe('buildRecipeWriteData', () => {
         'Sekoita jauhot ja leivinjauhe.',
       ],
     });
-    expect(payload).not.toHaveProperty('notes');
     expect(payload).not.toHaveProperty('servings');
     expect(payload).not.toHaveProperty('components');
     expect(Object.values(payload).every(value => value !== undefined)).toBe(
