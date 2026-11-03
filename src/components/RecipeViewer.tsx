@@ -280,7 +280,7 @@ export default function RecipeViewer({
   );
 
   return (
-    <Container maxW="4xl" py={{ base: 3, md: 8 }} px={{ base: 4, md: 6 }}>
+    <Container maxW="4xl" py={{ base: 3, md: 8 }} px={{ base: 3, md: 6 }}>
       <VStack gap={{ base: 3, md: 6 }} align="stretch">
         <RecipeViewerHeader recipe={recipe} onEdit={onEdit} onBack={onBack} />
 

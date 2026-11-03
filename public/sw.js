@@ -1,13 +1,15 @@
 const CACHE_NAME = 'reseptori-v2026-10-29T06-57-21-922Z';
 const urlsToCache = [
-  '/',
+  '/offline.html',
   '/manifest.json',
   '/icons/icon-192x192.png',
   '/icons/icon-512x512.png',
 ];
+const OFFLINE_URL = '/offline.html';
 
 // Install event - cache resources
 self.addEventListener('install', event => {
+  console.log('Service Worker installing...');
   event.waitUntil(
     caches
       .open(CACHE_NAME)
@@ -15,22 +17,16 @@ self.addEventListener('install', event => {
         console.log('Opened cache');
         return cache.addAll(urlsToCache);
       })
-      .then(() => self.skipWaiting())
-  );
-});
-
-// Fetch event - serve from cache when offline
-self.addEventListener('fetch', event => {
-  event.respondWith(
-    caches.match(event.request).then(response => {
-      // Return cached version or fetch from network
-      return response || fetch(event.request);
-    })
+      .then(() => {
+        // Force the waiting service worker to become the active service worker
+        return self.skipWaiting();
+      })
   );
 });
 
 // Activate event - clean up old caches
 self.addEventListener('activate', event => {
+  console.log('Service Worker activating...');
   event.waitUntil(
     caches
       .keys()
@@ -44,7 +40,73 @@ self.addEventListener('activate', event => {
           })
         );
       })
-      .then(() => self.clients.claim())
+      .then(() => {
+        // Claim all clients immediately
+        return self.clients.claim();
+      })
+  );
+});
+
+// Fetch event - network first for HTML, cache first for assets
+self.addEventListener('fetch', event => {
+  // Skip cross-origin and non-GET requests
+  if (
+    event.request.method !== 'GET' ||
+    !event.request.url.startsWith(self.location.origin)
+  ) {
+    return;
+  }
+
+  // Never cache API responses
+  if (new URL(event.request.url).pathname.startsWith('/api/')) {
+    return;
+  }
+
+  // Network first for HTML documents to ensure fresh content
+  if (event.request.destination === 'document') {
+    event.respondWith(
+      fetch(event.request)
+        .then(response => {
+          // Cache the response
+          if (response.status === 200) {
+            const responseToCache = response.clone();
+            caches.open(CACHE_NAME).then(cache => {
+              cache.put(event.request, responseToCache);
+            });
+          }
+          return response;
+        })
+        .catch(() => {
+          // Fallback to cache, then to the offline page
+          return caches
+            .match(event.request)
+            .then(cached => cached || caches.match(OFFLINE_URL));
+        })
+    );
+    return;
+  }
+
+  // Cache first for other resources (CSS, JS, images)
+  event.respondWith(
+    caches.match(event.request).then(response => {
+      if (response) {
+        return response;
+      }
+
+      const fetchRequest = event.request.clone();
+      return fetch(fetchRequest).then(response => {
+        if (!response.ok || response.type !== 'basic') {
+          return response;
+        }
+
+        const responseToCache = response.clone();
+        caches.open(CACHE_NAME).then(cache => {
+          cache.put(event.request, responseToCache);
+        });
+
+        return response;
+      });
+    })
   );
 });
 

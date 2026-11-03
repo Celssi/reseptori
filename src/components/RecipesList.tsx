@@ -258,7 +258,7 @@ export default function RecipesList({
   if (filteredRecipes.length === 0) {
     const emptyCopy = emptyRecipesCopy(searchTerm, selectedCategory);
     return (
-      <Container maxW="4xl" py={8}>
+      <Container maxW="4xl" py={{ base: 4, md: 8 }} px={{ base: 3, md: 6 }}>
         <Center py={20}>
           <VStack gap={4}>
             <Text fontSize="6xl">🍳</Text>
@@ -276,13 +276,16 @@ export default function RecipesList({
 
   return (
     <>
-      <Container maxW="6xl" py={8}>
-        <SimpleGrid columns={{ base: 1, md: 2, lg: 3 }} gap={6}>
+      <Container maxW="6xl" py={{ base: 4, md: 8 }} px={{ base: 3, md: 6 }}>
+        <SimpleGrid
+          columns={{ base: 1, md: 2, lg: 3 }}
+          gap={{ base: 4, md: 6 }}
+        >
           {filteredRecipes.map(recipe => (
             <RecipePanel
               key={recipe.id}
               onClick={() => onViewRecipe?.(recipe)}
-              p={5}
+              p={{ base: 4, md: 5 }}
             >
               <VStack align="start" gap={3} w="full">
                 <HStack justify="space-between" w="full" align="flex-start">

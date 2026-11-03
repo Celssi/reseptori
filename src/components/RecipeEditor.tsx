@@ -76,7 +76,7 @@ export default function RecipeEditor({
     <Container
       maxW="5xl"
       py={{ base: 4, md: 8 }}
-      px={{ base: 4, md: 6 }}
+      px={{ base: 3, md: 6 }}
       pb={{ base: 24, md: 8 }}
     >
       <VStack gap={{ base: 4, md: 8 }} align="stretch">

@@ -111,8 +111,9 @@ function HeaderSearchFields({
         left={3}
         top="50%"
         transform="translateY(-50%)"
-        color="gray.400"
+        color="fg.muted"
         pointerEvents="none"
+        lineHeight={0}
       >
         <Search size={16} />
       </Box>
@@ -386,7 +387,7 @@ export default function AppHeader({
         top={0}
         zIndex={100}
       >
-        <Container maxW="6xl">
+        <Container maxW="6xl" px={{ base: 3, md: 6 }}>
           <Flex align="center" justify="space-between" py={{ base: 3, md: 4 }}>
             <HStack gap={3}>
               <Image

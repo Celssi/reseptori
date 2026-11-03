@@ -8,6 +8,7 @@ import {
   Text,
   VStack,
 } from '@chakra-ui/react';
+import Image from 'next/image';
 import { useState } from 'react';
 import { useAuth } from '@/context/AuthContext';
 import { FcGoogle } from 'react-icons/fc';
@@ -43,13 +44,22 @@ export default function LoginPage() {
   };
 
   return (
-    <Container maxW="md" py={20}>
+    <Container maxW="md" py={{ base: 12, md: 20 }} px={{ base: 3, md: 6 }}>
       <VStack gap={8} align="center">
         <Box textAlign="center">
-          <Heading size="2xl" mb={4} color="orange.500">
-            🍳 Reseptori
+          <Box asChild mx="auto" mb={5} borderRadius="22%" boxShadow="sm">
+            <Image
+              priority
+              src="/icons/icon-192x192.png"
+              width={96}
+              height={96}
+              alt="Reseptori-siili"
+            />
+          </Box>
+          <Heading size="2xl" mb={4} color="orange.600">
+            Reseptori
           </Heading>
-          <Text fontSize="lg" color="gray.600">
+          <Text fontSize="lg" color="fg.muted">
             Yhteinen reseptikirja sinulle ja puolisollesi
           </Text>
         </Box>
@@ -76,7 +86,7 @@ export default function LoginPage() {
             Kirjaudu Google-tilillä
           </Button>
 
-          <Text fontSize="sm" color="gray.500" textAlign="center" mt={4}>
+          <Text fontSize="sm" color="fg.muted" textAlign="center" mt={4}>
             Tämä sovellus on saatavilla vain valtuutetuille käyttäjille.
           </Text>
         </Box>
