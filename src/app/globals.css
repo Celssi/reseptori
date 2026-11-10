@@ -5,6 +5,7 @@ body {
 }
 
 body {
+  background-color: #faf6ee;
   font-family: var(--font-geist-sans), system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;

@@ -6,7 +6,7 @@ import { useColorModeValue } from '@/components/ui/color-mode';
 export type RecipePanelProps = BoxProps;
 
 export function RecipePanel({ onClick, children, ...rest }: RecipePanelProps) {
-  const bg = useColorModeValue('white', 'gray.800');
+  const bg = useColorModeValue('cream.card', 'gray.800');
   const borderColor = useColorModeValue('gray.200', 'gray.700');
   const interactive = onClick != null;
 
@@ -24,6 +24,14 @@ export function RecipePanel({ onClick, children, ...rest }: RecipePanelProps) {
             _hover: {
               transform: 'translateY(-2px)',
               shadow: 'lg',
+              borderColor: 'orange.300',
+            },
+            css: {
+              '&:has(.recipe-card-open:focus-visible)': {
+                outline: '3px solid #c2410c',
+                outlineOffset: '2px',
+                borderColor: '#c2410c',
+              },
             },
           }
         : {})}

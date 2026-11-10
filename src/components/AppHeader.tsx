@@ -14,6 +14,7 @@ import {
   useBreakpointValue,
   Input,
   Image,
+  chakra,
 } from '@chakra-ui/react';
 import {
   LogOut,
@@ -22,6 +23,7 @@ import {
   Search,
   Plus,
   FileDown,
+  BookOpen,
 } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { useColorModeValue } from '@/components/ui/color-mode';
@@ -31,6 +33,7 @@ import {
   DrawerHeader,
   DrawerBody,
   DrawerCloseTrigger,
+  DrawerTitle,
 } from '@/components/ui/drawer';
 import {
   MenuRoot,
@@ -42,6 +45,7 @@ import { Avatar } from '@/components/ui/avatar';
 import { CategoryFilterSelect } from '@/components/CategoryFilterSelect';
 
 const EMPTY_CATEGORIES: string[] = [];
+const MOBILE_MENU_ID = 'reseptori-mobiilivalikko';
 
 const DEFAULT_CATEGORIES = [
   'Alkuruoat',
@@ -71,6 +75,8 @@ interface AppHeaderProps {
   onInstall?: () => void;
   showSearch?: boolean;
   onExportRecipes?: () => void;
+  /** Set outside the list view: logo and menu link go back to the list. */
+  onBackToList?: () => void;
 }
 
 interface HeaderSearchFieldsProps {
@@ -102,20 +108,31 @@ function HeaderSearchFields({
       <Input
         placeholder="Etsi reseptejä"
         aria-label="Etsi reseptejä"
+        type="search"
+        enterKeyHint="search"
         value={searchTerm}
         onChange={e => onSearch?.(e.target.value)}
         pl={10}
+        h="44px"
+        bg="cream.card"
+        borderColor="gray.300"
+        _placeholder={{ color: 'gray.600' }}
+        _focusVisible={{
+          borderColor: '#c2410c',
+          boxShadow: '0 0 0 1px #c2410c',
+          outline: 'none',
+        }}
       />
       <Box
         position="absolute"
         left={3}
         top="50%"
         transform="translateY(-50%)"
-        color="fg.muted"
+        color="gray.600"
         pointerEvents="none"
         lineHeight={0}
       >
-        <Search size={16} />
+        <Search size={16} aria-hidden />
       </Box>
     </Box>
   );
@@ -168,36 +185,42 @@ function HeaderDesktopActions({
 }: HeaderDesktopActionsProps) {
   return (
     <HStack gap={4}>
-      <Button onClick={onAddRecipe} colorPalette="orange" size="sm">
-        <Plus size={16} />
-        Lisää Resepti
+      <Button onClick={onAddRecipe} colorPalette="orange" size="md">
+        <Plus size={16} aria-hidden />
+        Lisää resepti
       </Button>
 
       <Button
         onClick={onExportRecipes}
-        size="sm"
+        size="md"
         variant="outline"
         colorPalette="gray"
       >
-        <FileDown size={16} />
-        Vie Reseptit
+        <FileDown size={16} aria-hidden />
+        Vie reseptit
       </Button>
 
       {isInstallable && (
         <Button
           onClick={onInstall}
-          size="sm"
+          size="md"
           colorPalette="gray"
           variant="outline"
         >
-          <Download size={16} />
-          Asenna Sovellus
+          <Download size={16} aria-hidden />
+          Asenna sovellus
         </Button>
       )}
 
       <MenuRoot>
         <MenuTrigger asChild>
-          <IconButton variant="ghost" aria-label="User menu">
+          <IconButton
+            variant="ghost"
+            aria-label="Käyttäjävalikko"
+            minW="44px"
+            minH="44px"
+            borderRadius="full"
+          >
             <Avatar
               size="sm"
               name={userDisplayName || ''}
@@ -211,7 +234,7 @@ function HeaderDesktopActions({
           </MenuItem>
           <MenuItem value="sign-out" onClick={onSignOut} fontSize="sm">
             <LogOut size={16} />
-            Kirjaudu Ulos
+            Kirjaudu ulos
           </MenuItem>
         </MenuContent>
       </MenuRoot>
@@ -220,6 +243,7 @@ function HeaderDesktopActions({
 }
 
 interface HeaderMobileDrawerProps {
+  onBackToList?: () => void;
   isOpen: boolean;
   onClose: () => void;
   onAddRecipe?: () => void;
@@ -233,6 +257,7 @@ interface HeaderMobileDrawerProps {
 }
 
 function HeaderMobileDrawer({
+  onBackToList,
   isOpen,
   onClose,
   onAddRecipe,
@@ -249,14 +274,15 @@ function HeaderMobileDrawer({
       open={isOpen}
       placement="end"
       onOpenChange={e => !e.open && onClose()}
+      ids={{ content: MOBILE_MENU_ID }}
     >
       <DrawerContent>
-        <DrawerCloseTrigger />
+        <DrawerCloseTrigger aria-label="Sulje valikko" />
         <DrawerHeader borderBottomWidth="1px">
           <VStack align="start" gap={2}>
-            <Text fontSize="lg" fontWeight="bold">
+            <DrawerTitle fontSize="lg" fontWeight="bold">
               Valikko
-            </Text>
+            </DrawerTitle>
             <HStack gap={3}>
               <Avatar
                 size="sm"
@@ -267,7 +293,7 @@ function HeaderMobileDrawer({
                 <Text fontSize="sm" fontWeight="medium">
                   {userDisplayName || 'Käyttäjä'}
                 </Text>
-                <Text fontSize="xs" color="gray.500">
+                <Text fontSize="xs" color="gray.600">
                   {userEmail}
                 </Text>
               </VStack>
@@ -279,16 +305,33 @@ function HeaderMobileDrawer({
           <VStack align="start" gap={4} w="full">
             <Button
               onClick={() => {
+                onBackToList?.();
+                onClose();
+              }}
+              w="full"
+              justifyContent="flex-start"
+              size="lg"
+              variant="outline"
+              colorPalette="gray"
+              disabled={!onBackToList}
+              aria-current={onBackToList ? undefined : 'page'}
+            >
+              <BookOpen size={16} aria-hidden />
+              Kaikki reseptit
+            </Button>
+
+            <Button
+              onClick={() => {
                 onAddRecipe?.();
                 onClose();
               }}
               w="full"
               justifyContent="flex-start"
-              size="md"
+              size="lg"
               colorPalette="orange"
             >
-              <Plus size={16} />
-              Lisää Uusi Resepti
+              <Plus size={16} aria-hidden />
+              Lisää uusi resepti
             </Button>
 
             <Button
@@ -298,12 +341,12 @@ function HeaderMobileDrawer({
               }}
               w="full"
               justifyContent="flex-start"
-              size="md"
+              size="lg"
               variant="outline"
               colorPalette="gray"
             >
-              <FileDown size={16} />
-              Vie Reseptit
+              <FileDown size={16} aria-hidden />
+              Vie reseptit
             </Button>
 
             {isInstallable && (
@@ -314,13 +357,13 @@ function HeaderMobileDrawer({
                 }}
                 w="full"
                 justifyContent="flex-start"
-                size="md"
+                size="lg"
                 colorPalette="gray"
                 variant="outline"
                 mt={4}
               >
-                <Download size={16} />
-                Asenna Sovellus
+                <Download size={16} aria-hidden />
+                Asenna sovellus
               </Button>
             )}
 
@@ -330,11 +373,11 @@ function HeaderMobileDrawer({
                 onClick={onSignOut}
                 w="full"
                 justifyContent="flex-start"
-                size="md"
+                size="lg"
                 colorPalette="red"
               >
-                <LogOut size={16} />
-                Kirjaudu Ulos
+                <LogOut size={16} aria-hidden />
+                Kirjaudu ulos
               </Button>
             </Box>
           </VStack>
@@ -355,9 +398,10 @@ export default function AppHeader({
   onInstall,
   showSearch = true,
   onExportRecipes,
+  onBackToList,
 }: AppHeaderProps) {
   const { user, signOut } = useAuth();
-  const bgColor = useColorModeValue('white', 'gray.800');
+  const bgColor = useColorModeValue('cream.card', 'gray.800');
   const borderColor = useColorModeValue('gray.200', 'gray.700');
   const { open: isOpen, onOpen, onClose } = useDisclosure();
   const isMobile = useBreakpointValue({ base: true, lg: false });
@@ -380,6 +424,7 @@ export default function AppHeader({
   return (
     <>
       <Box
+        as="header"
         bg={bgColor}
         borderBottom="1px"
         borderColor={borderColor}
@@ -389,16 +434,43 @@ export default function AppHeader({
       >
         <Container maxW="6xl" px={{ base: 3, md: 6 }}>
           <Flex align="center" justify="space-between" py={{ base: 3, md: 4 }}>
-            <HStack gap={3}>
-              <Image
-                src="/icons/icon-192x192.png"
-                alt="Reseptori logo"
-                boxSize={{ base: '32px', md: '40px' }}
-                borderRadius="full"
-              />
-              <Heading size={{ base: 'md', md: 'lg' }} color="orange.500">
-                Reseptori
-              </Heading>
+            <HStack gap={2} minW={0}>
+              <chakra.a
+                href="/"
+                onClick={e => {
+                  if (!onBackToList) {
+                    e.preventDefault();
+                    return;
+                  }
+                  if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+                  e.preventDefault();
+                  onBackToList();
+                }}
+                aria-label="Reseptori – kaikki reseptit"
+                display="flex"
+                alignItems="center"
+                gap={3}
+                minH="44px"
+                borderRadius="md"
+                _focusVisible={{
+                  outline: '3px solid #c2410c',
+                  outlineOffset: '2px',
+                }}
+              >
+                <Image
+                  src="/icons/icon-192x192.png"
+                  alt=""
+                  boxSize={{ base: '32px', md: '40px' }}
+                  borderRadius="full"
+                />
+                <Heading
+                  as="span"
+                  size={{ base: 'md', md: 'lg' }}
+                  color="#c2410c"
+                >
+                  Reseptori
+                </Heading>
+              </chakra.a>
             </HStack>
 
             {!isMobile && showSearch && (
@@ -428,12 +500,16 @@ export default function AppHeader({
               <IconButton
                 onClick={onOpen}
                 variant="ghost"
-                aria-label="Open menu"
-                size={{ base: 'md', md: 'sm' }}
-                minH={{ base: '40px', md: 'auto' }}
-                minW={{ base: '40px', md: 'auto' }}
+                aria-label="Avaa valikko"
+                aria-haspopup="dialog"
+                aria-expanded={isOpen}
+                aria-controls={MOBILE_MENU_ID}
+                size="md"
+                minH="44px"
+                minW="44px"
+                me={-1}
               >
-                <MenuIcon size={iconSize} />
+                <MenuIcon size={iconSize} aria-hidden />
               </IconButton>
             )}
           </Flex>
@@ -452,6 +528,7 @@ export default function AppHeader({
       </Box>
 
       <HeaderMobileDrawer
+        onBackToList={onBackToList}
         isOpen={isOpen}
         onClose={onClose}
         onAddRecipe={onAddRecipe}

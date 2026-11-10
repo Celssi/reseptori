@@ -213,12 +213,12 @@ export function trimmedListItems(items: EditorListItem[]): EditorListItem[] {
 
 export const categorySelectStyle: CSSProperties = {
   width: '100%',
-  height: '2.5rem',
+  height: '44px',
   padding: '0 48px 0 12px',
   border: '1px solid #D1D5DB',
   borderRadius: '0.375rem',
   fontSize: '1rem',
-  background: 'white',
+  background: '#fffdf9',
   color: '#374151',
   cursor: 'pointer',
   appearance: 'none',
@@ -229,8 +229,8 @@ export const categorySelectStyle: CSSProperties = {
 };
 
 export function focusCategorySelect(element: HTMLSelectElement) {
-  element.style.borderColor = '#FB923C';
-  element.style.boxShadow = '0 0 0 1px #FB923C';
+  element.style.borderColor = '#C2410C';
+  element.style.boxShadow = '0 0 0 1px #C2410C';
 }
 
 export function blurCategorySelect(element: HTMLSelectElement) {

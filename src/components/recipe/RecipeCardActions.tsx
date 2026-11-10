@@ -15,12 +15,14 @@ function stopCardActivation(event: { stopPropagation: () => void }) {
 }
 
 interface RecipeCardActionsProps {
+  recipeName: string;
   canDelete: boolean;
   onEdit: () => void;
   onDelete: () => void;
 }
 
 export function RecipeCardActions({
+  recipeName,
   canDelete,
   onEdit,
   onDelete,
@@ -29,9 +31,14 @@ export function RecipeCardActions({
     <MenuRoot>
       <MenuTrigger asChild>
         <IconButton
-          size="xs"
+          size="sm"
           variant="ghost"
-          aria-label="Reseptin toiminnot"
+          minW="44px"
+          minH="44px"
+          mt={-2}
+          me={-2}
+          color="gray.600"
+          aria-label={`Reseptin ${recipeName} toiminnot`}
           title={
             canDelete
               ? 'Muokkaa tai poista resepti'
@@ -40,7 +47,7 @@ export function RecipeCardActions({
           onClick={stopCardActivation}
           onPointerDown={stopCardActivation}
         >
-          <MoreHorizontal size={16} />
+          <MoreHorizontal size={18} aria-hidden />
         </IconButton>
       </MenuTrigger>
       <MenuContent onClick={stopCardActivation}>

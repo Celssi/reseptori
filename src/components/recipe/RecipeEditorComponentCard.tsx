@@ -197,9 +197,13 @@ function ComponentListEditor({
           variant="outline"
           colorPalette="orange"
           w={{ base: 'full', sm: 'auto' }}
+          minH="44px"
           flexShrink={0}
+          aria-label={
+            list === 'steps' ? 'Lisää valmistusvaihe' : 'Lisää ainesosa'
+          }
         >
-          <Plus size={14} />
+          <Plus size={14} aria-hidden />
           Lisää
         </Button>
       </Flex>

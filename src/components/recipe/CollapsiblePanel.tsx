@@ -8,17 +8,23 @@ export interface CollapsiblePanelProps {
   maxExpanded: number | string;
   header: ReactNode;
   children: ReactNode;
+  /** id of the collapsible region, referenced by the toggle's aria-controls */
+  contentId?: string;
 }
 
 export function CollapsiblePanel({
   isCollapsed,
   header,
   children,
+  contentId,
 }: CollapsiblePanelProps) {
   return (
     <>
       {header}
       <Box
+        id={contentId}
+        inert={isCollapsed}
+        aria-hidden={isCollapsed || undefined}
         display="grid"
         gridTemplateRows={isCollapsed ? '0fr' : '1fr'}
         opacity={isCollapsed ? 0 : 1}

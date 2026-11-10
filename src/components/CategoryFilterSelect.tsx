@@ -25,17 +25,17 @@ export function CategoryFilterSelect({
   minW = '180px',
   w,
 }: CategoryFilterSelectProps) {
-  const bg = useColorModeValue('#ffffff', '#1a202c');
-  const border = useColorModeValue('#e2e8f0', '#4a5568');
-  const borderFocus = useColorModeValue('#ea580c', '#fb923c');
+  const bg = useColorModeValue('#fffdf9', '#1a202c');
+  const border = useColorModeValue('#d8ccb8', '#4a5568');
+  const borderFocus = useColorModeValue('#c2410c', '#fb923c');
   const color = useColorModeValue('#1a202c', '#f7fafc');
-  const muted = useColorModeValue('#a0aec0', '#718096');
+  const muted = useColorModeValue('#52525b', '#a0aec0');
   const chevron = useColorModeValue(CHEVRON_LIGHT, CHEVRON_DARK);
-  const iconColor = useColorModeValue('#a0aec0', '#718096');
+  const iconColor = useColorModeValue('#52525b', '#a0aec0');
 
   const selectStyle: CSSProperties = {
     width: '100%',
-    height: '2.5rem',
+    height: '44px',
     paddingLeft: '2.5rem',
     paddingRight: '2.75rem',
     borderRadius: '0.375rem',
@@ -89,7 +89,7 @@ export function CategoryFilterSelect({
         pointerEvents="none"
         lineHeight={0}
       >
-        <Filter size={16} />
+        <Filter size={16} aria-hidden />
       </Box>
     </Box>
   );

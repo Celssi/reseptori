@@ -1,7 +1,10 @@
 'use client';
 
 import {
+  chakra,
   Container,
+  Flex,
+  Heading,
   SimpleGrid,
   Text,
   VStack,
@@ -12,7 +15,9 @@ import {
   useDisclosure,
 } from '@chakra-ui/react';
 import { useReducer, useEffect, useMemo } from 'react';
-import { Users } from 'lucide-react';
+import { RotateCcw, Users } from 'lucide-react';
+import type { MouseEvent } from 'react';
+import { recipesCountLabel } from '@/lib/finnishPlural';
 import { Recipe } from '@/types';
 import {
   getAllRecipes,
@@ -39,7 +44,76 @@ interface RecipesListProps {
   selectedCategory?: string;
   onEditRecipe?: (recipe: Recipe) => void;
   onViewRecipe?: (recipe: Recipe) => void;
+  onClearFilters?: () => void;
   refreshTrigger?: number;
+}
+
+function recipeHref(recipe: Recipe) {
+  return `/?view=viewer&recipe=${encodeURIComponent(recipe.id)}`;
+}
+
+/** Let Ctrl/Cmd/middle-click open a new tab; plain clicks bubble to the card. */
+function handleRecipeLinkClick(event: MouseEvent<HTMLAnchorElement>) {
+  if (
+    event.metaKey ||
+    event.ctrlKey ||
+    event.shiftKey ||
+    event.altKey ||
+    event.button !== 0
+  ) {
+    event.stopPropagation();
+    return;
+  }
+  event.preventDefault();
+}
+
+interface RecipesListHeadingProps {
+  selectedCategory: string;
+  searchTerm: string;
+  /** null while loading: the live region exists but stays quiet */
+  count: number | null;
+}
+
+function RecipesListHeading({
+  selectedCategory,
+  searchTerm,
+  count,
+}: RecipesListHeadingProps) {
+  const filtered = Boolean(searchTerm.trim() || selectedCategory);
+  return (
+    <Flex
+      align="baseline"
+      justify="space-between"
+      gap={3}
+      wrap="wrap"
+      mb={{ base: 4, md: 6 }}
+    >
+      <Heading
+        as="h1"
+        size={{ base: 'xl', md: '2xl' }}
+        color="gray.800"
+        letterSpacing="-0.01em"
+      >
+        {selectedCategory || 'Kaikki reseptit'}
+      </Heading>
+      <Text
+        role="status"
+        aria-live="polite"
+        aria-atomic="true"
+        fontSize="sm"
+        fontWeight="medium"
+        color="gray.600"
+      >
+        {count === null
+          ? ''
+          : filtered
+            ? count === 0
+              ? 'Ei tuloksia'
+              : `${recipesCountLabel(count)} löytyi`
+            : recipesCountLabel(count)}
+      </Text>
+    </Flex>
+  );
 }
 
 type RecipesListState = {
@@ -148,6 +222,7 @@ export default function RecipesList({
   selectedCategory = '',
   onEditRecipe,
   onViewRecipe,
+  onClearFilters,
   refreshTrigger = 0,
 }: RecipesListProps) {
   const [state, dispatch] = useReducer(
@@ -249,107 +324,144 @@ export default function RecipesList({
 
   if (loading) {
     return (
-      <Center py={20}>
-        <Spinner size="xl" color="orange.500" />
-      </Center>
-    );
-  }
-
-  if (filteredRecipes.length === 0) {
-    const emptyCopy = emptyRecipesCopy(searchTerm, selectedCategory);
-    return (
-      <Container maxW="4xl" py={{ base: 4, md: 8 }} px={{ base: 3, md: 6 }}>
+      <Container maxW="6xl" py={{ base: 4, md: 8 }} px={{ base: 3, md: 6 }}>
+        <RecipesListHeading
+          selectedCategory={selectedCategory}
+          searchTerm={searchTerm}
+          count={null}
+        />
         <Center py={20}>
-          <VStack gap={4}>
-            <Text fontSize="6xl">🍳</Text>
-            <Text fontSize="xl" fontWeight="semibold" color="gray.600">
-              {emptyCopy.title}
-            </Text>
-            <Text color="gray.500" textAlign="center">
-              {emptyCopy.description}
-            </Text>
-          </VStack>
+          <Spinner
+            size="xl"
+            color="orange.500"
+            aria-label="Ladataan reseptejä"
+          />
         </Center>
       </Container>
     );
   }
 
+  const hasFilters = Boolean(searchTerm.trim() || selectedCategory);
+  const emptyCopy = emptyRecipesCopy(searchTerm, selectedCategory);
+
   return (
     <>
       <Container maxW="6xl" py={{ base: 4, md: 8 }} px={{ base: 3, md: 6 }}>
-        <SimpleGrid
-          columns={{ base: 1, md: 2, lg: 3 }}
-          gap={{ base: 4, md: 6 }}
-        >
-          {filteredRecipes.map(recipe => (
-            <RecipePanel
-              key={recipe.id}
-              onClick={() => onViewRecipe?.(recipe)}
-              p={{ base: 4, md: 5 }}
-            >
-              <VStack align="start" gap={3} w="full">
-                <HStack justify="space-between" w="full" align="flex-start">
-                  <CategoryBadge category={recipe.category} />
-                  <RecipeCardActions
-                    canDelete={user?.uid === recipe.createdBy}
-                    onEdit={() => onEditRecipe?.(recipe)}
-                    onDelete={() => openDeleteDialog(recipe)}
-                  />
-                </HStack>
-
-                <Text
-                  fontSize="lg"
-                  fontWeight="semibold"
-                  lineHeight="short"
-                  w="full"
+        <RecipesListHeading
+          selectedCategory={selectedCategory}
+          searchTerm={searchTerm}
+          count={filteredRecipes.length}
+        />
+        {filteredRecipes.length === 0 ? (
+          <Center py={{ base: 12, md: 20 }}>
+            <VStack gap={4}>
+              <Text fontSize="6xl" aria-hidden>
+                🍳
+              </Text>
+              <Text fontSize="xl" fontWeight="semibold" color="gray.700">
+                {emptyCopy.title}
+              </Text>
+              <Text color="gray.600" textAlign="center">
+                {emptyCopy.description}
+              </Text>
+              {hasFilters && onClearFilters ? (
+                <Button
+                  onClick={onClearFilters}
+                  colorPalette="orange"
+                  variant="outline"
+                  size="lg"
+                  minH="44px"
                 >
-                  {recipe.name}
-                </Text>
+                  <RotateCcw size={16} aria-hidden />
+                  {searchTerm.trim() && selectedCategory
+                    ? 'Tyhjennä haku ja suodattimet'
+                    : searchTerm.trim()
+                      ? 'Tyhjennä haku'
+                      : 'Nollaa suodattimet'}
+                </Button>
+              ) : null}
+            </VStack>
+          </Center>
+        ) : (
+          <SimpleGrid
+            columns={{ base: 1, md: 2, lg: 3 }}
+            gap={{ base: 4, md: 6 }}
+          >
+            {filteredRecipes.map(recipe => (
+              <RecipePanel
+                key={recipe.id}
+                onClick={() => onViewRecipe?.(recipe)}
+                p={{ base: 4, md: 5 }}
+              >
+                <VStack align="start" gap={3} w="full">
+                  <HStack justify="space-between" w="full" align="flex-start">
+                    <CategoryBadge category={recipe.category} />
+                    <RecipeCardActions
+                      recipeName={recipe.name}
+                      canDelete={user?.uid === recipe.createdBy}
+                      onEdit={() => onEditRecipe?.(recipe)}
+                      onDelete={() => openDeleteDialog(recipe)}
+                    />
+                  </HStack>
 
-                <Text
-                  fontSize="sm"
-                  color="gray.600"
-                  css={{
-                    display: '-webkit-box',
-                    WebkitLineClamp: 2,
-                    WebkitBoxOrient: 'vertical',
-                    overflow: 'hidden',
-                  }}
-                >
-                  {recipeListPreview(recipe)}
-                </Text>
+                  <Heading as="h2" fontSize="lg" lineHeight="short" w="full">
+                    <chakra.a
+                      href={recipeHref(recipe)}
+                      className="recipe-card-open"
+                      onClick={handleRecipeLinkClick}
+                      color="gray.900"
+                      outline="none"
+                      _hover={{ color: 'orange.fg' }}
+                    >
+                      {recipe.name}
+                    </chakra.a>
+                  </Heading>
 
-                <HStack
-                  gap={3}
-                  fontSize="xs"
-                  color="gray.500"
-                  flexWrap="wrap"
-                  w="full"
-                  pt={1}
-                >
-                  {recipe.servings ? (
-                    <HStack gap={1}>
-                      <Users size={13} aria-hidden />
-                      <Text>{recipe.servings} hlö</Text>
-                    </HStack>
-                  ) : null}
-                  {recipe.servings ? (
-                    <Text color="gray.400" aria-hidden>
-                      ·
-                    </Text>
-                  ) : null}
-                  <Text>
-                    Lisätty{' '}
-                    {formatRecipeDate(recipe.createdAt).toLocaleDateString(
-                      'fi-FI',
-                      { timeZone: 'Europe/Helsinki' }
-                    )}
+                  <Text
+                    fontSize="sm"
+                    color="gray.600"
+                    css={{
+                      display: '-webkit-box',
+                      WebkitLineClamp: 2,
+                      WebkitBoxOrient: 'vertical',
+                      overflow: 'hidden',
+                    }}
+                  >
+                    {recipeListPreview(recipe)}
                   </Text>
-                </HStack>
-              </VStack>
-            </RecipePanel>
-          ))}
-        </SimpleGrid>
+
+                  <HStack
+                    gap={3}
+                    fontSize="xs"
+                    color="gray.600"
+                    flexWrap="wrap"
+                    w="full"
+                    pt={1}
+                  >
+                    {recipe.servings ? (
+                      <HStack gap={1}>
+                        <Users size={13} aria-hidden />
+                        <Text>{recipe.servings} hlö</Text>
+                      </HStack>
+                    ) : null}
+                    {recipe.servings ? (
+                      <Text color="gray.500" aria-hidden>
+                        ·
+                      </Text>
+                    ) : null}
+                    <Text>
+                      Lisätty{' '}
+                      {formatRecipeDate(recipe.createdAt).toLocaleDateString(
+                        'fi-FI',
+                        { timeZone: 'Europe/Helsinki' }
+                      )}
+                    </Text>
+                  </HStack>
+                </VStack>
+              </RecipePanel>
+            ))}
+          </SimpleGrid>
+        )}
       </Container>
 
       <DialogRoot

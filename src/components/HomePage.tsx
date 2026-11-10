@@ -14,6 +14,7 @@ import { usePWA } from '@/hooks/usePWA';
 import { getRecipe, getAllRecipes } from '@/lib/firestore';
 import { toaster } from '@/components/ui/toaster-instance';
 import { motionTransition, useMotionSafeTransition } from '@/lib/motion';
+import { personsLabel } from '@/lib/finnishPlural';
 import LoginPage from '@/components/LoginPage';
 import AppHeader from '@/components/AppHeader';
 import RecipesList from '@/components/RecipesList';
@@ -61,7 +62,7 @@ async function exportRecipesToMarkdown() {
         markdown += `### ${recipe.name}\n\n`;
 
         if (recipe.servings) {
-          markdown += `**Annokset:** ${recipe.servings} henkilöä\n\n`;
+          markdown += `**Annokset:** ${personsLabel(recipe.servings)}\n\n`;
         }
 
         if (recipe.components && recipe.components.length > 0) {
@@ -178,6 +179,7 @@ interface HomeViewRouterProps {
   onSaveRecipe: (recipe?: Recipe) => void;
   onCancelEdit: () => void;
   onBackToList: () => void;
+  onClearFilters: () => void;
 }
 
 function HomeViewRouter({
@@ -191,6 +193,7 @@ function HomeViewRouter({
   onSaveRecipe,
   onCancelEdit,
   onBackToList,
+  onClearFilters,
 }: HomeViewRouterProps) {
   switch (viewMode) {
     case 'list':
@@ -200,6 +203,7 @@ function HomeViewRouter({
           selectedCategory={selectedCategory}
           onEditRecipe={onEditRecipe}
           onViewRecipe={onViewRecipe}
+          onClearFilters={onClearFilters}
           refreshTrigger={listRefreshTrigger}
         />
       );
@@ -227,6 +231,7 @@ function HomeViewRouter({
           selectedCategory={selectedCategory}
           onEditRecipe={onEditRecipe}
           onViewRecipe={onViewRecipe}
+          onClearFilters={onClearFilters}
           refreshTrigger={listRefreshTrigger}
         />
       );
@@ -380,7 +385,7 @@ function HomeContent() {
   };
 
   return (
-    <Box minH="100vh" bg="gray.50">
+    <Box minH="100vh" bg="cream.page">
       <AppHeader
         onAddRecipe={handleAddRecipe}
         onSearch={term => dispatch({ type: 'setSearchTerm', searchTerm: term })}
@@ -394,29 +399,36 @@ function HomeContent() {
         onInstall={installPWA}
         showSearch={viewMode === 'list'}
         onExportRecipes={exportRecipesToMarkdown}
+        onBackToList={viewMode === 'list' ? undefined : handleBackToList}
       />
-      <AnimatePresence mode="wait">
-        <m.div
-          key={viewMode}
-          initial={{ opacity: 0, y: 8 }}
-          animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: -8 }}
-          transition={viewTransition}
-        >
-          <HomeViewRouter
-            viewMode={viewMode}
-            searchTerm={searchTerm}
-            selectedCategory={selectedCategory}
-            listRefreshTrigger={listRefreshTrigger}
-            selectedRecipe={selectedRecipe}
-            onEditRecipe={handleEditRecipe}
-            onViewRecipe={handleViewRecipe}
-            onSaveRecipe={handleSaveRecipe}
-            onCancelEdit={handleCancelEdit}
-            onBackToList={handleBackToList}
-          />
-        </m.div>
-      </AnimatePresence>
+      <Box as="main" id="sisalto">
+        <AnimatePresence mode="wait">
+          <m.div
+            key={viewMode}
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -8 }}
+            transition={viewTransition}
+          >
+            <HomeViewRouter
+              viewMode={viewMode}
+              searchTerm={searchTerm}
+              selectedCategory={selectedCategory}
+              listRefreshTrigger={listRefreshTrigger}
+              selectedRecipe={selectedRecipe}
+              onEditRecipe={handleEditRecipe}
+              onViewRecipe={handleViewRecipe}
+              onSaveRecipe={handleSaveRecipe}
+              onCancelEdit={handleCancelEdit}
+              onBackToList={handleBackToList}
+              onClearFilters={() => {
+                dispatch({ type: 'setSearchTerm', searchTerm: '' });
+                dispatch({ type: 'setSelectedCategory', selectedCategory: '' });
+              }}
+            />
+          </m.div>
+        </AnimatePresence>
+      </Box>
     </Box>
   );
 }

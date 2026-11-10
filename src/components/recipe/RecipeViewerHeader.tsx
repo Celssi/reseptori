@@ -1,6 +1,14 @@
 'use client';
 
-import { Text, VStack, HStack, IconButton } from '@chakra-ui/react';
+import {
+  Button,
+  Heading,
+  Text,
+  VStack,
+  HStack,
+  IconButton,
+} from '@chakra-ui/react';
+import { servingsLabel } from '@/lib/finnishPlural';
 import { ArrowLeft, Edit, Users } from 'lucide-react';
 import { Recipe } from '@/types';
 import { CategoryBadge } from '@/components/recipe/CategoryBadge';
@@ -20,50 +28,49 @@ export function RecipeViewerHeader({
   return (
     <RecipePanel p={{ base: 3, md: 6 }}>
       <VStack align="stretch" gap={{ base: 3, md: 4 }}>
-        <HStack justify="space-between" align="flex-start" gap={2}>
-          <HStack gap={2} align="flex-start" flex={1} minW={0}>
-            <IconButton
-              onClick={onBack}
-              variant="ghost"
-              aria-label="Takaisin"
-              size="sm"
-              flexShrink={0}
-              mt={0.5}
-              display={{ base: 'none', md: 'inline-flex' }}
-            >
-              <ArrowLeft size={20} />
-            </IconButton>
-            <VStack align="start" gap={1.5} flex={1} minW={0}>
-              <Text
-                fontSize={{ base: 'xl', md: '2xl' }}
-                fontWeight="bold"
-                lineHeight="short"
-              >
-                {recipe.name}
-              </Text>
-              <CategoryBadge category={recipe.category} />
-            </VStack>
-          </HStack>
+        <HStack justify="space-between" align="center" gap={2}>
+          <Button
+            onClick={onBack}
+            variant="ghost"
+            colorPalette="gray"
+            minH="44px"
+            px={2}
+            ms={-2}
+            color="gray.700"
+          >
+            <ArrowLeft size={20} aria-hidden />
+            Takaisin
+          </Button>
           <IconButton
             onClick={onEdit}
             variant="outline"
             aria-label="Muokkaa reseptiä"
-            size="sm"
+            title="Muokkaa reseptiä"
+            minW="44px"
+            minH="44px"
             flexShrink={0}
           >
-            <Edit size={16} />
+            <Edit size={16} aria-hidden />
           </IconButton>
         </HStack>
+        <VStack align="start" gap={1.5} minW={0}>
+          <Heading
+            as="h1"
+            fontSize={{ base: '2xl', md: '3xl' }}
+            fontWeight="bold"
+            lineHeight="short"
+            letterSpacing="-0.01em"
+            color="gray.900"
+          >
+            {recipe.name}
+          </Heading>
+          <CategoryBadge category={recipe.category} />
+        </VStack>
 
         {recipe.servings ? (
           <HStack gap={2} color="gray.600" fontSize="sm" flexWrap="wrap">
             <Users size={16} aria-hidden />
-            <Text>
-              <Text as="span" fontWeight="semibold">
-                {recipe.servings}
-              </Text>{' '}
-              annosta
-            </Text>
+            <Text fontWeight="medium">{servingsLabel(recipe.servings)}</Text>
           </HStack>
         ) : null}
       </VStack>

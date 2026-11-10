@@ -52,7 +52,9 @@ export function RecipeEditorHeader({
             <IconButton
               onClick={onCancel}
               variant="ghost"
-              aria-label="Takaisin"
+              aria-label="Takaisin resepteihin"
+              minW="44px"
+              minH="44px"
               size={{ base: 'md', md: 'lg' }}
               colorPalette="orange"
             >
@@ -60,12 +62,13 @@ export function RecipeEditorHeader({
             </IconButton>
             <Box>
               <Text
+                as="h1"
                 fontSize={{ base: 'xl', md: '3xl' }}
                 fontWeight="bold"
                 color="gray.800"
                 lineHeight="shorter"
               >
-                {recipe ? 'Muokkaa Reseptiä' : 'Uusi Resepti'}
+                {recipe ? 'Muokkaa reseptiä' : 'Uusi resepti'}
               </Text>
               <Text
                 fontSize={{ base: 'sm', md: 'md' }}
@@ -185,6 +188,9 @@ export function RecipeEditorBasicInfoSection({
             <Field label="Kategoria" required errorText={errors.category}>
               <Box w="full">
                 <select
+                  aria-label="Kategoria"
+                  aria-required="true"
+                  aria-invalid={errors.category ? true : undefined}
                   value={category}
                   onChange={e => {
                     onCategoryChange(e.target.value);

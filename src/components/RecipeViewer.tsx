@@ -1,9 +1,11 @@
 'use client';
 
-import { useReducer } from 'react';
+import { useId, useReducer } from 'react';
 import {
   Box,
   Container,
+  Heading,
+  VisuallyHidden,
   Text,
   VStack,
   HStack,
@@ -116,6 +118,8 @@ interface ComponentSectionHeaderProps {
   onToggleCollapse: () => void;
   expandLabel: string;
   collapseLabel: string;
+  contentId: string;
+  sectionLabel: string;
 }
 
 function ComponentSectionHeader({
@@ -125,6 +129,8 @@ function ComponentSectionHeader({
   onToggleCollapse,
   expandLabel,
   collapseLabel,
+  contentId,
+  sectionLabel,
 }: ComponentSectionHeaderProps) {
   return (
     <HStack
@@ -149,7 +155,8 @@ function ComponentSectionHeader({
         >
           {componentIndex + 1}
         </Box>
-        <Text
+        <Heading
+          as="h2"
           fontSize={{ base: 'lg', md: 'xl' }}
           fontWeight="semibold"
           lineHeight="short"
@@ -157,16 +164,24 @@ function ComponentSectionHeader({
           minW={0}
         >
           {name}
-        </Text>
+          <VisuallyHidden>{` – ${sectionLabel}`}</VisuallyHidden>
+        </Heading>
       </HStack>
       <IconButton
         onClick={onToggleCollapse}
         variant="ghost"
-        aria-label={isCollapsed ? expandLabel : collapseLabel}
-        size="sm"
+        aria-label={`${isCollapsed ? expandLabel : collapseLabel}: ${name}`}
+        aria-expanded={!isCollapsed}
+        aria-controls={contentId}
+        minW="44px"
+        minH="44px"
         flexShrink={0}
       >
-        {isCollapsed ? <ChevronDown size={20} /> : <ChevronUp size={20} />}
+        {isCollapsed ? (
+          <ChevronDown size={20} aria-hidden />
+        ) : (
+          <ChevronUp size={20} aria-hidden />
+        )}
       </IconButton>
     </HStack>
   );
@@ -185,11 +200,13 @@ function ComponentIngredientsPanel({
   isCollapsed,
   onToggleCollapse,
 }: ComponentIngredientsPanelProps) {
+  const contentId = useId();
   return (
     <RecipePanel p={{ base: 3, md: 5 }}>
       <CollapsiblePanel
         isCollapsed={isCollapsed}
         maxExpanded={1000}
+        contentId={contentId}
         header={
           <ComponentSectionHeader
             componentIndex={componentIndex}
@@ -198,6 +215,8 @@ function ComponentIngredientsPanel({
             onToggleCollapse={onToggleCollapse}
             expandLabel="Näytä komponentti"
             collapseLabel="Piilota komponentti"
+            contentId={contentId}
+            sectionLabel="ainesosat"
           />
         }
       >
@@ -234,11 +253,13 @@ function ComponentStepsPanel({
   onToggleCollapse,
   onToggleStep,
 }: ComponentStepsPanelProps) {
+  const contentId = useId();
   return (
     <RecipePanel p={{ base: 3, md: 5 }}>
       <CollapsiblePanel
         isCollapsed={isCollapsed}
         maxExpanded={2000}
+        contentId={contentId}
         header={
           <ComponentSectionHeader
             componentIndex={componentIndex}
@@ -247,6 +268,8 @@ function ComponentStepsPanel({
             onToggleCollapse={onToggleCollapse}
             expandLabel="Näytä valmistusohjeet"
             collapseLabel="Piilota valmistusohjeet"
+            contentId={contentId}
+            sectionLabel="valmistusohjeet"
           />
         }
       >
@@ -274,6 +297,8 @@ export default function RecipeViewer({
   onBack,
 }: RecipeViewerProps) {
   const [state, dispatch] = useReducer(viewerReducer, initialViewerState);
+  const ingredientsId = useId();
+  const instructionsId = useId();
   const sectionSeparatorColor = useColorModeValue('gray.200', 'gray.700');
   const hasComponents = Boolean(
     recipe.components && recipe.components.length > 0
@@ -309,15 +334,16 @@ export default function RecipeViewer({
             <CollapsiblePanel
               isCollapsed={state.isIngredientsCollapsed}
               maxExpanded={1000}
+              contentId={ingredientsId}
               header={
                 <HStack
                   justify="space-between"
                   align="center"
                   mb={{ base: 2, md: 3 }}
                 >
-                  <Text fontSize="xl" fontWeight="semibold">
+                  <Heading as="h2" fontSize="xl" fontWeight="semibold">
                     Ainesosat
-                  </Text>
+                  </Heading>
                   <IconButton
                     onClick={() =>
                       dispatch({ type: 'toggleIngredientsCollapsed' })
@@ -328,12 +354,15 @@ export default function RecipeViewer({
                         ? 'Näytä ainesosat'
                         : 'Piilota ainesosat'
                     }
-                    size="sm"
+                    aria-expanded={!state.isIngredientsCollapsed}
+                    aria-controls={ingredientsId}
+                    minW="44px"
+                    minH="44px"
                   >
                     {state.isIngredientsCollapsed ? (
-                      <ChevronDown size={20} />
+                      <ChevronDown size={20} aria-hidden />
                     ) : (
-                      <ChevronUp size={20} />
+                      <ChevronUp size={20} aria-hidden />
                     )}
                   </IconButton>
                 </HStack>
@@ -389,18 +418,16 @@ export default function RecipeViewer({
             <CollapsiblePanel
               isCollapsed={state.isInstructionsCollapsed}
               maxExpanded={2000}
+              contentId={instructionsId}
               header={
                 <HStack
                   justify="space-between"
                   align="center"
                   mb={{ base: 2, md: 3 }}
                 >
-                  <Text
-                    fontSize={{ base: 'xl', md: 'xl' }}
-                    fontWeight="semibold"
-                  >
+                  <Heading as="h2" fontSize="xl" fontWeight="semibold">
                     Valmistusohjeet
-                  </Text>
+                  </Heading>
                   <IconButton
                     onClick={() =>
                       dispatch({ type: 'toggleInstructionsCollapsed' })
@@ -411,12 +438,15 @@ export default function RecipeViewer({
                         ? 'Näytä valmistusohjeet'
                         : 'Piilota valmistusohjeet'
                     }
-                    size="sm"
+                    aria-expanded={!state.isInstructionsCollapsed}
+                    aria-controls={instructionsId}
+                    minW="44px"
+                    minH="44px"
                   >
                     {state.isInstructionsCollapsed ? (
-                      <ChevronDown size={20} />
+                      <ChevronDown size={20} aria-hidden />
                     ) : (
-                      <ChevronUp size={20} />
+                      <ChevronUp size={20} aria-hidden />
                     )}
                   </IconButton>
                 </HStack>
@@ -443,9 +473,9 @@ export default function RecipeViewer({
 
         {recipe.notes && (
           <RecipePanel p={{ base: 3, md: 6 }}>
-            <Text fontSize="xl" fontWeight="semibold" mb={4}>
+            <Heading as="h2" fontSize="xl" fontWeight="semibold" mb={4}>
               Lisätietoja
-            </Text>
+            </Heading>
             <Text fontSize="md" lineHeight="tall" whiteSpace="pre-wrap">
               {recipe.notes}
             </Text>

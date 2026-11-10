@@ -61,6 +61,8 @@ export function RecipeEditorStepsSection({
           </HStack>
           <Button
             size="sm"
+            minH="44px"
+            aria-label="Lisää valmistusvaihe"
             onClick={onAdd}
             variant="outline"
             colorPalette="orange"
@@ -68,9 +70,13 @@ export function RecipeEditorStepsSection({
             flexShrink={0}
             w={{ base: 'full', sm: 'auto' }}
           >
-            <Plus size={16} />
-            <Text display={{ base: 'none', sm: 'inline' }}>Lisää vaihe</Text>
-            <Text display={{ base: 'inline', sm: 'none' }}>Lisää</Text>
+            <Plus size={16} aria-hidden />
+            <Text as="span" display={{ base: 'none', sm: 'inline' }}>
+              Lisää vaihe
+            </Text>
+            <Text as="span" display={{ base: 'inline', sm: 'none' }}>
+              Lisää
+            </Text>
           </Button>
         </Flex>
       </Card.Header>
