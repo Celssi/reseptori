@@ -68,7 +68,7 @@ Sovellus käyttää Firebase-palveluita autentikointiin ja tietojen tallentamise
 
 ### Sallitut käyttäjät
 
-Sovellus on rajoitettu vain tietyille käyttäjille. Sallitut sähköpostiosoitteet määritellään `src/lib/firebase.ts` tiedostossa `ALLOWED_EMAILS` -muuttujassa.
+Sovellus on rajoitettu vain tietyille käyttäjille. Sallitut osoitteet tulevat `NEXT_PUBLIC_ALLOWED_EMAILS`-muuttujasta. Synkronoi Firestore-säännöt komennolla `npm run sync-firestore-rules` ennen `firebase deploy --only firestore:rules`.
 
 ### PWA
 

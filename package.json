@@ -13,7 +13,8 @@
     "lint:fix": "oxlint . --fix",
     "update-cache": "node scripts/update-cache-version.js reseptori",
     "doctor": "react-doctor",
-    "test": "vitest run"
+    "test": "vitest run",
+    "sync-firestore-rules": "node scripts/sync-firestore-rules.js"
   },
   "dependencies": {
     "@chakra-ui/react": "^3.38.0",

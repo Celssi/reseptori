@@ -14,7 +14,7 @@ import {
 } from 'firebase/firestore';
 import { db } from './firebase';
 import { stripUndefinedFields } from './recipeWriteData';
-import { Recipe, RecipeComponent, User } from '@/types';
+import { Recipe, RecipeComponent } from '@/types';
 
 export function formatRecipeDate(ts: unknown): Date {
   if (ts instanceof Date) return ts;
@@ -72,20 +72,6 @@ export const createUser = async (userData: {
       photoURL: userData.photoURL,
     });
   }
-};
-
-const getUser = async (email: string): Promise<User | null> => {
-  const userRef = doc(db, 'users', email);
-  const userDoc = await getDoc(userRef);
-
-  if (userDoc.exists()) {
-    return {
-      id: userDoc.id,
-      ...userDoc.data(),
-    } as User;
-  }
-
-  return null;
 };
 
 export const createRecipe = async (
