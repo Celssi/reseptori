@@ -211,29 +211,36 @@ export function trimmedListItems(items: EditorListItem[]): EditorListItem[] {
   return result;
 }
 
-export const categorySelectStyle: CSSProperties = {
-  width: '100%',
-  height: '44px',
-  padding: '0 48px 0 12px',
-  border: '1px solid #D1D5DB',
-  borderRadius: '0.375rem',
-  fontSize: '1rem',
-  background: '#fffdf9',
-  color: '#374151',
-  cursor: 'pointer',
-  appearance: 'none',
-  backgroundImage: `url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%236b7280' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='m6 8 4 4 4-4'/%3e%3c/svg%3e")`,
-  backgroundPosition: 'right 12px center',
-  backgroundRepeat: 'no-repeat',
-  backgroundSize: '16px',
-};
+export function categorySelectStyle(isDark: boolean): CSSProperties {
+  return {
+    width: '100%',
+    height: '44px',
+    padding: '0 48px 0 12px',
+    border: `1px solid ${isDark ? '#4B5563' : '#D1D5DB'}`,
+    borderRadius: '0.375rem',
+    fontSize: '1rem',
+    background: isDark ? '#2d343e' : '#fffdf9',
+    color: isDark ? '#e5e7eb' : '#374151',
+    cursor: 'pointer',
+    appearance: 'none',
+    backgroundImage: `url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='${
+      isDark ? '%239ca3af' : '%236b7280'
+    }' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='m6 8 4 4 4-4'/%3e%3c/svg%3e")`,
+    backgroundPosition: 'right 12px center',
+    backgroundRepeat: 'no-repeat',
+    backgroundSize: '16px',
+  };
+}
 
 export function focusCategorySelect(element: HTMLSelectElement) {
   element.style.borderColor = '#C2410C';
   element.style.boxShadow = '0 0 0 1px #C2410C';
 }
 
-export function blurCategorySelect(element: HTMLSelectElement) {
-  element.style.borderColor = '#D1D5DB';
+export function blurCategorySelect(
+  element: HTMLSelectElement,
+  isDark: boolean
+) {
+  element.style.borderColor = isDark ? '#4B5563' : '#D1D5DB';
   element.style.boxShadow = 'none';
 }

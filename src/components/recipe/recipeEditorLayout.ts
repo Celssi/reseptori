@@ -11,3 +11,13 @@ export function useSectionCardProps() {
     borderLeftColor: 'orange.400',
   };
 }
+
+/** Row surfaces inside editor sections: subtle in light, muted in dark. */
+export function useEditorRowColors() {
+  return {
+    rowBg: useColorModeValue('gray.50', 'bg.muted'),
+    rowBorder: useColorModeValue('gray.200', 'gray.700'),
+    inputBg: useColorModeValue('white', 'bg.DEFAULT'),
+    inputBorder: useColorModeValue('gray.300', 'gray.600'),
+  };
+}

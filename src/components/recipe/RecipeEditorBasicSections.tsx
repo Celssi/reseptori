@@ -16,13 +16,17 @@ import { ArrowLeft, Save } from 'lucide-react';
 import { Field } from '@/components/ui/field';
 import { getSectionColor } from '@/lib/categoryColors';
 import { RECIPE_CATEGORIES } from '@/lib/recipeCategories';
+import { useColorModeValue } from '@/components/ui/color-mode';
 import {
   blurCategorySelect,
   categorySelectStyle,
   focusCategorySelect,
   type RecipeEditorErrors,
 } from '@/components/recipe/recipeEditorState';
-import { sectionCardProps } from '@/components/recipe/recipeEditorLayout';
+import {
+  sectionCardProps,
+  useSectionCardProps,
+} from '@/components/recipe/recipeEditorLayout';
 import type { Recipe } from '@/types';
 
 type RecipeEditorHeaderProps = {
@@ -45,6 +49,11 @@ export function RecipeEditorHeader({
       gradientTo="red.50"
       borderWidth={1}
       borderColor="orange.200"
+      _dark={{
+        bgGradient: 'none',
+        bg: 'bg.panel',
+        borderColor: 'orange.800',
+      }}
     >
       <Card.Body p={{ base: 4, md: 6 }}>
         <HStack justify="space-between" align="center" wrap="wrap" gap={2}>
@@ -125,8 +134,10 @@ export function RecipeEditorBasicInfoSection({
   onClearNameError,
   onClearCategoryError,
 }: RecipeEditorBasicInfoSectionProps) {
+  const cardProps = useSectionCardProps();
+  const isDark = useColorModeValue(false, true);
   return (
-    <Card.Root {...sectionCardProps}>
+    <Card.Root {...cardProps}>
       <Card.Header pb={4}>
         <HStack gap={2} align="center">
           <Badge
@@ -156,7 +167,7 @@ export function RecipeEditorBasicInfoSection({
                 }}
                 placeholder="Esim. Mummin pannukakut"
                 size={{ base: 'md', md: 'lg' }}
-                borderColor="gray.300"
+                borderColor={isDark ? 'gray.600' : 'gray.300'}
                 _focus={{
                   borderColor: 'orange.400',
                   boxShadow: '0 0 0 1px orange.400',
@@ -176,7 +187,7 @@ export function RecipeEditorBasicInfoSection({
                 }}
                 placeholder="Esim. 4"
                 size={{ base: 'md', md: 'lg' }}
-                borderColor="gray.300"
+                borderColor={isDark ? 'gray.600' : 'gray.300'}
                 _focus={{
                   borderColor: 'orange.400',
                   boxShadow: '0 0 0 1px orange.400',
@@ -198,9 +209,9 @@ export function RecipeEditorBasicInfoSection({
                       onClearCategoryError();
                     }
                   }}
-                  style={categorySelectStyle}
+                  style={categorySelectStyle(isDark)}
                   onFocus={e => focusCategorySelect(e.currentTarget)}
-                  onBlur={e => blurCategorySelect(e.currentTarget)}
+                  onBlur={e => blurCategorySelect(e.currentTarget, isDark)}
                 >
                   <option value="">Valitse kategoria</option>
                   {RECIPE_CATEGORIES.map(cat => (

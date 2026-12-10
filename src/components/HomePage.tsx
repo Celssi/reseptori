@@ -385,7 +385,7 @@ function HomeContent() {
   };
 
   return (
-    <Box minH="100vh" bg="cream.page">
+    <Box minH="100vh" bg="bg.subtle">
       <AppHeader
         onAddRecipe={handleAddRecipe}
         onSearch={term => dispatch({ type: 'setSearchTerm', searchTerm: term })}

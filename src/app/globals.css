@@ -6,9 +6,16 @@ body {
 
 body {
   background-color: #faf6ee;
+  color-scheme: light;
   font-family: var(--font-geist-sans), system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+/* Tumman tilan sivutausta (Chakra bg.subtle) — ei täysmustaa */
+html.dark body {
+  background-color: #1e2329;
+  color-scheme: dark;
 }
 
 * {
