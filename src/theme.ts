@@ -1,49 +1,34 @@
-import { createSystem, defaultConfig } from '@chakra-ui/react';
+import {
+  createSystem,
+  defaultConfig,
+  defineConfig,
+} from '@chakra-ui/react';
 
-/**
- * Warm cream palette shared with Paperi: the neutral greys 50–300 are
- * replaced with paper tones so page backgrounds, panels and borders read as
- * cream instead of cool grey. Text greys (500+) stay neutral for contrast.
- */
-const warmGray = {
-  50: { value: '#faf6ee' },
-  100: { value: '#f3ede2' },
-  200: { value: '#e8dfcf' },
-  300: { value: '#d8ccb8' },
-};
-
-export const system = createSystem(defaultConfig, {
+const config = defineConfig({
   theme: {
     tokens: {
-      fonts: {
-        heading: { value: `'Geist', sans-serif` },
-        body: { value: `'Geist', sans-serif` },
-      },
       colors: {
-        gray: warmGray,
-        cream: {
-          page: { value: '#faf6ee' },
-          card: { value: '#fffdf9' },
-          border: { value: '#e8dfcf' },
-        },
-        bg: {
-          canvas: { value: '#faf6ee' },
-        },
-      },
-    },
-    semanticTokens: {
-      colors: {
-        bg: {
-          DEFAULT: { value: { _light: '#fffdf9', _dark: '{colors.black}' } },
-          subtle: { value: { _light: '#faf6ee', _dark: '{colors.gray.950}' } },
-          panel: { value: { _light: '#fffdf9', _dark: '{colors.gray.950}' } },
-        },
+        // Brand — the same burnt orange used across the app.
         orange: {
-          // orange.600 with white text is only 3.6:1; #c2410c reaches 5.2:1.
-          solid: { value: { _light: '#c2410c', _dark: '{colors.orange.500}' } },
-          fg: { value: { _light: '#9a3412', _dark: '{colors.orange.300}' } },
+          fg: { value: '#c2410c' },
+        },
+        // Custom page/card surfaces that mirror the semantic tokens so that
+        // `bg="cream.page"` / `bg="cream.card"` resolve in both color modes.
+        cream: {
+          page: { value: { light: '#faf6f0', dark: '#1a1a1a' } },
+          card: { value: { light: '#ffffff', dark: '#2a2a2a' } },
+        },
+        // Neutral text scale mapped to the theme's fg tokens.
+        gray: {
+          500: { value: { light: '#6b7280', dark: '#9ca3af' } },
+          600: { value: { light: '#4b5563', dark: '#d1d5db' } },
+          700: { value: { light: '#374151', dark: '#e5e7eb' } },
+          800: { value: { light: '#1f2937', dark: '#f3f4f6' } },
+          900: { value: { light: '#111827', dark: '#ffffff' } },
         },
       },
     },
   },
 });
+
+export const system = createSystem(defaultConfig, config);
