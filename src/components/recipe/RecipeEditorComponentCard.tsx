@@ -277,8 +277,8 @@ function ComponentListEditor({
                   w="full"
                   maxW="100%"
                   minW={0}
-                  bg="white"
-                  borderColor="gray.300"
+                  bg={row.inputBg}
+                  borderColor={row.inputBorder}
                   fontSize={{ base: 'md', sm: 'sm' }}
                   wordBreak="break-word"
                   _focus={{
