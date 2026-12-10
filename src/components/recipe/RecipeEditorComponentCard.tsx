@@ -13,7 +13,9 @@ import {
 } from '@chakra-ui/react';
 import { Plus, X } from 'lucide-react';
 import { Field } from '@/components/ui/field';
+import { useColorModeValue } from '@/components/ui/color-mode';
 import type { EditorComponent } from '@/components/recipe/recipeEditorState';
+import { useEditorRowColors } from '@/components/recipe/recipeEditorLayout';
 
 type RecipeEditorComponentCardProps = {
   component: EditorComponent;
@@ -178,6 +180,9 @@ function ComponentListEditor({
   onRemoveListItem,
   onUpdateListItem,
 }: ComponentListEditorProps) {
+  const row = useEditorRowColors();
+  const numberBg = useColorModeValue('orange.100', 'orange.900');
+  const numberColor = useColorModeValue('orange.700', 'orange.300');
   return (
     <Box w="full" minW={0}>
       <Flex
@@ -188,7 +193,7 @@ function ComponentListEditor({
         mb={3}
         w="full"
       >
-        <Text fontSize="md" fontWeight="semibold" color="gray.700">
+        <Text fontSize="md" fontWeight="semibold" color="fg.muted">
           {title}
         </Text>
         <Button

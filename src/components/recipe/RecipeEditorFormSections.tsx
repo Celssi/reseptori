@@ -12,7 +12,11 @@ import {
 import { Layers } from 'lucide-react';
 import { Field } from '@/components/ui/field';
 import { getSectionColor } from '@/lib/categoryColors';
-import { sectionCardProps } from '@/components/recipe/recipeEditorLayout';
+import {
+  sectionCardProps,
+  useEditorRowColors,
+  useSectionCardProps,
+} from '@/components/recipe/recipeEditorLayout';
 
 type RecipeEditorTypeToggleProps = {
   isMultiComponent: boolean;
@@ -26,13 +30,18 @@ export function RecipeEditorTypeToggle({
   onToggle,
 }: RecipeEditorTypeToggleProps) {
   const simpleLabel = 'Perinteinen resepti: yksi ainesosalista ja ohjeet';
+  const cardProps = useSectionCardProps();
 
   return (
     <Card.Root
-      {...sectionCardProps}
+      {...cardProps}
       bg="gradient-to-r"
       gradientFrom="orange.50"
       gradientTo="gray.50"
+      _dark={{
+        bgGradient: 'none',
+        bg: 'bg.panel',
+      }}
     >
       <Card.Header pb={4}>
         <HStack gap={2} align="center">
@@ -120,8 +129,10 @@ export function RecipeEditorNotesSection({
   notes,
   onNotesChange,
 }: RecipeEditorNotesSectionProps) {
+  const cardProps = useSectionCardProps();
+  const row = useEditorRowColors();
   return (
-    <Card.Root {...sectionCardProps}>
+    <Card.Root {...cardProps}>
       <Card.Header pb={4}>
         <HStack gap={2} align="center">
           <Badge
@@ -148,8 +159,8 @@ export function RecipeEditorNotesSection({
               minH="120px"
               resize="vertical"
               size="lg"
-              bg="white"
-              borderColor="gray.300"
+              bg={row.inputBg}
+              borderColor={row.inputBorder}
               _focus={{
                 borderColor: 'orange.400',
                 boxShadow: '0 0 0 1px orange.400',

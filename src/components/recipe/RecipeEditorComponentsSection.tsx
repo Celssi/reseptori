@@ -11,7 +11,7 @@ import {
 } from '@chakra-ui/react';
 import { Layers, Plus } from 'lucide-react';
 import type { EditorComponent } from '@/components/recipe/recipeEditorState';
-import { sectionCardProps } from '@/components/recipe/recipeEditorLayout';
+import { useSectionCardProps } from '@/components/recipe/recipeEditorLayout';
 import { RecipeEditorComponentCard } from '@/components/recipe/RecipeEditorComponentCard';
 
 type RecipeEditorComponentsSectionProps = {
@@ -42,8 +42,9 @@ export function RecipeEditorComponentsSection({
   onRemoveListItem,
   onUpdateListItem,
 }: RecipeEditorComponentsSectionProps) {
+  const cardProps = useSectionCardProps();
   return (
-    <Card.Root {...sectionCardProps} overflow="hidden">
+    <Card.Root {...cardProps} overflow="hidden">
       <Card.Header pb={4}>
         <Flex
           direction={{ base: 'column', sm: 'row' }}

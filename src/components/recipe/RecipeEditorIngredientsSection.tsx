@@ -14,8 +14,13 @@ import {
 } from '@chakra-ui/react';
 import { Plus, X } from 'lucide-react';
 import { getSectionColor } from '@/lib/categoryColors';
+import { useColorModeValue } from '@/components/ui/color-mode';
 import type { EditorListItem } from '@/components/recipe/recipeEditorState';
-import { sectionCardProps } from '@/components/recipe/recipeEditorLayout';
+import {
+  sectionCardProps,
+  useEditorRowColors,
+  useSectionCardProps,
+} from '@/components/recipe/recipeEditorLayout';
 
 type RecipeEditorIngredientsSectionProps = {
   ingredients: EditorListItem[];
@@ -34,8 +39,12 @@ export function RecipeEditorIngredientsSection({
   onUpdate,
   onClearError,
 }: RecipeEditorIngredientsSectionProps) {
+  const cardProps = useSectionCardProps();
+  const row = useEditorRowColors();
+  const numberBg = useColorModeValue('green.100', 'green.900');
+  const numberColor = useColorModeValue('green.700', 'green.300');
   return (
-    <Card.Root {...sectionCardProps}>
+    <Card.Root {...cardProps}>
       <Card.Header pb={4}>
         <Flex
           direction={{ base: 'column', sm: 'row' }}
@@ -84,10 +93,10 @@ export function RecipeEditorIngredientsSection({
                 key={ingredient.id}
                 gap={2}
                 p={{ base: 2, md: 3 }}
-                bg="gray.50"
+                bg={row.rowBg}
                 borderRadius="lg"
                 borderWidth={1}
-                borderColor="gray.200"
+                borderColor={row.rowBorder}
                 align="center"
                 w="full"
                 minW={0}
@@ -95,8 +104,8 @@ export function RecipeEditorIngredientsSection({
                 <Box
                   minW={8}
                   h={8}
-                  bg="green.100"
-                  color="green.700"
+                  bg={numberBg}
+                  color={numberColor}
                   borderRadius="full"
                   display="flex"
                   alignItems="center"
@@ -120,8 +129,8 @@ export function RecipeEditorIngredientsSection({
                     size={{ base: 'md', md: 'lg' }}
                     w="full"
                     minW={0}
-                    bg="white"
-                    borderColor="gray.300"
+                    bg={row.inputBg}
+                    borderColor={row.inputBorder}
                     _focus={{
                       borderColor: 'green.400',
                       boxShadow: '0 0 0 1px green.400',
