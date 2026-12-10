@@ -218,10 +218,10 @@ function ComponentListEditor({
             <Box
               key={item.id}
               p={{ base: 3, md: 3 }}
-              bg="white"
+              bg={row.inputBg}
               borderRadius="lg"
               borderWidth={1}
-              borderColor="gray.200"
+              borderColor={row.rowBorder}
               w="full"
               minW={0}
             >
@@ -230,8 +230,8 @@ function ComponentListEditor({
                   <Box
                     minW={7}
                     h={7}
-                    bg="orange.100"
-                    color="orange.700"
+                    bg={numberBg}
+                    color={numberColor}
                     borderRadius="full"
                     display="flex"
                     alignItems="center"
@@ -245,7 +245,7 @@ function ComponentListEditor({
                   <Text
                     fontSize="sm"
                     fontWeight="semibold"
-                    color="gray.700"
+                    color="fg.muted"
                     flex={1}
                     minW={0}
                   >
