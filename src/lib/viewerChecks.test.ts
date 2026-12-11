@@ -17,7 +17,10 @@ describe('parseChecks', () => {
 
   it('returns empty lists when the parsed value is not an object', () => {
     expect(parseChecks('[1,2]', 3, 2)).toEqual({ ingredients: [], steps: [] });
-    expect(parseChecks('"hello"', 3, 2)).toEqual({ ingredients: [], steps: [] });
+    expect(parseChecks('"hello"', 3, 2)).toEqual({
+      ingredients: [],
+      steps: [],
+    });
     expect(parseChecks('42', 3, 2)).toEqual({ ingredients: [], steps: [] });
   });
 
@@ -34,9 +37,10 @@ describe('parseChecks', () => {
   });
 
   it('drops indices that fall outside the current counts', () => {
-    expect(
-      parseChecks('{"ingredients":[0,5,1],"steps":[0,9]}', 3, 2)
-    ).toEqual({ ingredients: [0, 1], steps: [0] });
+    expect(parseChecks('{"ingredients":[0,5,1],"steps":[0,9]}', 3, 2)).toEqual({
+      ingredients: [0, 1],
+      steps: [0],
+    });
   });
 
   it('drops negative, fractional and non-number entries', () => {

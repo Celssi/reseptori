@@ -11,14 +11,16 @@ function toIndexList(value: unknown, count: number): number[] | undefined {
   if (!Array.isArray(value)) return undefined;
 
   const indices: number[] = [];
+  const seen = new Set<number>();
   for (const item of value) {
     if (
       typeof item === 'number' &&
       Number.isInteger(item) &&
       item >= 0 &&
       item < count &&
-      !indices.includes(item)
+      !seen.has(item)
     ) {
+      seen.add(item);
       indices.push(item);
     }
   }

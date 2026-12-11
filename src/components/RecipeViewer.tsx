@@ -1,6 +1,6 @@
 'use client';
 
-import { useId, useMemo, useReducer, useState } from 'react';
+import { useEffect, useId, useMemo, useReducer, useState } from 'react';
 import {
   Box,
   Container,
@@ -13,6 +13,7 @@ import {
 } from '@chakra-ui/react';
 import { ChevronDown, ChevronUp } from 'lucide-react';
 import { Recipe, RecipeComponent } from '@/types';
+import { readViewerChecks, writeViewerChecks } from '@/lib/viewerChecks';
 import { RecipePanel } from '@/components/recipe/RecipePanel';
 import { CollapsiblePanel } from '@/components/recipe/CollapsiblePanel';
 import { IngredientBulletList } from '@/components/recipe/IngredientBulletList';
@@ -26,25 +27,86 @@ interface RecipeViewerProps {
   onBack?: () => void;
 }
 
+/** Checks are indexed in render order: top-level ingredients first, then the
+ * ingredients of each component in order. Steps follow the same order with the
+ * top-level steps first. */
+function countIngredients(recipe: Recipe): number {
+  return (
+    recipe.ingredients.length +
+    (recipe.components ?? []).reduce(
+      (total, component) => total + component.ingredients.length,
+      0
+    )
+  );
+}
+
+function countSteps(recipe: Recipe): number {
+  return (
+    recipe.steps.length +
+    (recipe.components ?? []).reduce(
+      (total, component) => total + component.steps.length,
+      0
+    )
+  );
+}
+
+function getIngredientIndex(
+  recipe: Recipe,
+  componentIndex: number | null,
+  localIndex: number
+): number {
+  if (componentIndex === null) return localIndex;
+  let offset = recipe.ingredients.length;
+  for (let i = 0; i < componentIndex; i++) {
+    offset += (recipe.components?.[i]?.ingredients ?? []).length;
+  }
+  return offset + localIndex;
+}
+
+function getStepIndex(
+  recipe: Recipe,
+  componentIndex: number | null,
+  localIndex: number
+): number {
+  if (componentIndex === null) return localIndex;
+  let offset = recipe.steps.length;
+  for (let i = 0; i < componentIndex; i++) {
+    offset += (recipe.components?.[i]?.steps ?? []).length;
+  }
+  return offset + localIndex;
+}
+
 type ViewerState = {
   isIngredientsCollapsed: boolean;
   isInstructionsCollapsed: boolean;
-  completedSteps: Set<number>;
-  completedComponentSteps: Map<string, Set<number>>;
+  checkedIngredients: Set<number>;
+  checkedSteps: Set<number>;
   collapsedComponents: Map<string, boolean>;
 };
 
 type ViewerAction =
   | { type: 'toggleIngredientsCollapsed' }
   | { type: 'toggleInstructionsCollapsed' }
-  | { type: 'toggleStep'; stepIndex: number }
+  | { type: 'toggleIngredient'; index: number }
   | {
-      type: 'toggleComponentStep';
-      componentKey: string;
-      stepIndex: number;
-      totalSteps: number;
+      type: 'toggleStep';
+      index: number;
+      /** Set for component steps; used to auto-collapse a finished component. */
+      componentKey?: string;
+      /** Global indices belonging to this component, used to test completion. */
+      componentStepIndices?: number[];
     }
   | { type: 'toggleComponentCollapse'; componentKey: string };
+
+function toggleInSet(set: Set<number>, value: number): Set<number> {
+  const next = new Set(set);
+  if (next.has(value)) {
+    next.delete(value);
+  } else {
+    next.add(value);
+  }
+  return next;
+}
 
 function viewerReducer(state: ViewerState, action: ViewerAction): ViewerState {
   switch (action.type) {
@@ -58,33 +120,29 @@ function viewerReducer(state: ViewerState, action: ViewerAction): ViewerState {
         ...state,
         isInstructionsCollapsed: !state.isInstructionsCollapsed,
       };
+    case 'toggleIngredient':
+      return {
+        ...state,
+        checkedIngredients: toggleInSet(state.checkedIngredients, action.index),
+      };
     case 'toggleStep': {
-      const completedSteps = new Set(state.completedSteps);
-      if (completedSteps.has(action.stepIndex)) {
-        completedSteps.delete(action.stepIndex);
-      } else {
-        completedSteps.add(action.stepIndex);
+      const checkedSteps = toggleInSet(state.checkedSteps, action.index);
+      if (!action.componentKey || !action.componentStepIndices) {
+        return { ...state, checkedSteps };
       }
-      return { ...state, completedSteps };
-    }
-    case 'toggleComponentStep': {
-      const completedComponentSteps = new Map(state.completedComponentSteps);
-      const componentSteps =
-        completedComponentSteps.get(action.componentKey) || new Set();
-      const nextSteps = new Set(componentSteps);
-      if (nextSteps.has(action.stepIndex)) {
-        nextSteps.delete(action.stepIndex);
-      } else {
-        nextSteps.add(action.stepIndex);
-      }
-      completedComponentSteps.set(action.componentKey, nextSteps);
 
-      const collapsedComponents = new Map(state.collapsedComponents);
-      if (nextSteps.size === action.totalSteps) {
+      // A component collapses on its own once every one of its steps is checked.
+      const checkedInComponent = action.componentStepIndices.filter(index =>
+        checkedSteps.has(index)
+      ).length;
+
+      if (checkedInComponent >= action.componentStepIndices.length) {
+        const collapsedComponents = new Map(state.collapsedComponents);
         collapsedComponents.set(action.componentKey, true);
+        return { ...state, checkedSteps, collapsedComponents };
       }
 
-      return { ...state, completedComponentSteps, collapsedComponents };
+      return { ...state, checkedSteps };
     }
     case 'toggleComponentCollapse': {
       const collapsedComponents = new Map(state.collapsedComponents);
@@ -102,10 +160,23 @@ function viewerReducer(state: ViewerState, action: ViewerAction): ViewerState {
 const initialViewerState: ViewerState = {
   isIngredientsCollapsed: false,
   isInstructionsCollapsed: false,
-  completedSteps: new Set(),
-  completedComponentSteps: new Map(),
+  checkedIngredients: new Set(),
+  checkedSteps: new Set(),
   collapsedComponents: new Map(),
 };
+
+function buildInitialState(recipe: Recipe): ViewerState {
+  const ingredientCount = countIngredients(recipe);
+  const stepCount = countSteps(recipe);
+
+  const checks = readViewerChecks(recipe.id, ingredientCount, stepCount);
+
+  return {
+    ...initialViewerState,
+    checkedIngredients: new Set(checks.ingredients),
+    checkedSteps: new Set(checks.steps),
+  };
+}
 
 function componentKey(component: RecipeComponent, index: number) {
   return `${component.name}-${index}`;
@@ -192,7 +263,9 @@ interface ComponentIngredientsPanelProps {
   componentIndex: number;
   isCollapsed: boolean;
   scaleFactor: number;
+  checkedIndices: ReadonlySet<number>;
   onToggleCollapse: () => void;
+  onToggleIngredient: (localIndex: number) => void;
 }
 
 function ComponentIngredientsPanel({
@@ -200,7 +273,9 @@ function ComponentIngredientsPanel({
   componentIndex,
   isCollapsed,
   scaleFactor,
+  checkedIndices,
   onToggleCollapse,
+  onToggleIngredient,
 }: ComponentIngredientsPanelProps) {
   const contentId = useId();
   return (
@@ -233,6 +308,8 @@ function ComponentIngredientsPanel({
           <IngredientBulletList
             ingredients={component.ingredients}
             scaleFactor={scaleFactor}
+            checkedIndices={checkedIndices}
+            onToggle={onToggleIngredient}
           />
         </VStack>
       </CollapsiblePanel>
@@ -245,16 +322,17 @@ interface ComponentStepsPanelProps {
   componentIndex: number;
   componentId: string;
   isCollapsed: boolean;
-  completedSteps: Set<number> | undefined;
+  checkedSteps: ReadonlySet<number>;
   onToggleCollapse: () => void;
-  onToggleStep: (stepIndex: number) => void;
+  onToggleStep: (localIndex: number) => void;
 }
 
 function ComponentStepsPanel({
   component,
   componentIndex,
+  componentId,
   isCollapsed,
-  completedSteps,
+  checkedSteps,
   onToggleCollapse,
   onToggleStep,
 }: ComponentStepsPanelProps) {
@@ -282,9 +360,9 @@ function ComponentStepsPanel({
           {component.steps.map((step, stepIndex) => (
             <ViewerStepRow
               key={`${component.name}-${stepIndex}-${step}`}
-              stepIndex={stepIndex}
+              index={stepIndex}
               body={step}
-              isCompleted={completedSteps?.has(stepIndex) || false}
+              isCompleted={checkedSteps.has(stepIndex)}
               onToggleComplete={() => onToggleStep(stepIndex)}
               accent="blue"
               borderStyle="nested"
@@ -333,7 +411,11 @@ export default function RecipeViewer({
   onEdit,
   onBack,
 }: RecipeViewerProps) {
-  const [state, dispatch] = useReducer(viewerReducer, initialViewerState);
+  const [state, dispatch] = useReducer(
+    viewerReducer,
+    recipe,
+    buildInitialState
+  );
   const ingredientsId = useId();
   const instructionsId = useId();
   const sectionSeparatorColor = useColorModeValue('gray.200', 'gray.700');
@@ -343,6 +425,15 @@ export default function RecipeViewer({
 
   const { displayServings, scaleFactor, decrease, increase } =
     useServingsScaling(recipe.servings);
+
+  // Persist whenever a check toggles. This only writes; it never feeds the
+  // read result back into state, so it cannot loop.
+  useEffect(() => {
+    writeViewerChecks(recipe.id, {
+      ingredients: [...state.checkedIngredients],
+      steps: [...state.checkedSteps],
+    });
+  }, [recipe.id, state.checkedIngredients, state.checkedSteps]);
 
   return (
     <Container maxW="4xl" py={{ base: 3, md: 8 }} px={{ base: 3, md: 6 }}>
@@ -367,10 +458,29 @@ export default function RecipeViewer({
                   componentIndex={componentIndex}
                   isCollapsed={state.collapsedComponents.get(key) ?? false}
                   scaleFactor={scaleFactor}
+                  checkedIndices={
+                    new Set(
+                      component.ingredients
+                        .map((_, localIndex) =>
+                          getIngredientIndex(recipe, componentIndex, localIndex)
+                        )
+                        .filter(index => state.checkedIngredients.has(index))
+                    )
+                  }
                   onToggleCollapse={() =>
                     dispatch({
                       type: 'toggleComponentCollapse',
                       componentKey: key,
+                    })
+                  }
+                  onToggleIngredient={localIndex =>
+                    dispatch({
+                      type: 'toggleIngredient',
+                      index: getIngredientIndex(
+                        recipe,
+                        componentIndex,
+                        localIndex
+                      ),
                     })
                   }
                 />
@@ -419,6 +529,10 @@ export default function RecipeViewer({
               <IngredientBulletList
                 ingredients={recipe.ingredients}
                 scaleFactor={scaleFactor}
+                checkedIndices={state.checkedIngredients}
+                onToggle={index =>
+                  dispatch({ type: 'toggleIngredient', index })
+                }
               />
             </CollapsiblePanel>
           </RecipePanel>
@@ -445,19 +559,30 @@ export default function RecipeViewer({
                   componentIndex={componentIndex}
                   componentId={key}
                   isCollapsed={state.collapsedComponents.get(key) ?? false}
-                  completedSteps={state.completedComponentSteps.get(key)}
+                  checkedSteps={
+                    new Set(
+                      component.steps
+                        .map((_, localIndex) =>
+                          getStepIndex(recipe, componentIndex, localIndex)
+                        )
+                        .filter(index => state.checkedSteps.has(index))
+                    )
+                  }
                   onToggleCollapse={() =>
                     dispatch({
                       type: 'toggleComponentCollapse',
                       componentKey: key,
                     })
                   }
-                  onToggleStep={stepIndex =>
+                  onToggleStep={localIndex =>
                     dispatch({
-                      type: 'toggleComponentStep',
+                      type: 'toggleStep',
+                      index: getStepIndex(recipe, componentIndex, localIndex),
                       componentKey: key,
-                      stepIndex,
-                      totalSteps: component.steps.length,
+                      componentStepIndices: component.steps.map(
+                        (_, stepIndex) =>
+                          getStepIndex(recipe, componentIndex, stepIndex)
+                      ),
                     })
                   }
                 />
@@ -507,11 +632,11 @@ export default function RecipeViewer({
                 {recipe.steps.map((step, index) => (
                   <ViewerStepRow
                     key={step}
-                    stepIndex={index}
+                    index={index}
                     body={step}
-                    isCompleted={state.completedSteps.has(index)}
+                    isCompleted={state.checkedSteps.has(index)}
                     onToggleComplete={() =>
-                      dispatch({ type: 'toggleStep', stepIndex: index })
+                      dispatch({ type: 'toggleStep', index })
                     }
                     accent="orange"
                     borderStyle="simple"
