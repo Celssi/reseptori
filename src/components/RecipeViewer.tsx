@@ -203,6 +203,8 @@ function ComponentSectionHeader({
   contentId,
   sectionLabel,
 }: ComponentSectionHeaderProps) {
+  const numberBg = useColorModeValue('orange.100', 'orange.900');
+  const numberColor = useColorModeValue('orange.700', 'orange.300');
   return (
     <HStack
       justify="space-between"
@@ -214,8 +216,8 @@ function ComponentSectionHeader({
         <Box
           w={{ base: 7, md: 8 }}
           h={{ base: 7, md: 8 }}
-          bg="orange.100"
-          color="orange.700"
+          bg={numberBg}
+          color={numberColor}
           borderRadius="full"
           display="flex"
           alignItems="center"
@@ -301,7 +303,7 @@ function ComponentIngredientsPanel({
           <Text
             fontSize={{ base: 'sm', md: 'md' }}
             fontWeight="semibold"
-            color="gray.700"
+            color="fg.muted"
           >
             Ainesosat:
           </Text>

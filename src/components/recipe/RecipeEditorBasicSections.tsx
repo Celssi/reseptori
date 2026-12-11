@@ -23,10 +23,7 @@ import {
   focusCategorySelect,
   type RecipeEditorErrors,
 } from '@/components/recipe/recipeEditorState';
-import {
-  sectionCardProps,
-  useSectionCardProps,
-} from '@/components/recipe/recipeEditorLayout';
+import { useSectionCardProps } from '@/components/recipe/recipeEditorLayout';
 import type { Recipe } from '@/types';
 
 type RecipeEditorHeaderProps = {
@@ -74,14 +71,14 @@ export function RecipeEditorHeader({
                 as="h1"
                 fontSize={{ base: 'xl', md: '3xl' }}
                 fontWeight="bold"
-                color="gray.800"
+                color="fg"
                 lineHeight="shorter"
               >
                 {recipe ? 'Muokkaa reseptiä' : 'Uusi resepti'}
               </Text>
               <Text
                 fontSize={{ base: 'sm', md: 'md' }}
-                color="gray.600"
+                color="fg.muted"
                 mt={1}
                 display={{ base: 'none', sm: 'block' }}
               >

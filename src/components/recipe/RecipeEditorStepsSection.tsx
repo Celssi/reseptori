@@ -17,7 +17,6 @@ import { getSectionColor } from '@/lib/categoryColors';
 import { useColorModeValue } from '@/components/ui/color-mode';
 import type { EditorListItem } from '@/components/recipe/recipeEditorState';
 import {
-  sectionCardProps,
   useEditorRowColors,
   useSectionCardProps,
 } from '@/components/recipe/recipeEditorLayout';
@@ -91,7 +90,7 @@ export function RecipeEditorStepsSection({
       </Card.Header>
       <Card.Body pt={0}>
         <VStack gap={4} align="stretch">
-          <Text fontSize="sm" color="gray.600" fontStyle="italic">
+          <Text fontSize="sm" color="fg.muted" fontStyle="italic">
             Kirjoita selkeät vaiheittaiset ohjeet reseptin valmistamiseen
           </Text>
           <VStack gap={4} align="stretch">
@@ -124,7 +123,7 @@ export function RecipeEditorStepsSection({
                     <Text
                       fontSize={{ base: 'sm', md: 'sm' }}
                       fontWeight="semibold"
-                      color="gray.700"
+                      color="fg.muted"
                       flex={1}
                       minW={0}
                     >

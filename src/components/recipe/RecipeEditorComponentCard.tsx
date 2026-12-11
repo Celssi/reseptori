@@ -47,12 +47,20 @@ export function RecipeEditorComponentCard({
   onRemoveListItem,
   onUpdateListItem,
 }: RecipeEditorComponentCardProps) {
+  const row = useEditorRowColors();
+  const numberBg = useColorModeValue('orange.100', 'orange.900');
+  const numberColor = useColorModeValue('orange.700', 'orange.300');
   return (
     <Box
       p={{ base: 3, md: 5 }}
       bg="gradient-to-r"
       gradientFrom="orange.50"
       gradientTo="gray.50"
+      _dark={{
+        bgGradient: 'none',
+        bg: 'bg.panel',
+        borderColor: 'orange.800',
+      }}
       borderRadius="xl"
       borderWidth={{ base: 1, md: 2 }}
       borderColor="orange.200"
@@ -76,8 +84,8 @@ export function RecipeEditorComponentCard({
                 <Box
                   minW={8}
                   h={8}
-                  bg="orange.100"
-                  color="orange.700"
+                  bg={numberBg}
+                  color={numberColor}
                   borderRadius="full"
                   display="flex"
                   alignItems="center"
@@ -98,7 +106,7 @@ export function RecipeEditorComponentCard({
                     size={{ base: 'md', md: 'lg' }}
                     w="full"
                     minW={0}
-                    bg="white"
+                    bg={row.inputBg}
                     borderColor="orange.300"
                     _focus={{
                       borderColor: 'orange.400',
@@ -293,8 +301,8 @@ function ComponentListEditor({
               <Box
                 minW={7}
                 h={7}
-                bg="orange.100"
-                color="orange.700"
+                bg={numberBg}
+                color={numberColor}
                 borderRadius="full"
                 display="flex"
                 alignItems="center"
@@ -315,8 +323,8 @@ function ComponentListEditor({
                   size={{ base: 'md', md: 'md' }}
                   w="full"
                   minW={0}
-                  bg="white"
-                  borderColor="gray.300"
+                  bg={row.inputBg}
+                  borderColor={row.inputBorder}
                   _focus={{
                     borderColor: 'orange.400',
                     boxShadow: '0 0 0 1px orange.400',

@@ -13,7 +13,6 @@ import { Layers } from 'lucide-react';
 import { Field } from '@/components/ui/field';
 import { getSectionColor } from '@/lib/categoryColors';
 import {
-  sectionCardProps,
   useEditorRowColors,
   useSectionCardProps,
 } from '@/components/recipe/recipeEditorLayout';
@@ -53,7 +52,7 @@ export function RecipeEditorTypeToggle({
       </Card.Header>
       <Card.Body pt={0}>
         <VStack gap={4} align="stretch">
-          <Text fontSize="sm" color="gray.600" fontStyle="italic">
+          <Text fontSize="sm" color="fg.muted" fontStyle="italic">
             Onko reseptissä useita komponentteja? (esim. kakku + kuorrute,
             taikina + täyte)
           </Text>
@@ -74,7 +73,7 @@ export function RecipeEditorTypeToggle({
                 ? 'Useita komponentteja'
                 : 'Yksinkertainen resepti'}
             </Button>
-            <Text fontSize="sm" color="gray.600" textAlign="center">
+            <Text fontSize="sm" color="fg.muted" textAlign="center">
               {isMultiComponent ? (
                 <>
                   Jaa resepti komponentteihin (esim. &quot;Kakku&quot; ja
@@ -98,7 +97,7 @@ export function RecipeEditorTypeToggle({
                 ? 'Useita komponentteja'
                 : 'Yksinkertainen resepti'}
             </Button>
-            <Text fontSize="sm" color="gray.600">
+            <Text fontSize="sm" color="fg.muted">
               {isMultiComponent ? (
                 <>
                   Jaa resepti komponentteihin (esim. &quot;Kakku&quot; ja
