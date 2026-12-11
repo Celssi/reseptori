@@ -20,16 +20,6 @@ export interface ViewerStepRowProps {
   borderStyle: ViewerStepBorderStyle;
 }
 
-const accentIncompleteBg: Record<ViewerStepAccent, string> = {
-  orange: 'orange.100',
-  blue: 'blue.100',
-};
-
-const accentIncompleteColor: Record<ViewerStepAccent, string> = {
-  orange: 'orange.700',
-  blue: 'blue.700',
-};
-
 function viewerStepLook({
   itemKind,
   index,
@@ -38,6 +28,12 @@ function viewerStepLook({
   borderStyle,
   checkboxIdleBg,
   checkboxHoverBg,
+  accentBg,
+  accentColor,
+  completedRowBg,
+  completedTextColor,
+  completedBorderColor,
+  borderColor,
 }: {
   itemKind: ViewerItemKind;
   index: number;
@@ -46,6 +42,12 @@ function viewerStepLook({
   borderStyle: ViewerStepBorderStyle;
   checkboxIdleBg: string;
   checkboxHoverBg: string;
+  accentBg: string;
+  accentColor: string;
+  completedRowBg: string;
+  completedTextColor: string;
+  completedBorderColor: string;
+  borderColor: string;
 }) {
   const nested = borderStyle === 'nested';
   const isStep = itemKind === 'step';
@@ -63,25 +65,25 @@ function viewerStepLook({
           borderRadius: { base: 'lg' as const, md: 'md' as const },
           borderWidth: { base: 1, md: 1 },
           borderColor: isCompleted
-            ? { base: 'green.200', md: 'green.200' }
-            : { base: 'gray.200', md: 'gray.200' },
+            ? { base: completedBorderColor, md: completedBorderColor }
+            : { base: borderColor, md: borderColor },
         }
       : {
           borderRadius: { base: 'lg' as const, md: 'none' as const },
           borderWidth: { base: 1, md: 0 },
           borderColor: isCompleted
-            ? { base: 'green.200', md: 'transparent' }
-            : { base: 'gray.200', md: 'transparent' },
+            ? { base: completedBorderColor, md: 'transparent' }
+            : { base: borderColor, md: 'transparent' },
         },
     rowBg: isCompleted
-      ? { base: 'green.50', md: 'green.25' }
+      ? { base: completedRowBg, md: completedRowBg }
       : { base: 'gray.50', md: 'transparent' },
     opacity: isCompleted ? 0.7 : 1,
-    numberBg: isCompleted ? 'green.100' : accentIncompleteBg[accent],
-    numberColor: isCompleted ? 'green.700' : accentIncompleteColor[accent],
-    bulletColor: isCompleted ? 'green.700' : 'orange.500',
+    numberBg: isCompleted ? 'green.100' : accentBg,
+    numberColor: isCompleted ? 'green.700' : accentColor,
+    bulletColor: isCompleted ? 'green.700' : accentColor,
     textDecoration: isCompleted ? 'line-through' : 'none',
-    textColor: isCompleted ? 'gray.500' : 'inherit',
+    textColor: isCompleted ? completedTextColor : 'inherit',
     buttonVariant: isCompleted ? ('solid' as const) : ('outline' as const),
     buttonColorPalette: isCompleted ? ('green' as const) : ('orange' as const),
     buttonBorderWidth: isCompleted ? undefined : '1px',
@@ -109,6 +111,18 @@ export function ViewerStepRow({
 }: ViewerStepRowProps) {
   const checkboxIdleBg = useColorModeValue('white', 'gray.700');
   const checkboxHoverBg = useColorModeValue('gray.50', 'gray.600');
+  const accentBg = useColorModeValue(
+    accent === 'orange' ? 'orange.100' : 'blue.100',
+    accent === 'orange' ? 'orange.900' : 'blue.900'
+  );
+  const accentColor = useColorModeValue(
+    accent === 'orange' ? 'orange.700' : 'blue.700',
+    accent === 'orange' ? 'orange.300' : 'blue.300'
+  );
+  const completedRowBg = useColorModeValue('green.50', 'green.900');
+  const completedTextColor = useColorModeValue('gray.500', 'gray.300');
+  const completedBorderColor = useColorModeValue('green.200', 'green.800');
+  const borderColor = useColorModeValue('gray.200', 'gray.700');
   const look = viewerStepLook({
     itemKind,
     index,
@@ -117,6 +131,12 @@ export function ViewerStepRow({
     borderStyle,
     checkboxIdleBg,
     checkboxHoverBg,
+    accentBg,
+    accentColor,
+    completedRowBg,
+    completedTextColor,
+    completedBorderColor,
+    borderColor,
   });
 
   return (

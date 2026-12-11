@@ -45,6 +45,11 @@ export function RecipeEditorScrapeSection({
         bg="gradient-to-r"
         gradientFrom="blue.50"
         gradientTo="cyan.50"
+        _dark={{
+          bgGradient: 'none',
+          bg: 'bg.panel',
+          borderColor: 'blue.800',
+        }}
       >
         <Card.Header pb={4}>
           <HStack gap={2} align="center">
@@ -56,7 +61,7 @@ export function RecipeEditorScrapeSection({
         </Card.Header>
         <Card.Body pt={0}>
           <VStack gap={4} align="stretch">
-            <Text fontSize="sm" color="gray.600" fontStyle="italic">
+            <Text fontSize="sm" color="fg.muted" fontStyle="italic">
               Liitä reseptin URL-osoite. Käytämme AI:ta älykkääseen reseptin
               hakemiseen.
             </Text>
@@ -132,6 +137,11 @@ export function RecipeEditorScrapeSection({
           bg="gradient-to-r"
           gradientFrom="yellow.50"
           gradientTo="orange.50"
+          _dark={{
+            bgGradient: 'none',
+            bg: 'bg.panel',
+            borderColor: 'yellow.800',
+          }}
         >
           <Card.Header pb={4}>
             <HStack gap={2} align="center">
@@ -142,11 +152,11 @@ export function RecipeEditorScrapeSection({
           </Card.Header>
           <Card.Body pt={0}>
             <VStack gap={4} align="stretch">
-              <Text fontSize="sm" color="gray.700" fontWeight="medium">
+              <Text fontSize="sm" color="fg.muted" fontWeight="medium">
                 AI-haku ei onnistunut. Voit kopioida reseptin tiedot
                 manuaalisesti:
               </Text>
-              <VStack gap={3} align="stretch" fontSize="sm" color="gray.600">
+              <VStack gap={3} align="stretch" fontSize="sm" color="fg.muted">
                 <Text>
                   <strong>1.</strong> Avaa reseptisivu toisessa välilehdessä
                 </Text>

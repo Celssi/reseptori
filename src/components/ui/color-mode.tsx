@@ -52,9 +52,7 @@ export function useColorMode(): UseColorModeReturn {
 
 export function useColorModeValue<T>(light: T, dark: T) {
   const { resolvedTheme, forcedTheme } = useTheme();
-  return resolveColorMode(forcedTheme, resolvedTheme) === 'dark'
-    ? dark
-    : light;
+  return resolveColorMode(forcedTheme, resolvedTheme) === 'dark' ? dark : light;
 }
 
 function ColorModeIcon() {

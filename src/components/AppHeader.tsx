@@ -277,6 +277,7 @@ function HeaderMobileDrawer({
   userPhotoUrl,
 }: HeaderMobileDrawerProps) {
   const drawerMutedFg = useColorModeValue('gray.600', 'gray.300');
+  const drawerDividerColor = useColorModeValue('gray.200', 'gray.600');
   return (
     <DrawerRoot
       open={isOpen}
@@ -382,7 +383,13 @@ function HeaderMobileDrawer({
               <ColorModeButton />
             </HStack>
 
-            <Box borderTop="1px" borderColor="gray.200" w="full" pt={4} mt={6}>
+            <Box
+              borderTop="1px"
+              borderColor={drawerDividerColor}
+              w="full"
+              pt={4}
+              mt={6}
+            >
               <Button
                 variant="ghost"
                 onClick={onSignOut}

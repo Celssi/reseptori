@@ -25,13 +25,13 @@ export function CategoryFilterSelect({
   minW = '180px',
   w,
 }: CategoryFilterSelectProps) {
-  const bg = useColorModeValue('#fffdf9', '#1a202c');
-  const border = useColorModeValue('#d8ccb8', '#4a5568');
+  const bg = useColorModeValue('#fffdf9', '#2d343e');
+  const border = useColorModeValue('#d8ccb8', 'gray.600');
   const borderFocus = useColorModeValue('#c2410c', '#fb923c');
-  const color = useColorModeValue('#1a202c', '#f7fafc');
-  const muted = useColorModeValue('#52525b', '#a0aec0');
+  const color = useColorModeValue('gray.900', 'gray.50');
+  const muted = useColorModeValue('gray.500', 'gray.300');
   const chevron = useColorModeValue(CHEVRON_LIGHT, CHEVRON_DARK);
-  const iconColor = useColorModeValue('#52525b', '#a0aec0');
+  const iconColor = useColorModeValue('gray.500', 'gray.300');
 
   const selectStyle: CSSProperties = {
     width: '100%',

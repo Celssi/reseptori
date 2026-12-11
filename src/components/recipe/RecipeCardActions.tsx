@@ -37,7 +37,7 @@ export function RecipeCardActions({
           minH="44px"
           mt={-2}
           me={-2}
-          color="gray.600"
+          color="fg.muted"
           aria-label={`Reseptin ${recipeName} toiminnot`}
           title={
             canDelete

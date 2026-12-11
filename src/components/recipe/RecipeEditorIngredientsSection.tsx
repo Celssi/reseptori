@@ -17,7 +17,6 @@ import { getSectionColor } from '@/lib/categoryColors';
 import { useColorModeValue } from '@/components/ui/color-mode';
 import type { EditorListItem } from '@/components/recipe/recipeEditorState';
 import {
-  sectionCardProps,
   useEditorRowColors,
   useSectionCardProps,
 } from '@/components/recipe/recipeEditorLayout';
@@ -84,7 +83,7 @@ export function RecipeEditorIngredientsSection({
       </Card.Header>
       <Card.Body pt={0}>
         <VStack gap={4} align="stretch">
-          <Text fontSize="sm" color="gray.600" fontStyle="italic">
+          <Text fontSize="sm" color="fg.muted" fontStyle="italic">
             Lisää kaikki tarvittavat ainesosat määrineen
           </Text>
           <VStack gap={3} align="stretch">

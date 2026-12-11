@@ -83,7 +83,7 @@ export function RecipeEditorComponentsSection({
       <Card.Body pt={0} overflow="hidden">
         <VStack gap={{ base: 4, md: 6 }} align="stretch" w="full">
           {components.length === 0 && (
-            <Text fontSize="sm" color="gray.500" fontStyle="italic">
+            <Text fontSize="sm" color="fg.subtle" fontStyle="italic">
               Lisää ensimmäinen komponentti (esim. &quot;Kakku&quot;,
               &quot;Toffeetäyte&quot;)
             </Text>

@@ -37,10 +37,10 @@ export class ErrorBoundary extends Component<Props, State> {
         <Container maxW="md" py={20}>
           <VStack gap={6} align="center">
             <Text fontSize="6xl">😕</Text>
-            <Text fontSize="xl" fontWeight="semibold" color="gray.700">
+            <Text fontSize="xl" fontWeight="semibold" color="fg">
               Jotain meni pieleen
             </Text>
-            <Text color="gray.600" textAlign="center">
+            <Text color="fg.muted" textAlign="center">
               Sovellus kohtasi odottamattoman virheen. Voit yrittää ladata sivun
               uudelleen.
             </Text>

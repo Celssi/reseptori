@@ -46,7 +46,7 @@ export function RecipeViewerHeader({
             minH="44px"
             px={2}
             ms={-2}
-            color="gray.700"
+            color="fg.muted"
           >
             <ArrowLeft size={20} aria-hidden />
             Takaisin
@@ -70,7 +70,7 @@ export function RecipeViewerHeader({
             fontWeight="bold"
             lineHeight="short"
             letterSpacing="-0.01em"
-            color="gray.900"
+            color="fg"
           >
             {recipe.name}
           </Heading>
@@ -78,7 +78,7 @@ export function RecipeViewerHeader({
         </VStack>
 
         {hasStoredServings ? (
-          <HStack gap={2} color="gray.600" fontSize="sm" flexWrap="wrap">
+          <HStack gap={2} color="fg.muted" fontSize="sm" flexWrap="wrap">
             <Users size={16} aria-hidden />
             <IconButton
               onClick={onDecrease}
