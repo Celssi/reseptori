@@ -16,15 +16,25 @@ import { RecipePanel } from '@/components/recipe/RecipePanel';
 
 interface RecipeViewerHeaderProps {
   recipe: Recipe;
+  displayServings: number;
+  onDecrease: () => void;
+  onIncrease: () => void;
   onEdit?: () => void;
   onBack?: () => void;
 }
 
 export function RecipeViewerHeader({
   recipe,
+  displayServings,
+  onDecrease,
+  onIncrease,
   onEdit,
   onBack,
 }: RecipeViewerHeaderProps) {
+  const storedServings = recipe.servings ?? 0;
+  const hasStoredServings =
+    Number.isFinite(storedServings) && storedServings > 0;
+
   return (
     <RecipePanel p={{ base: 3, md: 6 }}>
       <VStack align="stretch" gap={{ base: 3, md: 4 }}>
@@ -67,10 +77,36 @@ export function RecipeViewerHeader({
           <CategoryBadge category={recipe.category} />
         </VStack>
 
-        {recipe.servings ? (
+        {hasStoredServings ? (
           <HStack gap={2} color="gray.600" fontSize="sm" flexWrap="wrap">
             <Users size={16} aria-hidden />
-            <Text fontWeight="medium">{servingsLabel(recipe.servings)}</Text>
+            <IconButton
+              onClick={onDecrease}
+              variant="outline"
+              aria-label="Vähemmän annoksia"
+              title="Vähemmän annoksia"
+              minW="44px"
+              minH="44px"
+              flexShrink={0}
+              fontSize="lg"
+              fontWeight="bold"
+            >
+              −
+            </IconButton>
+            <Text fontWeight="medium">{servingsLabel(displayServings)}</Text>
+            <IconButton
+              onClick={onIncrease}
+              variant="outline"
+              aria-label="Enemmän annoksia"
+              title="Enemmän annoksia"
+              minW="44px"
+              minH="44px"
+              flexShrink={0}
+              fontSize="lg"
+              fontWeight="bold"
+            >
+              +
+            </IconButton>
           </HStack>
         ) : null}
       </VStack>

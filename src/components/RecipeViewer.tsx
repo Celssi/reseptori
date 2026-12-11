@@ -1,6 +1,6 @@
 'use client';
 
-import { useId, useReducer } from 'react';
+import { useId, useMemo, useReducer, useState } from 'react';
 import {
   Box,
   Container,
@@ -191,6 +191,7 @@ interface ComponentIngredientsPanelProps {
   component: RecipeComponent;
   componentIndex: number;
   isCollapsed: boolean;
+  scaleFactor: number;
   onToggleCollapse: () => void;
 }
 
@@ -198,6 +199,7 @@ function ComponentIngredientsPanel({
   component,
   componentIndex,
   isCollapsed,
+  scaleFactor,
   onToggleCollapse,
 }: ComponentIngredientsPanelProps) {
   const contentId = useId();
@@ -228,7 +230,10 @@ function ComponentIngredientsPanel({
           >
             Ainesosat:
           </Text>
-          <IngredientBulletList ingredients={component.ingredients} />
+          <IngredientBulletList
+            ingredients={component.ingredients}
+            scaleFactor={scaleFactor}
+          />
         </VStack>
       </CollapsiblePanel>
     </RecipePanel>
@@ -291,6 +296,38 @@ function ComponentStepsPanel({
   );
 }
 
+const MIN_DISPLAY_SERVINGS = 1;
+
+/**
+ * View-only servings scaling: the multiplier of the displayed amount over the
+ * stored amount. Never persisted; resets when the viewer closes.
+ */
+function useServingsScaling(storedServings: number | undefined) {
+  const [displayServings, setDisplayServings] = useState(storedServings ?? 0);
+
+  const scaleFactor = useMemo(() => {
+    if (
+      storedServings === undefined ||
+      !Number.isFinite(storedServings) ||
+      storedServings <= 0
+    ) {
+      return 1;
+    }
+    return displayServings / storedServings;
+  }, [displayServings, storedServings]);
+
+  const decrease = () =>
+    setDisplayServings(prev => Math.max(MIN_DISPLAY_SERVINGS, prev - 1));
+  const increase = () => setDisplayServings(prev => prev + 1);
+
+  return {
+    displayServings,
+    scaleFactor,
+    decrease,
+    increase,
+  };
+}
+
 export default function RecipeViewer({
   recipe,
   onEdit,
@@ -304,10 +341,20 @@ export default function RecipeViewer({
     recipe.components && recipe.components.length > 0
   );
 
+  const { displayServings, scaleFactor, decrease, increase } =
+    useServingsScaling(recipe.servings);
+
   return (
     <Container maxW="4xl" py={{ base: 3, md: 8 }} px={{ base: 3, md: 6 }}>
       <VStack gap={{ base: 3, md: 6 }} align="stretch">
-        <RecipeViewerHeader recipe={recipe} onEdit={onEdit} onBack={onBack} />
+        <RecipeViewerHeader
+          recipe={recipe}
+          displayServings={displayServings}
+          onDecrease={decrease}
+          onIncrease={increase}
+          onEdit={onEdit}
+          onBack={onBack}
+        />
 
         {hasComponents ? (
           <VStack gap={{ base: 3, md: 4 }} align="stretch">
@@ -319,6 +366,7 @@ export default function RecipeViewer({
                   component={component}
                   componentIndex={componentIndex}
                   isCollapsed={state.collapsedComponents.get(key) ?? false}
+                  scaleFactor={scaleFactor}
                   onToggleCollapse={() =>
                     dispatch({
                       type: 'toggleComponentCollapse',
@@ -368,7 +416,10 @@ export default function RecipeViewer({
                 </HStack>
               }
             >
-              <IngredientBulletList ingredients={recipe.ingredients} />
+              <IngredientBulletList
+                ingredients={recipe.ingredients}
+                scaleFactor={scaleFactor}
+              />
             </CollapsiblePanel>
           </RecipePanel>
         )}
