@@ -1,6 +1,7 @@
 'use client';
 
 import { useReducer } from 'react';
+import { Timestamp } from 'firebase/firestore';
 import { Recipe } from '@/types';
 import { createRecipe, updateRecipe } from '@/lib/firestore';
 import { auth } from '@/lib/firebase';
@@ -413,11 +414,12 @@ export function useRecipeEditor(
         savedRecipe = { ...recipe, ...recipeData };
       } else {
         const recipeId = await createRecipe(recipeData);
+        const now = Timestamp.now();
         savedRecipe = {
           id: recipeId,
           ...recipeData,
-          createdAt: new Date() as unknown as Recipe['createdAt'],
-          updatedAt: new Date() as unknown as Recipe['updatedAt'],
+          createdAt: now,
+          updatedAt: now,
         };
       }
 
