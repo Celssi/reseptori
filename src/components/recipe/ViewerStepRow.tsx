@@ -6,9 +6,13 @@ import { useColorModeValue } from '@/components/ui/color-mode';
 
 export type ViewerStepBorderStyle = 'simple' | 'nested';
 export type ViewerStepAccent = 'orange' | 'blue';
+/** 'step' renders a numbered badge and step aria-labels; 'ingredient' renders
+ * a bullet and ingredient aria-labels. Both share the same check styling. */
+export type ViewerItemKind = 'step' | 'ingredient';
 
 export interface ViewerStepRowProps {
-  stepIndex: number;
+  itemKind?: ViewerItemKind;
+  index: number;
   body: string;
   isCompleted: boolean;
   onToggleComplete: () => void;
@@ -27,14 +31,16 @@ const accentIncompleteColor: Record<ViewerStepAccent, string> = {
 };
 
 function viewerStepLook({
-  stepIndex,
+  itemKind,
+  index,
   isCompleted,
   accent,
   borderStyle,
   checkboxIdleBg,
   checkboxHoverBg,
 }: {
-  stepIndex: number;
+  itemKind: ViewerItemKind;
+  index: number;
   isCompleted: boolean;
   accent: ViewerStepAccent;
   borderStyle: ViewerStepBorderStyle;
@@ -42,10 +48,11 @@ function viewerStepLook({
   checkboxHoverBg: string;
 }) {
   const nested = borderStyle === 'nested';
-  const stepLabel = `Vaihe ${stepIndex + 1}`;
+  const isStep = itemKind === 'step';
+  const itemLabel = isStep ? `Vaihe ${index + 1}` : 'Aines';
 
   return {
-    stepLabel,
+    itemLabel,
     numberMinW: nested ? { base: 7, md: 7 } : { base: 8, md: 8 },
     numberH: nested ? { base: 7, md: 7 } : { base: 8, md: 8 },
     numberFontSize: nested
@@ -72,6 +79,7 @@ function viewerStepLook({
     opacity: isCompleted ? 0.7 : 1,
     numberBg: isCompleted ? 'green.100' : accentIncompleteBg[accent],
     numberColor: isCompleted ? 'green.700' : accentIncompleteColor[accent],
+    bulletColor: isCompleted ? 'green.700' : 'orange.500',
     textDecoration: isCompleted ? 'line-through' : 'none',
     textColor: isCompleted ? 'gray.500' : 'inherit',
     buttonVariant: isCompleted ? ('solid' as const) : ('outline' as const),
@@ -80,14 +88,19 @@ function viewerStepLook({
     buttonBg: isCompleted ? undefined : checkboxIdleBg,
     buttonHover: isCompleted ? undefined : { bg: checkboxHoverBg },
     buttonAriaLabel: isCompleted
-      ? `${stepLabel}: merkitse keskeneräiseksi`
-      : `${stepLabel}: merkitse valmiiksi`,
+      ? isStep
+        ? `${itemLabel}: merkitse keskeneräiseksi`
+        : 'Poista aineksen rasti'
+      : isStep
+        ? `${itemLabel}: merkitse valmiiksi`
+        : 'Rastita aines',
     showCheck: isCompleted,
   };
 }
 
 export function ViewerStepRow({
-  stepIndex,
+  itemKind = 'step',
+  index,
   body,
   isCompleted,
   onToggleComplete,
@@ -97,7 +110,8 @@ export function ViewerStepRow({
   const checkboxIdleBg = useColorModeValue('white', 'gray.700');
   const checkboxHoverBg = useColorModeValue('gray.50', 'gray.600');
   const look = viewerStepLook({
-    stepIndex,
+    itemKind,
+    index,
     isCompleted,
     accent,
     borderStyle,
@@ -114,26 +128,41 @@ export function ViewerStepRow({
       opacity={look.opacity}
       transition="all 0.2s ease-in-out"
       role="group"
-      aria-label={look.stepLabel}
+      aria-label={look.itemLabel}
     >
       <HStack align="flex-start" gap={{ base: 2, md: 3 }} w="full">
-        <Box
-          minW={look.numberMinW}
-          h={look.numberH}
-          bg={look.numberBg}
-          color={look.numberColor}
-          borderRadius="full"
-          display="flex"
-          alignItems="center"
-          justifyContent="center"
-          fontSize={look.numberFontSize}
-          fontWeight="bold"
-          flexShrink={0}
-          mt="3px"
-          aria-hidden
-        >
-          {stepIndex + 1}
-        </Box>
+        {itemKind === 'step' ? (
+          <Box
+            minW={look.numberMinW}
+            h={look.numberH}
+            bg={look.numberBg}
+            color={look.numberColor}
+            borderRadius="full"
+            display="flex"
+            alignItems="center"
+            justifyContent="center"
+            fontSize={look.numberFontSize}
+            fontWeight="bold"
+            flexShrink={0}
+            mt="3px"
+            aria-hidden
+          >
+            {index + 1}
+          </Box>
+        ) : (
+          <Text
+            fontSize={{ base: 'md', md: 'lg' }}
+            color={look.bulletColor}
+            fontWeight="bold"
+            lineHeight="1.35"
+            flexShrink={0}
+            w="0.65em"
+            textAlign="center"
+            aria-hidden
+          >
+            •
+          </Text>
+        )}
         <Text
           flex={1}
           minW={0}
