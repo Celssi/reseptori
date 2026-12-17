@@ -96,13 +96,12 @@ export function createInitialEditorState(
     errors: {},
   };
 
-  if (!recipe) {
+  if (recipe == null) {
     return empty;
   }
 
-  const hasComponents = Boolean(
-    recipe.components && recipe.components.length > 0
-  );
+  const components = recipe.components ?? [];
+  const hasComponents = components.length > 0;
 
   return {
     ...empty,
@@ -114,7 +113,7 @@ export function createInitialEditorState(
     steps: toListItems(recipe.steps.length > 0 ? recipe.steps : ['']),
     notes: recipe.notes || '',
     servings: recipe.servings ?? '',
-    components: hasComponents ? toEditorComponents(recipe.components!) : [],
+    components: hasComponents ? toEditorComponents(components) : [],
     isMultiComponent: hasComponents,
   };
 }
@@ -138,9 +137,10 @@ export function recipeEditorReducer(
       return { ...state, errors: {} };
     case 'applyScraped': {
       const scraped = action.payload;
-      const hasComponents = Boolean(
-        scraped.components && scraped.components.length > 0
-      );
+      const components = scraped.components ?? [];
+      const ingredients = scraped.ingredients ?? [];
+      const steps = scraped.steps ?? [];
+      const hasComponents = components.length > 0;
       return {
         ...state,
         name: scraped.name,
@@ -149,22 +149,14 @@ export function recipeEditorReducer(
         servings: scraped.servings,
         scrapingUrl: '',
         showManualImport: false,
-        components: hasComponents
-          ? toEditorComponents(scraped.components!)
-          : [],
+        components: hasComponents ? toEditorComponents(components) : [],
         isMultiComponent: hasComponents,
         ingredients: hasComponents
           ? toListItems([''])
-          : toListItems(
-              (scraped.ingredients?.length ?? 0) > 0
-                ? scraped.ingredients!
-                : ['']
-            ),
+          : toListItems(ingredients.length > 0 ? ingredients : ['']),
         steps: hasComponents
           ? toListItems([''])
-          : toListItems(
-              (scraped.steps?.length ?? 0) > 0 ? scraped.steps! : ['']
-            ),
+          : toListItems(steps.length > 0 ? steps : ['']),
       };
     }
     default:
@@ -181,7 +173,7 @@ export function editorComponentsToRecipeComponents(
 ): RecipeComponent[] {
   const result: RecipeComponent[] = [];
   for (const component of components) {
-    if (!component.name.trim()) {
+    if (component.name.trim() === '') {
       continue;
     }
     const ingredients = listItemsToStrings(component.ingredients).filter(
