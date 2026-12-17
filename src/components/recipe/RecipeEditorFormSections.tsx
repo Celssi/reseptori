@@ -12,7 +12,10 @@ import {
 import { Layers } from 'lucide-react';
 import { Field } from '@/components/ui/field';
 import { getSectionColor } from '@/lib/categoryColors';
-import { sectionCardProps } from '@/components/recipe/recipeEditorLayout';
+import {
+  useEditorRowColors,
+  useSectionCardProps,
+} from '@/components/recipe/recipeEditorLayout';
 
 type RecipeEditorTypeToggleProps = {
   isMultiComponent: boolean;
@@ -26,13 +29,18 @@ export function RecipeEditorTypeToggle({
   onToggle,
 }: RecipeEditorTypeToggleProps) {
   const simpleLabel = 'Perinteinen resepti: yksi ainesosalista ja ohjeet';
+  const cardProps = useSectionCardProps();
 
   return (
     <Card.Root
-      {...sectionCardProps}
+      {...cardProps}
       bg="gradient-to-r"
       gradientFrom="orange.50"
       gradientTo="gray.50"
+      _dark={{
+        bgGradient: 'none',
+        bg: 'bg.panel',
+      }}
     >
       <Card.Header pb={4}>
         <HStack gap={2} align="center">
@@ -44,7 +52,7 @@ export function RecipeEditorTypeToggle({
       </Card.Header>
       <Card.Body pt={0}>
         <VStack gap={4} align="stretch">
-          <Text fontSize="sm" color="gray.600" fontStyle="italic">
+          <Text fontSize="sm" color="fg.muted" fontStyle="italic">
             Onko reseptissä useita komponentteja? (esim. kakku + kuorrute,
             taikina + täyte)
           </Text>
@@ -65,7 +73,7 @@ export function RecipeEditorTypeToggle({
                 ? 'Useita komponentteja'
                 : 'Yksinkertainen resepti'}
             </Button>
-            <Text fontSize="sm" color="gray.600" textAlign="center">
+            <Text fontSize="sm" color="fg.muted" textAlign="center">
               {isMultiComponent ? (
                 <>
                   Jaa resepti komponentteihin (esim. &quot;Kakku&quot; ja
@@ -89,7 +97,7 @@ export function RecipeEditorTypeToggle({
                 ? 'Useita komponentteja'
                 : 'Yksinkertainen resepti'}
             </Button>
-            <Text fontSize="sm" color="gray.600">
+            <Text fontSize="sm" color="fg.muted">
               {isMultiComponent ? (
                 <>
                   Jaa resepti komponentteihin (esim. &quot;Kakku&quot; ja
@@ -120,8 +128,10 @@ export function RecipeEditorNotesSection({
   notes,
   onNotesChange,
 }: RecipeEditorNotesSectionProps) {
+  const cardProps = useSectionCardProps();
+  const row = useEditorRowColors();
   return (
-    <Card.Root {...sectionCardProps}>
+    <Card.Root {...cardProps}>
       <Card.Header pb={4}>
         <HStack gap={2} align="center">
           <Badge
@@ -148,8 +158,8 @@ export function RecipeEditorNotesSection({
               minH="120px"
               resize="vertical"
               size="lg"
-              bg="white"
-              borderColor="gray.300"
+              bg={row.inputBg}
+              borderColor={row.inputBorder}
               _focus={{
                 borderColor: 'orange.400',
                 boxShadow: '0 0 0 1px orange.400',

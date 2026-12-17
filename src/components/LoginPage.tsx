@@ -14,11 +14,15 @@ import { useAuth } from '@/context/AuthContext';
 import { FcGoogle } from 'react-icons/fc';
 import { toaster } from '@/components/ui/toaster-instance';
 import { Alert } from '@/components/ui/alert';
+import { useColorModeValue } from '@/components/ui/color-mode';
 
 export default function LoginPage() {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const { signInWithGoogle } = useAuth();
+
+  const hoverBg = useColorModeValue('gray.50', 'bg.muted');
+  const hoverBorder = useColorModeValue('gray.300', 'gray.600');
 
   const handleGoogleSignIn = async () => {
     setIsLoading(true);
@@ -83,8 +87,8 @@ export default function LoginPage() {
             variant="outline"
             borderWidth={2}
             _hover={{
-              bg: 'gray.50',
-              borderColor: 'gray.300',
+              bg: hoverBg,
+              borderColor: hoverBorder,
             }}
           >
             <FcGoogle />

@@ -42,6 +42,7 @@ import {
   MenuItem,
 } from '@/components/ui/menu';
 import { Avatar } from '@/components/ui/avatar';
+import { ColorModeButton } from '@/components/ui/color-mode';
 import { CategoryFilterSelect } from '@/components/CategoryFilterSelect';
 
 const EMPTY_CATEGORIES: string[] = [];
@@ -97,6 +98,10 @@ function HeaderSearchFields({
   layout,
 }: HeaderSearchFieldsProps) {
   const isDesktop = layout === 'desktop';
+  const inputBg = useColorModeValue('cream.card', 'bg.panel');
+  const inputBorder = useColorModeValue('gray.300', 'gray.600');
+  const placeholderColor = useColorModeValue('gray.600', 'fg.subtle');
+  const searchIconColor = useColorModeValue('gray.600', 'fg.subtle');
 
   const searchInput = (
     <Box
@@ -114,9 +119,9 @@ function HeaderSearchFields({
         onChange={e => onSearch?.(e.target.value)}
         pl={10}
         h="44px"
-        bg="cream.card"
-        borderColor="gray.300"
-        _placeholder={{ color: 'gray.600' }}
+        bg={inputBg}
+        borderColor={inputBorder}
+        _placeholder={{ color: placeholderColor }}
         _focusVisible={{
           borderColor: '#c2410c',
           boxShadow: '0 0 0 1px #c2410c',
@@ -128,7 +133,7 @@ function HeaderSearchFields({
         left={3}
         top="50%"
         transform="translateY(-50%)"
-        color="gray.600"
+        color={searchIconColor}
         pointerEvents="none"
         lineHeight={0}
       >
@@ -212,6 +217,8 @@ function HeaderDesktopActions({
         </Button>
       )}
 
+      <ColorModeButton />
+
       <MenuRoot>
         <MenuTrigger asChild>
           <IconButton
@@ -269,6 +276,8 @@ function HeaderMobileDrawer({
   userEmail,
   userPhotoUrl,
 }: HeaderMobileDrawerProps) {
+  const drawerMutedFg = useColorModeValue('gray.600', 'gray.300');
+  const drawerDividerColor = useColorModeValue('gray.200', 'gray.600');
   return (
     <DrawerRoot
       open={isOpen}
@@ -293,7 +302,7 @@ function HeaderMobileDrawer({
                 <Text fontSize="sm" fontWeight="medium">
                   {userDisplayName || 'Käyttäjä'}
                 </Text>
-                <Text fontSize="xs" color="gray.600">
+                <Text fontSize="xs" color={drawerMutedFg}>
                   {userEmail}
                 </Text>
               </VStack>
@@ -367,7 +376,20 @@ function HeaderMobileDrawer({
               </Button>
             )}
 
-            <Box borderTop="1px" borderColor="gray.200" w="full" pt={4} mt={6}>
+            <HStack w="full" justify="space-between" align="center" pt={2}>
+              <Text fontSize="sm" color={drawerMutedFg}>
+                Ulkoasu
+              </Text>
+              <ColorModeButton />
+            </HStack>
+
+            <Box
+              borderTop="1px"
+              borderColor={drawerDividerColor}
+              w="full"
+              pt={4}
+              mt={6}
+            >
               <Button
                 variant="ghost"
                 onClick={onSignOut}
@@ -401,7 +423,7 @@ export default function AppHeader({
   onBackToList,
 }: AppHeaderProps) {
   const { user, signOut } = useAuth();
-  const bgColor = useColorModeValue('cream.card', 'gray.800');
+  const bgColor = 'bg.DEFAULT';
   const borderColor = useColorModeValue('gray.200', 'gray.700');
   const { open: isOpen, onOpen, onClose } = useDisclosure();
   const isMobile = useBreakpointValue({ base: true, lg: false });

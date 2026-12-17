@@ -91,7 +91,7 @@ function RecipesListHeading({
       <Heading
         as="h1"
         size={{ base: 'xl', md: '2xl' }}
-        color="gray.800"
+        color="fg"
         letterSpacing="-0.01em"
       >
         {selectedCategory || 'Kaikki reseptit'}
@@ -102,7 +102,7 @@ function RecipesListHeading({
         aria-atomic="true"
         fontSize="sm"
         fontWeight="medium"
-        color="gray.600"
+        color="fg.muted"
       >
         {count === null
           ? ''
@@ -358,10 +358,10 @@ export default function RecipesList({
               <Text fontSize="6xl" aria-hidden>
                 🍳
               </Text>
-              <Text fontSize="xl" fontWeight="semibold" color="gray.700">
+              <Text fontSize="xl" fontWeight="semibold" color="fg.muted">
                 {emptyCopy.title}
               </Text>
-              <Text color="gray.600" textAlign="center">
+              <Text color="fg.muted" textAlign="center">
                 {emptyCopy.description}
               </Text>
               {hasFilters && onClearFilters ? (
@@ -409,7 +409,7 @@ export default function RecipesList({
                       href={recipeHref(recipe)}
                       className="recipe-card-open"
                       onClick={handleRecipeLinkClick}
-                      color="gray.900"
+                      color="fg"
                       outline="none"
                       _hover={{ color: 'orange.fg' }}
                     >
@@ -419,7 +419,7 @@ export default function RecipesList({
 
                   <Text
                     fontSize="sm"
-                    color="gray.600"
+                    color="fg.muted"
                     css={{
                       display: '-webkit-box',
                       WebkitLineClamp: 2,
@@ -433,7 +433,7 @@ export default function RecipesList({
                   <HStack
                     gap={3}
                     fontSize="xs"
-                    color="gray.600"
+                    color="fg.muted"
                     flexWrap="wrap"
                     w="full"
                     pt={1}
@@ -445,7 +445,7 @@ export default function RecipesList({
                       </HStack>
                     ) : null}
                     {recipe.servings ? (
-                      <Text color="gray.500" aria-hidden>
+                      <Text color="fg.subtle" aria-hidden>
                         ·
                       </Text>
                     ) : null}

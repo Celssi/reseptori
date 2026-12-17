@@ -14,8 +14,12 @@ import {
 } from '@chakra-ui/react';
 import { Plus, X } from 'lucide-react';
 import { getSectionColor } from '@/lib/categoryColors';
+import { useColorModeValue } from '@/components/ui/color-mode';
 import type { EditorListItem } from '@/components/recipe/recipeEditorState';
-import { sectionCardProps } from '@/components/recipe/recipeEditorLayout';
+import {
+  useEditorRowColors,
+  useSectionCardProps,
+} from '@/components/recipe/recipeEditorLayout';
 
 type RecipeEditorStepsSectionProps = {
   steps: EditorListItem[];
@@ -34,8 +38,12 @@ export function RecipeEditorStepsSection({
   onUpdate,
   onClearError,
 }: RecipeEditorStepsSectionProps) {
+  const cardProps = useSectionCardProps();
+  const row = useEditorRowColors();
+  const numberBg = useColorModeValue('blue.100', 'blue.900');
+  const numberColor = useColorModeValue('blue.700', 'blue.300');
   return (
-    <Card.Root {...sectionCardProps}>
+    <Card.Root {...cardProps}>
       <Card.Header pb={4}>
         <Flex
           direction={{ base: 'column', sm: 'row' }}
@@ -82,7 +90,7 @@ export function RecipeEditorStepsSection({
       </Card.Header>
       <Card.Body pt={0}>
         <VStack gap={4} align="stretch">
-          <Text fontSize="sm" color="gray.600" fontStyle="italic">
+          <Text fontSize="sm" color="fg.muted" fontStyle="italic">
             Kirjoita selkeät vaiheittaiset ohjeet reseptin valmistamiseen
           </Text>
           <VStack gap={4} align="stretch">
@@ -90,18 +98,18 @@ export function RecipeEditorStepsSection({
               <Box
                 key={step.id}
                 p={{ base: 3, md: 4 }}
-                bg="gray.50"
+                bg={row.rowBg}
                 borderRadius="lg"
                 borderWidth={1}
-                borderColor="gray.200"
+                borderColor={row.rowBorder}
               >
                 <VStack gap={{ base: 3, md: 2 }} align="stretch" w="full">
                   <HStack gap={2} align="center" w="full" minW={0}>
                     <Box
                       minW={{ base: 8, md: 10 }}
                       h={{ base: 8, md: 10 }}
-                      bg="blue.100"
-                      color="blue.700"
+                      bg={numberBg}
+                      color={numberColor}
                       borderRadius="full"
                       display="flex"
                       alignItems="center"
@@ -115,7 +123,7 @@ export function RecipeEditorStepsSection({
                     <Text
                       fontSize={{ base: 'sm', md: 'sm' }}
                       fontWeight="semibold"
-                      color="gray.700"
+                      color="fg.muted"
                       flex={1}
                       minW={0}
                     >
@@ -149,8 +157,8 @@ export function RecipeEditorStepsSection({
                       w="full"
                       maxW="100%"
                       minW={0}
-                      bg="white"
-                      borderColor="gray.300"
+                      bg={row.inputBg}
+                      borderColor={row.inputBorder}
                       fontSize={{ base: 'md', sm: 'sm' }}
                       wordBreak="break-word"
                       _focus={{

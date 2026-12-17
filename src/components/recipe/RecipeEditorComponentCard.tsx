@@ -13,7 +13,9 @@ import {
 } from '@chakra-ui/react';
 import { Plus, X } from 'lucide-react';
 import { Field } from '@/components/ui/field';
+import { useColorModeValue } from '@/components/ui/color-mode';
 import type { EditorComponent } from '@/components/recipe/recipeEditorState';
+import { useEditorRowColors } from '@/components/recipe/recipeEditorLayout';
 
 type RecipeEditorComponentCardProps = {
   component: EditorComponent;
@@ -45,12 +47,20 @@ export function RecipeEditorComponentCard({
   onRemoveListItem,
   onUpdateListItem,
 }: RecipeEditorComponentCardProps) {
+  const row = useEditorRowColors();
+  const numberBg = useColorModeValue('orange.100', 'orange.900');
+  const numberColor = useColorModeValue('orange.700', 'orange.300');
   return (
     <Box
       p={{ base: 3, md: 5 }}
       bg="gradient-to-r"
       gradientFrom="orange.50"
       gradientTo="gray.50"
+      _dark={{
+        bgGradient: 'none',
+        bg: 'bg.panel',
+        borderColor: 'orange.800',
+      }}
       borderRadius="xl"
       borderWidth={{ base: 1, md: 2 }}
       borderColor="orange.200"
@@ -74,8 +84,8 @@ export function RecipeEditorComponentCard({
                 <Box
                   minW={8}
                   h={8}
-                  bg="orange.100"
-                  color="orange.700"
+                  bg={numberBg}
+                  color={numberColor}
                   borderRadius="full"
                   display="flex"
                   alignItems="center"
@@ -96,7 +106,7 @@ export function RecipeEditorComponentCard({
                     size={{ base: 'md', md: 'lg' }}
                     w="full"
                     minW={0}
-                    bg="white"
+                    bg={row.inputBg}
                     borderColor="orange.300"
                     _focus={{
                       borderColor: 'orange.400',
@@ -178,6 +188,9 @@ function ComponentListEditor({
   onRemoveListItem,
   onUpdateListItem,
 }: ComponentListEditorProps) {
+  const row = useEditorRowColors();
+  const numberBg = useColorModeValue('orange.100', 'orange.900');
+  const numberColor = useColorModeValue('orange.700', 'orange.300');
   return (
     <Box w="full" minW={0}>
       <Flex
@@ -188,7 +201,7 @@ function ComponentListEditor({
         mb={3}
         w="full"
       >
-        <Text fontSize="md" fontWeight="semibold" color="gray.700">
+        <Text fontSize="md" fontWeight="semibold" color="fg.muted">
           {title}
         </Text>
         <Button
@@ -213,10 +226,10 @@ function ComponentListEditor({
             <Box
               key={item.id}
               p={{ base: 3, md: 3 }}
-              bg="white"
+              bg={row.inputBg}
               borderRadius="lg"
               borderWidth={1}
-              borderColor="gray.200"
+              borderColor={row.rowBorder}
               w="full"
               minW={0}
             >
@@ -225,8 +238,8 @@ function ComponentListEditor({
                   <Box
                     minW={7}
                     h={7}
-                    bg="orange.100"
-                    color="orange.700"
+                    bg={numberBg}
+                    color={numberColor}
                     borderRadius="full"
                     display="flex"
                     alignItems="center"
@@ -240,7 +253,7 @@ function ComponentListEditor({
                   <Text
                     fontSize="sm"
                     fontWeight="semibold"
-                    color="gray.700"
+                    color="fg.muted"
                     flex={1}
                     minW={0}
                   >
@@ -272,8 +285,8 @@ function ComponentListEditor({
                   w="full"
                   maxW="100%"
                   minW={0}
-                  bg="white"
-                  borderColor="gray.300"
+                  bg={row.inputBg}
+                  borderColor={row.inputBorder}
                   fontSize={{ base: 'md', sm: 'sm' }}
                   wordBreak="break-word"
                   _focus={{
@@ -288,8 +301,8 @@ function ComponentListEditor({
               <Box
                 minW={7}
                 h={7}
-                bg="orange.100"
-                color="orange.700"
+                bg={numberBg}
+                color={numberColor}
                 borderRadius="full"
                 display="flex"
                 alignItems="center"
@@ -310,8 +323,8 @@ function ComponentListEditor({
                   size={{ base: 'md', md: 'md' }}
                   w="full"
                   minW={0}
-                  bg="white"
-                  borderColor="gray.300"
+                  bg={row.inputBg}
+                  borderColor={row.inputBorder}
                   _focus={{
                     borderColor: 'orange.400',
                     boxShadow: '0 0 0 1px orange.400',

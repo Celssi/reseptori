@@ -1,9 +1,11 @@
 import { createSystem, defaultConfig } from '@chakra-ui/react';
 
 /**
- * Warm cream palette shared with Paperi: the neutral greys 50–300 are
- * replaced with paper tones so page backgrounds, panels and borders read as
- * cream instead of cool grey. Text greys (500+) stay neutral for contrast.
+ * Warm cream palette shared with Salisiili and Paperi: the neutral greys
+ * 50–300 are replaced with paper tones so page backgrounds, panels and
+ * borders read as cream instead of cool grey. Text greys (500+) stay
+ * neutral for contrast. Dark mode uses warm charcoal surfaces (no pure
+ * black) in the spirit of the Salisiili theme.
  */
 const warmGray = {
   50: { value: '#faf6ee' },
@@ -34,14 +36,56 @@ export const system = createSystem(defaultConfig, {
     semanticTokens: {
       colors: {
         bg: {
-          DEFAULT: { value: { _light: '#fffdf9', _dark: '{colors.black}' } },
-          subtle: { value: { _light: '#faf6ee', _dark: '{colors.gray.950}' } },
-          panel: { value: { _light: '#fffdf9', _dark: '{colors.gray.950}' } },
+          DEFAULT: {
+            value: {
+              base: '{colors.cream.card}',
+              // Hiilenharmaa sivupinta (ei musta)
+              _dark: '#252a32',
+            },
+          },
+          subtle: {
+            value: {
+              base: '{colors.cream.page}',
+              _dark: '#1e2329',
+            },
+          },
+          panel: {
+            value: {
+              base: '{colors.cream.card}',
+              _dark: '#2d343e',
+            },
+          },
+          muted: {
+            value: {
+              base: '{colors.gray.100}',
+              _dark: '#353c48',
+            },
+          },
+        },
+        fg: {
+          DEFAULT: {
+            value: {
+              base: '{colors.gray.900}',
+              _dark: '{colors.gray.50}',
+            },
+          },
+          muted: {
+            value: {
+              base: '{colors.gray.600}',
+              _dark: '{colors.gray.200}',
+            },
+          },
+          subtle: {
+            value: {
+              base: '{colors.gray.500}',
+              _dark: '{colors.gray.300}',
+            },
+          },
         },
         orange: {
           // orange.600 with white text is only 3.6:1; #c2410c reaches 5.2:1.
-          solid: { value: { _light: '#c2410c', _dark: '{colors.orange.500}' } },
-          fg: { value: { _light: '#9a3412', _dark: '{colors.orange.300}' } },
+          solid: { value: { base: '#c2410c', _dark: '{colors.orange.500}' } },
+          fg: { value: { base: '#9a3412', _dark: '{colors.orange.300}' } },
         },
       },
     },

@@ -6,7 +6,7 @@ import { useColorModeValue } from '@/components/ui/color-mode';
 export type RecipePanelProps = BoxProps;
 
 export function RecipePanel({ onClick, children, ...rest }: RecipePanelProps) {
-  const bg = useColorModeValue('cream.card', 'gray.800');
+  const bg = useColorModeValue('cream.card', 'bg.DEFAULT');
   const borderColor = useColorModeValue('gray.200', 'gray.700');
   const interactive = onClick != null;
 
