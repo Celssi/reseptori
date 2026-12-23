@@ -332,7 +332,6 @@ interface ComponentStepsPanelProps {
 function ComponentStepsPanel({
   component,
   componentIndex,
-  componentId,
   isCollapsed,
   checkedSteps,
   onToggleCollapse,

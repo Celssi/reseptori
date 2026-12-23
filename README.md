@@ -8,18 +8,19 @@ Yhteinen reseptikirja sinulle ja puolisollesi. Reseptori on moderni web-sovellus
 - 📱 **PWA-tuki** - asenna sovellus puhelimeen tai tietokoneelle
 - 🍽️ **Reseptien hallinta** - lisää, muokkaa ja poista reseptejä
 - 🔍 **Haku** - etsi reseptejä nimen, kategorian tai ainesosien perusteella
-- 👥 **Jaetut reseptit** - kaikki reseptit ovat näkyvissä molemmille käyttäjille
+- 👥 **Jaetut reseptit** - kumpikin sallittu käyttäjä voi muokata ja poistaa mitä tahansa reseptiä
 - ⏱️ **Ajanhallinta** - tallenna valmistus- ja kypsennysajat
 - 📝 **Yksityiskohtaiset ohjeet** - ainesosat ja vaiheittaiset ohjeet
 - 🏷️ **Kategoriat** - järjestä reseptit kategorioittain
+- 📄 **Markdown-vienti ja -tuonti** - vie koko kirja tiedostoon tai tuo reseptejä takaisin
 
 ## 🚀 Teknologiat
 
-- **Frontend**: Next.js 15, React 19, TypeScript
+- **Frontend**: Next.js 16, React 19, TypeScript
 - **UI**: Chakra UI v3
 - **Backend**: Firebase (Authentication, Firestore)
 - **PWA**: Service Worker, Web App Manifest
-- **Deployment**: Docker, Firebase Hosting
+- **Deployment**: Docker, Cloud Run (GCP-projekti `celssi`, alue `europe-north1`)
 
 ## 🛠️ Kehitysympäristö
 
@@ -59,6 +60,8 @@ npm run dev
 - `npm run start` - Käynnistä tuotantopalvelin
 - `npm run format` - Formatoi koodi Prettierillä
 - `npm run format:check` - Tarkista koodin formatointi
+- `npm test` - Aja yksikkötestit
+- `npm run doctor` - React Doctor -tarkistus
 
 ## 🔧 Konfigurointi
 
@@ -70,13 +73,30 @@ Sovellus käyttää Firebase-palveluita autentikointiin ja tietojen tallentamise
 
 Sovellus on rajoitettu vain tietyille käyttäjille. Sallitut osoitteet tulevat `NEXT_PUBLIC_ALLOWED_EMAILS`-muuttujasta. Synkronoi Firestore-säännöt komennolla `npm run sync-firestore-rules` ennen `firebase deploy --only firestore:rules`.
 
+Kumpikin sallittu käyttäjä voi muokata ja poistaa kenen tahansa lisäämän reseptin. Firestore-säännöt vastaavat tätä jaettua kirjaa.
+
+### Markdown-tuonti
+
+**Tuo reseptit** lukee saman muodon, jonka **Vie reseptit** kirjoittaa. Riittää myös osajoukko:
+
+- `## Kategoria` (valinnainen)
+- `### Reseptin nimi`
+- `**Annokset:**`, `**Valmistusaika:**`, `**Kypsennysaika:**`
+- `**Ainekset:**` ja viivaluettelo, `**Valmistus:**` ja numeroitu lista
+- moniosaisissa resepteissä `**Osat:**` ja `#### Osan nimi`
+- `**Muistiinpanot:**`
+
+Tuonti luo uudet reseptit. Se ei päivitä olemassa olevia.
+
 ### PWA
 
 Sovellus tukee Progressive Web App -ominaisuuksia:
 
 - Web App Manifest (`public/manifest.json`)
 - Service Worker (`public/sw.js`)
-- Offline-tuki perustoiminnoille
+- Asennus puhelimeen tai tietokoneelle
+
+Offline-tila on rajallinen. Aiemmin avattu sivu voidaan näyttää välimuistista, mutta reseptien lataus, tallennus ja haku tarvitsevat verkkoyhteyden. Ilman verkkoa näytetään `offline.html`.
 
 ## 📱 Käyttö
 
@@ -86,6 +106,7 @@ Sovellus tukee Progressive Web App -ominaisuuksia:
 4. **Uuden reseptin lisääminen**: Klikkaa "Lisää Resepti" -painiketta
 5. **Reseptin muokkaaminen**: Klikkaa kynä-ikonia reseptikortissa
 6. **Reseptin katsominen**: Klikkaa reseptikorttia nähdäksesi täydet tiedot
+7. **Vienti ja tuonti**: Vie reseptit Markdown-tiedostoon tai tuo ne takaisin
 
 ## 🔒 Tietoturva
 

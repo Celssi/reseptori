@@ -1,7 +1,7 @@
 'use client';
 
 import { useReducer } from 'react';
-import { Timestamp } from 'firebase/firestore';
+import { Timestamp, deleteField } from 'firebase/firestore';
 import { Recipe } from '@/types';
 import { createRecipe, updateRecipe } from '@/lib/firestore';
 import { auth } from '@/lib/firebase';
@@ -400,7 +400,9 @@ export function useRecipeEditor(
         category: state.category,
         notes: state.notes,
         servings: state.servings,
-        createdBy: user.uid,
+        prepMinutes: state.prepMinutes,
+        cookMinutes: state.cookMinutes,
+        createdBy: recipe?.createdBy ?? user.uid,
         isMultiComponent: state.isMultiComponent,
         ingredients: listItemsToStrings(state.ingredients),
         steps: listItemsToStrings(state.steps),
@@ -410,8 +412,23 @@ export function useRecipeEditor(
       let savedRecipe: Recipe;
 
       if (recipe) {
-        await updateRecipe(recipe.id, recipeData);
-        savedRecipe = { ...recipe, ...recipeData };
+        await updateRecipe(recipe.id, {
+          ...recipeData,
+          prepMinutes:
+            recipeData.prepMinutes === undefined
+              ? deleteField()
+              : recipeData.prepMinutes,
+          cookMinutes:
+            recipeData.cookMinutes === undefined
+              ? deleteField()
+              : recipeData.cookMinutes,
+        });
+        savedRecipe = {
+          ...recipe,
+          ...recipeData,
+          prepMinutes: recipeData.prepMinutes,
+          cookMinutes: recipeData.cookMinutes,
+        };
       } else {
         const recipeId = await createRecipe(recipeData);
         const now = Timestamp.now();

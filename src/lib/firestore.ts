@@ -8,12 +8,12 @@ import {
   deleteDoc,
   query,
   orderBy,
-  where,
   Timestamp,
   setDoc,
 } from 'firebase/firestore';
 import { db } from './firebase';
 import { stripUndefinedFields } from './recipeWriteData';
+import { parseOptionalMinutes } from './recipeMinutes';
 import { Recipe, RecipeComponent } from '@/types';
 
 export function formatRecipeDate(ts: unknown): Date {
@@ -49,6 +49,8 @@ function normalizeRecipe(data: Record<string, unknown>, id: string): Recipe {
     createdAt: data.createdAt ?? Timestamp.now(),
     updatedAt: data.updatedAt ?? Timestamp.now(),
     servings: typeof data.servings === 'number' ? data.servings : undefined,
+    prepMinutes: parseOptionalMinutes(data.prepMinutes),
+    cookMinutes: parseOptionalMinutes(data.cookMinutes),
     notes: typeof data.notes === 'string' ? data.notes : undefined,
   } as Recipe;
 }
@@ -91,7 +93,7 @@ export const createRecipe = async (
 
 export const updateRecipe = async (
   recipeId: string,
-  updates: Partial<Recipe>
+  updates: Record<string, unknown>
 ) => {
   const recipeRef = doc(db, 'recipes', recipeId);
   await updateDoc(
@@ -125,20 +127,6 @@ export const getRecipe = async (recipeId: string): Promise<Recipe | null> => {
 export const getAllRecipes = async (): Promise<Recipe[]> => {
   const recipesRef = collection(db, 'recipes');
   const q = query(recipesRef, orderBy('updatedAt', 'desc'));
-  const querySnapshot = await getDocs(q);
-
-  return querySnapshot.docs.map(d =>
-    normalizeRecipe(d.data() as Record<string, unknown>, d.id)
-  );
-};
-
-const getRecipesByCategory = async (category: string): Promise<Recipe[]> => {
-  const recipesRef = collection(db, 'recipes');
-  const q = query(
-    recipesRef,
-    where('category', '==', category),
-    orderBy('updatedAt', 'desc')
-  );
   const querySnapshot = await getDocs(q);
 
   return querySnapshot.docs.map(d =>

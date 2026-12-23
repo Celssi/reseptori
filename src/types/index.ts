@@ -17,6 +17,8 @@ export interface Recipe {
   createdAt: Timestamp;
   updatedAt: Timestamp;
   servings?: number;
+  prepMinutes?: number;
+  cookMinutes?: number;
   notes?: string;
 }
 

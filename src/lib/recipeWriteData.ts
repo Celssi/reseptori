@@ -1,4 +1,5 @@
 import type { Recipe, RecipeComponent } from '@/types';
+import { parseOptionalMinutes } from '@/lib/recipeMinutes';
 
 export type RecipeWriteData = Omit<Recipe, 'id' | 'createdAt' | 'updatedAt'>;
 
@@ -7,6 +8,8 @@ export type BuildRecipeWriteDataInput = {
   category: string;
   notes: string;
   servings: number | '';
+  prepMinutes: number | '';
+  cookMinutes: number | '';
   createdBy: string;
   isMultiComponent: boolean;
   ingredients: string[];
@@ -46,6 +49,16 @@ export function buildRecipeWriteData(
 
   if (typeof input.servings === 'number') {
     payload.servings = input.servings;
+  }
+
+  const prepMinutes = parseOptionalMinutes(input.prepMinutes);
+  if (prepMinutes !== undefined) {
+    payload.prepMinutes = prepMinutes;
+  }
+
+  const cookMinutes = parseOptionalMinutes(input.cookMinutes);
+  if (cookMinutes !== undefined) {
+    payload.cookMinutes = cookMinutes;
   }
 
   if (input.isMultiComponent) {

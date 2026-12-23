@@ -1,6 +1,13 @@
 'use client';
 
-import { useReducer, useEffect, useCallback, Suspense } from 'react';
+import {
+  useReducer,
+  useEffect,
+  useCallback,
+  useRef,
+  Suspense,
+  type ChangeEvent,
+} from 'react';
 import { Box, Spinner, Center } from '@chakra-ui/react';
 import {
   useSearchParams,
@@ -11,10 +18,13 @@ import { AnimatePresence, m } from 'motion/react';
 import { useAuth } from '@/context/AuthContext';
 import { Recipe, ViewMode } from '@/types';
 import { usePWA } from '@/hooks/usePWA';
-import { getRecipe, getAllRecipes } from '@/lib/firestore';
+import { getRecipe, getAllRecipes, createRecipe } from '@/lib/firestore';
 import { toaster } from '@/components/ui/toaster-instance';
 import { motionTransition, useMotionSafeTransition } from '@/lib/motion';
-import { personsLabel } from '@/lib/finnishPlural';
+import {
+  parseRecipesFromMarkdown,
+  recipesToMarkdown,
+} from '@/lib/recipeMarkdown';
 import LoginPage from '@/components/LoginPage';
 import AppHeader from '@/components/AppHeader';
 import RecipesList from '@/components/RecipesList';
@@ -40,70 +50,7 @@ function getRecipeIdFromSearchParams(
 async function exportRecipesToMarkdown() {
   try {
     const recipes = await getAllRecipes();
-
-    let markdown = '# Reseptori - Kaikki reseptit\n\n';
-    markdown += `Viety: ${new Date().toLocaleDateString('fi-FI')}\n\n`;
-    markdown += `Yhteensä ${recipes.length} reseptiä\n\n---\n\n`;
-
-    const recipesByCategory: { [key: string]: Recipe[] } = {};
-    recipes.forEach(recipe => {
-      if (!recipesByCategory[recipe.category]) {
-        recipesByCategory[recipe.category] = [];
-      }
-      recipesByCategory[recipe.category].push(recipe);
-    });
-
-    const sortedCategories = Object.keys(recipesByCategory).sort();
-
-    sortedCategories.forEach(category => {
-      markdown += `## ${category}\n\n`;
-
-      recipesByCategory[category].forEach(recipe => {
-        markdown += `### ${recipe.name}\n\n`;
-
-        if (recipe.servings) {
-          markdown += `**Annokset:** ${personsLabel(recipe.servings)}\n\n`;
-        }
-
-        if (recipe.components && recipe.components.length > 0) {
-          markdown += `**Osat:**\n\n`;
-          recipe.components.forEach(component => {
-            markdown += `#### ${component.name}\n\n`;
-            markdown += `**Ainekset:**\n\n`;
-            (component.ingredients ?? []).forEach(ingredient => {
-              markdown += `- ${ingredient}\n`;
-            });
-            markdown += '\n';
-            markdown += `**Valmistus:**\n\n`;
-            (component.steps ?? []).forEach((step, index) => {
-              markdown += `${index + 1}. ${step}\n`;
-            });
-            markdown += '\n';
-          });
-        } else {
-          if ((recipe.ingredients ?? []).length > 0) {
-            markdown += `**Ainekset:**\n\n`;
-            recipe.ingredients.forEach(ingredient => {
-              markdown += `- ${ingredient}\n`;
-            });
-            markdown += '\n';
-          }
-          if ((recipe.steps ?? []).length > 0) {
-            markdown += `**Valmistus:**\n\n`;
-            recipe.steps.forEach((step, index) => {
-              markdown += `${index + 1}. ${step}\n`;
-            });
-            markdown += '\n';
-          }
-        }
-
-        if (recipe.notes) {
-          markdown += `**Muistiinpanot:**\n\n${recipe.notes}\n\n`;
-        }
-
-        markdown += '---\n\n';
-      });
-    });
+    const markdown = recipesToMarkdown(recipes);
 
     const blob = new Blob([markdown], { type: 'text/markdown' });
     const url = URL.createObjectURL(blob);
@@ -126,6 +73,33 @@ async function exportRecipesToMarkdown() {
       description: 'Reseptien vienti epäonnistui. Yritä uudelleen.',
     });
   }
+}
+
+async function importRecipesFromMarkdown(file: File, createdBy: string) {
+  const text = await file.text();
+  const parsed = parseRecipesFromMarkdown(text);
+  if (parsed.length === 0) {
+    throw new Error('NO_RECIPES');
+  }
+
+  await Promise.all(
+    parsed.map(recipe =>
+      createRecipe({
+        name: recipe.name,
+        category: recipe.category,
+        ingredients: recipe.ingredients,
+        steps: recipe.steps,
+        components: recipe.components,
+        createdBy,
+        notes: recipe.notes ?? '',
+        servings: recipe.servings,
+        prepMinutes: recipe.prepMinutes,
+        cookMinutes: recipe.cookMinutes,
+      })
+    )
+  );
+
+  return parsed.length;
 }
 
 type HomeState = {
@@ -257,6 +231,7 @@ function HomeContent() {
   } = state;
 
   const { isInstallable, installPWA } = usePWA();
+  const importInputRef = useRef<HTMLInputElement>(null);
 
   const handleViewChange = useCallback(
     (view: ViewMode, recipeId?: string) => {
@@ -339,7 +314,7 @@ function HomeContent() {
     return () => {
       cancelled = true;
     };
-  }, [user]);
+  }, [user, listRefreshTrigger]);
 
   if (loading) {
     return (
@@ -384,8 +359,55 @@ function HomeContent() {
     handleViewChange('list');
   };
 
+  const handleImportRecipes = () => {
+    importInputRef.current?.click();
+  };
+
+  const handleImportFile = async (event: ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    event.target.value = '';
+    if (!file) return;
+
+    if (!user?.uid) {
+      toaster.error({
+        title: 'Tuonti epäonnistui',
+        description: 'Kirjautuminen vaaditaan. Kirjaudu sisään uudelleen.',
+      });
+      return;
+    }
+
+    try {
+      const count = await importRecipesFromMarkdown(file, user.uid);
+      dispatch({ type: 'refreshList' });
+      handleViewChange('list');
+      toaster.success({
+        title: 'Tuonti onnistui',
+        description:
+          count === 1 ? '1 resepti tuotiin.' : `${count} reseptiä tuotiin.`,
+      });
+    } catch (error) {
+      console.error('Error importing recipes:', error);
+      toaster.error({
+        title: 'Tuonti epäonnistui',
+        description:
+          error instanceof Error && error.message === 'NO_RECIPES'
+            ? 'Tiedostosta ei löytynyt reseptejä.'
+            : 'Reseptien tuonti epäonnistui. Yritä uudelleen.',
+      });
+    }
+  };
+
   return (
     <Box minH="100vh" bg="bg.subtle">
+      <input
+        ref={importInputRef}
+        type="file"
+        accept=".md,.markdown,text/markdown,text/plain"
+        hidden
+        onChange={event => {
+          void handleImportFile(event);
+        }}
+      />
       <AppHeader
         onAddRecipe={handleAddRecipe}
         onSearch={term => dispatch({ type: 'setSearchTerm', searchTerm: term })}
@@ -399,6 +421,7 @@ function HomeContent() {
         onInstall={installPWA}
         showSearch={viewMode === 'list'}
         onExportRecipes={exportRecipesToMarkdown}
+        onImportRecipes={handleImportRecipes}
         onBackToList={viewMode === 'list' ? undefined : handleBackToList}
       />
       <Box as="main" id="sisalto">
