@@ -59,6 +59,8 @@ export default function RecipeEditor({
     isMultiComponent,
     notes,
     servings,
+    prepMinutes,
+    cookMinutes,
     loading,
     scrapingUrl,
     scrapingLoading,
@@ -101,10 +103,14 @@ export default function RecipeEditor({
           name={name}
           category={category}
           servings={servings}
+          prepMinutes={prepMinutes}
+          cookMinutes={cookMinutes}
           errors={errors}
           onNameChange={value => patch({ name: value })}
           onCategoryChange={value => patch({ category: value })}
           onServingsChange={value => patch({ servings: value })}
+          onPrepMinutesChange={value => patch({ prepMinutes: value })}
+          onCookMinutesChange={value => patch({ cookMinutes: value })}
           onClearNameError={() => clearFieldError('name')}
           onClearCategoryError={() => clearFieldError('category')}
         />

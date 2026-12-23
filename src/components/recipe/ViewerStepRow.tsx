@@ -24,7 +24,6 @@ function viewerStepLook({
   itemKind,
   index,
   isCompleted,
-  accent,
   borderStyle,
   checkboxIdleBg,
   checkboxHoverBg,
@@ -38,7 +37,6 @@ function viewerStepLook({
   itemKind: ViewerItemKind;
   index: number;
   isCompleted: boolean;
-  accent: ViewerStepAccent;
   borderStyle: ViewerStepBorderStyle;
   checkboxIdleBg: string;
   checkboxHoverBg: string;
@@ -127,7 +125,6 @@ export function ViewerStepRow({
     itemKind,
     index,
     isCompleted,
-    accent,
     borderStyle,
     checkboxIdleBg,
     checkboxHoverBg,

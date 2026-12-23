@@ -23,6 +23,7 @@ import {
   Search,
   Plus,
   FileDown,
+  FileUp,
   BookOpen,
 } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
@@ -76,6 +77,7 @@ interface AppHeaderProps {
   onInstall?: () => void;
   showSearch?: boolean;
   onExportRecipes?: () => void;
+  onImportRecipes?: () => void;
   /** Set outside the list view: logo and menu link go back to the list. */
   onBackToList?: () => void;
 }
@@ -172,6 +174,7 @@ function HeaderSearchFields({
 interface HeaderDesktopActionsProps {
   onAddRecipe?: () => void;
   onExportRecipes?: () => void;
+  onImportRecipes?: () => void;
   isInstallable?: boolean;
   onInstall?: () => void;
   onSignOut: () => Promise<void>;
@@ -182,6 +185,7 @@ interface HeaderDesktopActionsProps {
 function HeaderDesktopActions({
   onAddRecipe,
   onExportRecipes,
+  onImportRecipes,
   isInstallable,
   onInstall,
   onSignOut,
@@ -203,6 +207,16 @@ function HeaderDesktopActions({
       >
         <FileDown size={16} aria-hidden />
         Vie reseptit
+      </Button>
+
+      <Button
+        onClick={onImportRecipes}
+        size="md"
+        variant="outline"
+        colorPalette="gray"
+      >
+        <FileUp size={16} aria-hidden />
+        Tuo reseptit
       </Button>
 
       {isInstallable && (
@@ -255,6 +269,7 @@ interface HeaderMobileDrawerProps {
   onClose: () => void;
   onAddRecipe?: () => void;
   onExportRecipes?: () => void;
+  onImportRecipes?: () => void;
   isInstallable?: boolean;
   onInstall?: () => void;
   onSignOut: () => Promise<void>;
@@ -269,6 +284,7 @@ function HeaderMobileDrawer({
   onClose,
   onAddRecipe,
   onExportRecipes,
+  onImportRecipes,
   isInstallable,
   onInstall,
   onSignOut,
@@ -358,6 +374,21 @@ function HeaderMobileDrawer({
               Vie reseptit
             </Button>
 
+            <Button
+              onClick={() => {
+                onImportRecipes?.();
+                onClose();
+              }}
+              w="full"
+              justifyContent="flex-start"
+              size="lg"
+              variant="outline"
+              colorPalette="gray"
+            >
+              <FileUp size={16} aria-hidden />
+              Tuo reseptit
+            </Button>
+
             {isInstallable && (
               <Button
                 onClick={() => {
@@ -420,6 +451,7 @@ export default function AppHeader({
   onInstall,
   showSearch = true,
   onExportRecipes,
+  onImportRecipes,
   onBackToList,
 }: AppHeaderProps) {
   const { user, signOut } = useAuth();
@@ -510,6 +542,7 @@ export default function AppHeader({
               <HeaderDesktopActions
                 onAddRecipe={onAddRecipe}
                 onExportRecipes={onExportRecipes}
+                onImportRecipes={onImportRecipes}
                 isInstallable={isInstallable}
                 onInstall={onInstall}
                 onSignOut={handleSignOut}
@@ -555,6 +588,7 @@ export default function AppHeader({
         onClose={onClose}
         onAddRecipe={onAddRecipe}
         onExportRecipes={onExportRecipes}
+        onImportRecipes={onImportRecipes}
         isInstallable={isInstallable}
         onInstall={onInstall}
         onSignOut={handleSignOut}

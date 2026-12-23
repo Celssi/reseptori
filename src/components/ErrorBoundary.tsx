@@ -1,7 +1,7 @@
 'use client';
 
 import React, { Component, type ErrorInfo, type ReactNode } from 'react';
-import { Box, Button, Container, Text, VStack } from '@chakra-ui/react';
+import { Button, Container, Text, VStack } from '@chakra-ui/react';
 
 interface Props {
   children: ReactNode;

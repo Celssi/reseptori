@@ -108,14 +108,24 @@ export function RecipeEditorHeader({
   );
 }
 
+function parseOptionalCount(value: string): number | '' {
+  if (value === '') return '';
+  const n = Number.parseInt(value, 10);
+  return Number.isFinite(n) && n >= 1 ? n : '';
+}
+
 type RecipeEditorBasicInfoSectionProps = {
   name: string;
   category: string;
   servings: number | '';
+  prepMinutes: number | '';
+  cookMinutes: number | '';
   errors: RecipeEditorErrors;
   onNameChange: (value: string) => void;
   onCategoryChange: (value: string) => void;
   onServingsChange: (value: number | '') => void;
+  onPrepMinutesChange: (value: number | '') => void;
+  onCookMinutesChange: (value: number | '') => void;
   onClearNameError: () => void;
   onClearCategoryError: () => void;
 };
@@ -124,10 +134,14 @@ export function RecipeEditorBasicInfoSection({
   name,
   category,
   servings,
+  prepMinutes,
+  cookMinutes,
   errors,
   onNameChange,
   onCategoryChange,
   onServingsChange,
+  onPrepMinutesChange,
+  onCookMinutesChange,
   onClearNameError,
   onClearCategoryError,
 }: RecipeEditorBasicInfoSectionProps) {
@@ -179,10 +193,47 @@ export function RecipeEditorBasicInfoSection({
                 min={1}
                 value={servings}
                 onChange={e => {
-                  const val = e.target.value;
-                  onServingsChange(val === '' ? '' : parseInt(val, 10) || '');
+                  onServingsChange(parseOptionalCount(e.target.value));
                 }}
                 placeholder="Esim. 4"
+                size={{ base: 'md', md: 'lg' }}
+                borderColor={isDark ? 'gray.600' : 'gray.300'}
+                _focus={{
+                  borderColor: 'orange.400',
+                  boxShadow: '0 0 0 1px orange.400',
+                }}
+              />
+            </Field>
+          </GridItem>
+          <GridItem colSpan={{ base: 1, md: 1 }} w="full">
+            <Field label="Valmistusaika (min)" optionalText=" (valinnainen)">
+              <Input
+                type="number"
+                min={1}
+                value={prepMinutes}
+                onChange={e => {
+                  onPrepMinutesChange(parseOptionalCount(e.target.value));
+                }}
+                placeholder="Esim. 20"
+                size={{ base: 'md', md: 'lg' }}
+                borderColor={isDark ? 'gray.600' : 'gray.300'}
+                _focus={{
+                  borderColor: 'orange.400',
+                  boxShadow: '0 0 0 1px orange.400',
+                }}
+              />
+            </Field>
+          </GridItem>
+          <GridItem colSpan={{ base: 1, md: 1 }} w="full">
+            <Field label="Kypsennysaika (min)" optionalText=" (valinnainen)">
+              <Input
+                type="number"
+                min={1}
+                value={cookMinutes}
+                onChange={e => {
+                  onCookMinutesChange(parseOptionalCount(e.target.value));
+                }}
+                placeholder="Esim. 35"
                 size={{ base: 'md', md: 'lg' }}
                 borderColor={isDark ? 'gray.600' : 'gray.300'}
                 _focus={{

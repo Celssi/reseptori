@@ -27,6 +27,8 @@ export type RecipeEditorState = {
   isMultiComponent: boolean;
   notes: string;
   servings: number | '';
+  prepMinutes: number | '';
+  cookMinutes: number | '';
   loading: boolean;
   scrapingUrl: string;
   scrapingLoading: boolean;
@@ -45,6 +47,8 @@ export type ScrapedRecipePayload = {
   category: string;
   notes: string;
   servings: number | '';
+  prepMinutes?: number | '';
+  cookMinutes?: number | '';
   components?: RecipeComponent[];
   ingredients?: string[];
   steps?: string[];
@@ -89,6 +93,8 @@ export function createInitialEditorState(
     isMultiComponent: false,
     notes: '',
     servings: '',
+    prepMinutes: '',
+    cookMinutes: '',
     loading: false,
     scrapingUrl: '',
     scrapingLoading: false,
@@ -114,6 +120,8 @@ export function createInitialEditorState(
     steps: toListItems(recipe.steps.length > 0 ? recipe.steps : ['']),
     notes: recipe.notes || '',
     servings: recipe.servings ?? '',
+    prepMinutes: recipe.prepMinutes ?? '',
+    cookMinutes: recipe.cookMinutes ?? '',
     components: hasComponents ? toEditorComponents(recipe.components!) : [],
     isMultiComponent: hasComponents,
   };
@@ -147,6 +155,8 @@ export function recipeEditorReducer(
         category: scraped.category,
         notes: scraped.notes,
         servings: scraped.servings,
+        prepMinutes: scraped.prepMinutes ?? state.prepMinutes,
+        cookMinutes: scraped.cookMinutes ?? state.cookMinutes,
         scrapingUrl: '',
         showManualImport: false,
         components: hasComponents

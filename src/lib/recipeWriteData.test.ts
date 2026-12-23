@@ -31,6 +31,8 @@ describe('buildRecipeWriteData', () => {
       category: 'Jälkiruuat',
       notes: '',
       servings: '',
+      prepMinutes: '',
+      cookMinutes: '',
       createdBy: 'user-uid-123',
       isMultiComponent: false,
       ingredients: [
@@ -67,6 +69,8 @@ describe('buildRecipeWriteData', () => {
       ],
     });
     expect(payload).not.toHaveProperty('servings');
+    expect(payload).not.toHaveProperty('prepMinutes');
+    expect(payload).not.toHaveProperty('cookMinutes');
     expect(payload).not.toHaveProperty('components');
     expect(Object.values(payload).every(value => value !== undefined)).toBe(
       true
@@ -79,6 +83,8 @@ describe('buildRecipeWriteData', () => {
       category: 'Keitot',
       notes: 'Mausta lopuksi',
       servings: 4,
+      prepMinutes: '',
+      cookMinutes: '',
       createdBy: 'uid',
       isMultiComponent: false,
       ingredients: ['1 l vettä'],
@@ -88,5 +94,24 @@ describe('buildRecipeWriteData', () => {
 
     expect(payload.notes).toBe('Mausta lopuksi');
     expect(payload.servings).toBe(4);
+  });
+
+  it('includes prep and cook minutes when provided', () => {
+    const payload = buildRecipeWriteData({
+      name: 'Uunilohi',
+      category: 'Uuniruuat',
+      notes: '',
+      servings: '',
+      prepMinutes: 15,
+      cookMinutes: 25,
+      createdBy: 'uid',
+      isMultiComponent: false,
+      ingredients: ['400 g lohta'],
+      steps: ['Paista'],
+      components: [],
+    });
+
+    expect(payload.prepMinutes).toBe(15);
+    expect(payload.cookMinutes).toBe(25);
   });
 });

@@ -15,9 +15,10 @@ import {
   useDisclosure,
 } from '@chakra-ui/react';
 import { useReducer, useEffect, useMemo } from 'react';
-import { RotateCcw, Users } from 'lucide-react';
+import { Clock, RotateCcw, Users } from 'lucide-react';
 import type { MouseEvent } from 'react';
 import { recipesCountLabel } from '@/lib/finnishPlural';
+import { minutesLabel } from '@/lib/recipeMinutes';
 import { Recipe } from '@/types';
 import {
   getAllRecipes,
@@ -25,7 +26,6 @@ import {
   searchRecipes,
   formatRecipeDate,
 } from '@/lib/firestore';
-import { useAuth } from '@/context/AuthContext';
 import { toaster } from '@/components/ui/toaster-instance';
 import {
   DialogRoot,
@@ -197,6 +197,61 @@ function recipeListPreview(recipe: Recipe) {
   return recipe.ingredients.length > 3 ? `${preview}...` : preview;
 }
 
+function recipeTimingLabel(recipe: Recipe) {
+  return [
+    recipe.prepMinutes ? `Valm. ${minutesLabel(recipe.prepMinutes)}` : null,
+    recipe.cookMinutes ? `Kyps. ${minutesLabel(recipe.cookMinutes)}` : null,
+  ]
+    .filter(Boolean)
+    .join(' · ');
+}
+
+function RecipeListMeta({ recipe }: { recipe: Recipe }) {
+  const timing = recipeTimingLabel(recipe);
+  const hasServings = Boolean(recipe.servings);
+  const hasTiming = Boolean(timing);
+
+  return (
+    <HStack
+      gap={3}
+      fontSize="xs"
+      color="fg.muted"
+      flexWrap="wrap"
+      w="full"
+      pt={1}
+    >
+      {hasServings ? (
+        <HStack gap={1}>
+          <Users size={13} aria-hidden />
+          <Text>{recipe.servings} hlö</Text>
+        </HStack>
+      ) : null}
+      {hasServings && hasTiming ? (
+        <Text color="fg.subtle" aria-hidden>
+          ·
+        </Text>
+      ) : null}
+      {hasTiming ? (
+        <HStack gap={1}>
+          <Clock size={13} aria-hidden />
+          <Text>{timing}</Text>
+        </HStack>
+      ) : null}
+      {hasServings || hasTiming ? (
+        <Text color="fg.subtle" aria-hidden>
+          ·
+        </Text>
+      ) : null}
+      <Text>
+        Lisätty{' '}
+        {formatRecipeDate(recipe.createdAt).toLocaleDateString('fi-FI', {
+          timeZone: 'Europe/Helsinki',
+        })}
+      </Text>
+    </HStack>
+  );
+}
+
 function filterRecipes(
   recipes: Recipe[],
   searchTerm: string,
@@ -230,7 +285,6 @@ export default function RecipesList({
     initialRecipesListState
   );
   const { recipes, loading, searchResults, recipeToDelete, deleting } = state;
-  const { user } = useAuth();
   const {
     open: isDeleteDialogOpen,
     onOpen: openDeleteDialogDisclosure,
@@ -398,7 +452,6 @@ export default function RecipesList({
                     <CategoryBadge category={recipe.category} />
                     <RecipeCardActions
                       recipeName={recipe.name}
-                      canDelete={user?.uid === recipe.createdBy}
                       onEdit={() => onEditRecipe?.(recipe)}
                       onDelete={() => openDeleteDialog(recipe)}
                     />
@@ -430,33 +483,7 @@ export default function RecipesList({
                     {recipeListPreview(recipe)}
                   </Text>
 
-                  <HStack
-                    gap={3}
-                    fontSize="xs"
-                    color="fg.muted"
-                    flexWrap="wrap"
-                    w="full"
-                    pt={1}
-                  >
-                    {recipe.servings ? (
-                      <HStack gap={1}>
-                        <Users size={13} aria-hidden />
-                        <Text>{recipe.servings} hlö</Text>
-                      </HStack>
-                    ) : null}
-                    {recipe.servings ? (
-                      <Text color="fg.subtle" aria-hidden>
-                        ·
-                      </Text>
-                    ) : null}
-                    <Text>
-                      Lisätty{' '}
-                      {formatRecipeDate(recipe.createdAt).toLocaleDateString(
-                        'fi-FI',
-                        { timeZone: 'Europe/Helsinki' }
-                      )}
-                    </Text>
-                  </HStack>
+                  <RecipeListMeta recipe={recipe} />
                 </VStack>
               </RecipePanel>
             ))}
