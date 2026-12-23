@@ -20,6 +20,11 @@ import { IngredientBulletList } from '@/components/recipe/IngredientBulletList';
 import { ViewerStepRow } from '@/components/recipe/ViewerStepRow';
 import { useColorModeValue } from '@/components/ui/color-mode';
 import { RecipeViewerHeader } from '@/components/recipe/RecipeViewerHeader';
+import {
+  ShoppingListDialog,
+  type ShoppingListGroup,
+} from '@/components/recipe/ShoppingListDialog';
+import { scaleIngredientLine } from '@/lib/scaleIngredientLine';
 
 interface RecipeViewerProps {
   recipe: Recipe;
@@ -74,6 +79,41 @@ function getStepIndex(
     offset += (recipe.components?.[i]?.steps ?? []).length;
   }
   return offset + localIndex;
+}
+
+/** The ingredients the viewer shows, scaled like on screen. Blank lines and
+ * parts without ingredients are left out. */
+function getShoppingListGroups(
+  recipe: Recipe,
+  scaleFactor: number
+): ShoppingListGroup[] {
+  const toGroup = (
+    ingredients: string[],
+    componentIndex: number | null,
+    name?: string
+  ): ShoppingListGroup => ({
+    name,
+    items: ingredients.flatMap((ingredient, localIndex) =>
+      ingredient.trim()
+        ? [
+            {
+              index: getIngredientIndex(recipe, componentIndex, localIndex),
+              text:
+                scaleFactor === 1
+                  ? ingredient
+                  : scaleIngredientLine(ingredient, scaleFactor),
+            },
+          ]
+        : []
+    ),
+  });
+
+  const groups = recipe.components?.length
+    ? recipe.components.map((component, index) =>
+        toGroup(component.ingredients, index, component.name)
+      )
+    : [toGroup(recipe.ingredients, null)];
+  return groups.filter(group => group.items.length > 0);
 }
 
 type ViewerState = {
@@ -426,6 +466,8 @@ export default function RecipeViewer({
 
   const { displayServings, scaleFactor, decrease, increase } =
     useServingsScaling(recipe.servings);
+  const [isShoppingListOpen, setIsShoppingListOpen] = useState(false);
+  const shoppingListGroups = getShoppingListGroups(recipe, scaleFactor);
 
   // Persist whenever a check toggles. This only writes; it never feeds the
   // read result back into state, so it cannot loop.
@@ -446,6 +488,18 @@ export default function RecipeViewer({
           onIncrease={increase}
           onEdit={onEdit}
           onBack={onBack}
+          onAddToShoppingList={
+            shoppingListGroups.length > 0
+              ? () => setIsShoppingListOpen(true)
+              : undefined
+          }
+        />
+
+        <ShoppingListDialog
+          open={isShoppingListOpen}
+          onClose={() => setIsShoppingListOpen(false)}
+          groups={shoppingListGroups}
+          checkedIngredients={state.checkedIngredients}
         />
 
         {hasComponents ? (

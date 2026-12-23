@@ -1,5 +1,5 @@
-import { getApps, initializeApp } from 'firebase-admin/app';
 import { FieldValue, getFirestore } from 'firebase-admin/firestore';
+import { getDefaultAdminApp } from '@/lib/firebase-admin';
 
 const SCRAPE_DAILY_LIMIT = 30;
 
@@ -17,20 +17,10 @@ export class DailyScrapeQuotaExceededError extends Error {
   }
 }
 
-function ensureApp() {
-  if (getApps().length > 0) return;
-  const projectId = process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID;
-  if (!projectId) {
-    throw new Error('NEXT_PUBLIC_FIREBASE_PROJECT_ID is required');
-  }
-  initializeApp({ projectId });
-}
-
 /** Reserves one recipe scrape for today. Admin SDK only. */
 export async function consumeScrapeSlot(email: string): Promise<void> {
-  ensureApp();
   const date = helsinkiDateFormatter.format(new Date());
-  const db = getFirestore();
+  const db = getFirestore(getDefaultAdminApp());
   const ref = db.collection('reseptoriGeminiUsage').doc(`${email}_${date}`);
 
   await db.runTransaction(async tx => {

@@ -12,6 +12,7 @@ Yhteinen reseptikirja sinulle ja puolisollesi. Reseptori on moderni web-sovellus
 - ⏱️ **Ajanhallinta** - tallenna valmistus- ja kypsennysajat
 - 📝 **Yksityiskohtaiset ohjeet** - ainesosat ja vaiheittaiset ohjeet
 - 🏷️ **Kategoriat** - järjestä reseptit kategorioittain
+- 🛒 **Kauppalista** - lisää reseptin ainekset Paperin jaettuun Kauppalista-muistiinpanoon
 - 📄 **Markdown-vienti ja -tuonti** - vie koko kirja tiedostoon tai tuo reseptejä takaisin
 
 ## 🚀 Teknologiat
@@ -74,6 +75,12 @@ Sovellus käyttää Firebase-palveluita autentikointiin ja tietojen tallentamise
 Sovellus on rajoitettu vain tietyille käyttäjille. Sallitut osoitteet tulevat `NEXT_PUBLIC_ALLOWED_EMAILS`-muuttujasta. Synkronoi Firestore-säännöt komennolla `npm run sync-firestore-rules` ennen `firebase deploy --only firestore:rules`.
 
 Kumpikin sallittu käyttäjä voi muokata ja poistaa kenen tahansa lisäämän reseptin. Firestore-säännöt vastaavat tätä jaettua kirjaa.
+
+### Kauppalista (Paperi)
+
+**Lisää kauppalistaan** kirjoittaa valitut ainekset Paperin jaettuun muistiinpanoon, jonka otsikko on `Kauppalista`. Saman aineksen määrät lasketaan yhteen, jos yksikkö ja nimi ovat samat ja rivi on vielä ostamatta.
+
+Kirjoitus tehdään palvelimella (`/api/shopping-list`) Admin SDK:lla. Reseptorin palvelutili tarvitsee roolin `roles/datastore.user` projektissa `paperi-d7ef4`. Paikallisesti samat oikeudet tarvitsee `GOOGLE_APPLICATION_CREDENTIALS`-avaimen tili.
 
 ### Markdown-tuonti
 

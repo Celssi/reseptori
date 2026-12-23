@@ -1,3 +1,38 @@
+// One of: `1`, `1,5`, `1.5`, optionally followed by a fraction part for
+// mixed numbers (`1 1/2`), or a simple fraction (`1/2`).
+const LEADING_AMOUNT =
+  /^(\d+(?:[.,]\d+)?(?:\s+\d+\s*\/\s*\d+)?|\d+\s*\/\s*\d+)(?=\s|$)(.*)$/;
+
+export interface ParsedIngredientLine {
+  amount: number;
+  /** Everything after the amount, e.g. `dl maitoa`. */
+  rest: string;
+}
+
+/** Splits a line into its leading amount and the rest, if it has an amount. */
+export function parseIngredientLine(
+  line: string
+): ParsedIngredientLine | undefined {
+  const match = LEADING_AMOUNT.exec(line);
+  if (!match) {
+    return undefined;
+  }
+  const amount = parseAmount(match[1]);
+  if (amount === undefined) {
+    return undefined;
+  }
+  return { amount, rest: match[2].trim() };
+}
+
+export function formatIngredientLine({
+  amount,
+  rest,
+}: ParsedIngredientLine): string {
+  const rounded = Math.round(amount * 100) / 100;
+  const printed = String(rounded).replace('.', ',');
+  return rest ? `${printed} ${rest}` : printed;
+}
+
 /**
  * Scales the leading amount of an ingredient line.
  *
@@ -9,36 +44,18 @@
  * is printed with a decimal comma and at most two decimals, without trailing
  * zeros.
  */
-
-// One of: `1`, `1,5`, `1.5`, optionally followed by a fraction part for
-// mixed numbers (`1 1/2`), or a simple fraction (`1/2`).
-const LEADING_AMOUNT =
-  /^(\d+(?:[.,]\d+)?(?:\s+\d+\s*\/\s*\d+)?|\d+\s*\/\s*\d+)(?=\s|$)(.*)$/;
-
 export function scaleIngredientLine(line: string, factor: number): string {
-  if (!Number.isFinite(factor)) {
+  const parsed = parseIngredientLine(line);
+  if (!parsed) {
     return line;
   }
 
-  const match = LEADING_AMOUNT.exec(line);
-  if (!match) {
-    return line;
-  }
-
-  const amount = parseAmount(match[1]);
-  if (amount === undefined) {
-    return line;
-  }
-
-  const scaled = amount * factor;
+  const scaled = parsed.amount * factor;
   if (!Number.isFinite(scaled)) {
     return line;
   }
 
-  const rounded = Math.round(scaled * 100) / 100;
-  const printed = String(rounded).replace('.', ',');
-  const unit = match[2].trim();
-  return unit ? `${printed} ${unit}` : printed;
+  return formatIngredientLine({ amount: scaled, rest: parsed.rest });
 }
 
 /**

@@ -9,7 +9,7 @@ import {
   IconButton,
 } from '@chakra-ui/react';
 import { servingsLabel } from '@/lib/finnishPlural';
-import { ArrowLeft, Clock, Edit, Users } from 'lucide-react';
+import { ArrowLeft, Clock, Edit, ShoppingCart, Users } from 'lucide-react';
 import { Recipe } from '@/types';
 import { minutesLabel } from '@/lib/recipeMinutes';
 import { CategoryBadge } from '@/components/recipe/CategoryBadge';
@@ -22,6 +22,8 @@ interface RecipeViewerHeaderProps {
   onIncrease: () => void;
   onEdit?: () => void;
   onBack?: () => void;
+  /** Omitted when the recipe has no ingredients to buy. */
+  onAddToShoppingList?: () => void;
 }
 
 function RecipeViewerToolbar({
@@ -141,6 +143,7 @@ export function RecipeViewerHeader({
   onIncrease,
   onEdit,
   onBack,
+  onAddToShoppingList,
 }: RecipeViewerHeaderProps) {
   const storedServings = recipe.servings ?? 0;
   const hasStoredServings =
@@ -176,6 +179,19 @@ export function RecipeViewerHeader({
           prepMinutes={recipe.prepMinutes}
           cookMinutes={recipe.cookMinutes}
         />
+
+        {onAddToShoppingList ? (
+          <Button
+            onClick={onAddToShoppingList}
+            variant="outline"
+            colorPalette="orange"
+            minH="44px"
+            alignSelf={{ base: 'stretch', md: 'flex-start' }}
+          >
+            <ShoppingCart size={18} aria-hidden />
+            Lisää kauppalistaan
+          </Button>
+        ) : null}
       </VStack>
     </RecipePanel>
   );
