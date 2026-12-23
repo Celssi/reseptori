@@ -53,11 +53,11 @@ function viewerStepLook({
 
   return {
     itemLabel,
-    numberMinW: nested ? { base: 7, md: 7 } : { base: 8, md: 8 },
-    numberH: nested ? { base: 7, md: 7 } : { base: 8, md: 8 },
+    numberMinW: { base: nested ? 7 : 8, md: '26px' },
+    numberH: { base: nested ? 7 : 8, md: '26px' },
     numberFontSize: nested
       ? { base: 'xs', md: 'xs' }
-      : { base: 'sm', md: 'sm' },
+      : { base: 'sm', md: 'xs' },
     outerSurface: nested
       ? {
           borderRadius: { base: 'lg' as const, md: 'md' as const },
@@ -121,6 +121,7 @@ export function ViewerStepRow({
   const completedTextColor = useColorModeValue('gray.500', 'gray.300');
   const completedBorderColor = useColorModeValue('green.200', 'green.800');
   const borderColor = useColorModeValue('gray.200', 'gray.700');
+  const rowHoverBg = useColorModeValue('gray.50', 'gray.700');
   const look = viewerStepLook({
     itemKind,
     index,
@@ -139,8 +140,11 @@ export function ViewerStepRow({
   return (
     <Box
       w="full"
-      p={{ base: 3, md: 3 }}
+      position="relative"
+      px={{ base: 3, md: 2 }}
+      py={{ base: 3, md: 1.5 }}
       bg={look.rowBg}
+      _hover={isCompleted ? undefined : { md: { bg: rowHoverBg } }}
       {...look.outerSurface}
       opacity={look.opacity}
       transition="all 0.2s ease-in-out"
@@ -161,14 +165,15 @@ export function ViewerStepRow({
             fontSize={look.numberFontSize}
             fontWeight="bold"
             flexShrink={0}
-            mt="3px"
+            mt={{ base: '3px', md: 0 }}
             aria-hidden
           >
             {index + 1}
           </Box>
         ) : (
           <Text
-            fontSize={{ base: 'md', md: 'lg' }}
+            display={{ base: 'block', md: 'none' }}
+            fontSize="md"
             color={look.bulletColor}
             fontWeight="bold"
             lineHeight="1.35"
@@ -192,7 +197,16 @@ export function ViewerStepRow({
         >
           {body}
         </Text>
+        {/* On desktop the check sits next to the text, and its ::after makes
+            the whole row clickable to offset the smaller box. */}
         <IconButton
+          order={{ base: 0, md: -1 }}
+          position={{ base: 'relative', md: 'static' }}
+          boxSize={{ base: 9, md: 6 }}
+          minW={{ base: 9, md: 6 }}
+          _after={{
+            md: { content: '""', position: 'absolute', inset: 0 },
+          }}
           onClick={onToggleComplete}
           variant={look.buttonVariant}
           colorPalette={look.buttonColorPalette}

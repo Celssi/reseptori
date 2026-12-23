@@ -283,6 +283,7 @@ function ComponentSectionHeader({
       <IconButton
         onClick={onToggleCollapse}
         variant="ghost"
+        _expanded={{ bg: 'transparent', _hover: { bg: 'bg.muted' } }}
         aria-label={`${isCollapsed ? expandLabel : collapseLabel}: ${name}`}
         aria-expanded={!isCollapsed}
         aria-controls={contentId}
@@ -397,7 +398,7 @@ function ComponentStepsPanel({
           />
         }
       >
-        <VStack align="start" gap={{ base: 3, md: 3 }}>
+        <VStack align="start" gap={{ base: 3, md: 2 }}>
           {component.steps.map((step, stepIndex) => (
             <ViewerStepRow
               key={`${component.name}-${stepIndex}-${step}`}
@@ -515,11 +516,13 @@ export default function RecipeViewer({
                   scaleFactor={scaleFactor}
                   checkedIndices={
                     new Set(
-                      component.ingredients
-                        .map((_, localIndex) =>
+                      component.ingredients.flatMap((_, localIndex) =>
+                        state.checkedIngredients.has(
                           getIngredientIndex(recipe, componentIndex, localIndex)
                         )
-                        .filter(index => state.checkedIngredients.has(index))
+                          ? [localIndex]
+                          : []
+                      )
                     )
                   }
                   onToggleCollapse={() =>
@@ -562,6 +565,10 @@ export default function RecipeViewer({
                       dispatch({ type: 'toggleIngredientsCollapsed' })
                     }
                     variant="ghost"
+                    _expanded={{
+                      bg: 'transparent',
+                      _hover: { bg: 'bg.muted' },
+                    }}
                     aria-label={
                       state.isIngredientsCollapsed
                         ? 'Näytä ainesosat'
@@ -616,11 +623,13 @@ export default function RecipeViewer({
                   isCollapsed={state.collapsedComponents.get(key) ?? false}
                   checkedSteps={
                     new Set(
-                      component.steps
-                        .map((_, localIndex) =>
+                      component.steps.flatMap((_, localIndex) =>
+                        state.checkedSteps.has(
                           getStepIndex(recipe, componentIndex, localIndex)
                         )
-                        .filter(index => state.checkedSteps.has(index))
+                          ? [localIndex]
+                          : []
+                      )
                     )
                   }
                   onToggleCollapse={() =>
@@ -664,6 +673,10 @@ export default function RecipeViewer({
                       dispatch({ type: 'toggleInstructionsCollapsed' })
                     }
                     variant="ghost"
+                    _expanded={{
+                      bg: 'transparent',
+                      _hover: { bg: 'bg.muted' },
+                    }}
                     aria-label={
                       state.isInstructionsCollapsed
                         ? 'Näytä valmistusohjeet'
@@ -683,7 +696,7 @@ export default function RecipeViewer({
                 </HStack>
               }
             >
-              <VStack align="start" gap={{ base: 3, md: 4 }}>
+              <VStack align="start" gap={{ base: 3, md: 1 }}>
                 {recipe.steps.map((step, index) => (
                   <ViewerStepRow
                     key={step}

@@ -63,7 +63,12 @@ export function IngredientBulletList({
   }
 
   return (
-    <VStack align="start" gap={{ base: 2, md: 2.5 }} pl={{ base: 1, md: 2 }}>
+    <VStack
+      w="full"
+      align="start"
+      gap={{ base: 2, md: 0.5 }}
+      pl={{ base: 1, md: 0 }}
+    >
       {ingredients.map((ingredient, index) => (
         <ViewerStepRow
           key={ingredientKey(ingredient, index)}
