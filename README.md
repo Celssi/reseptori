@@ -113,7 +113,7 @@ Offline-tila on rajallinen. Aiemmin avattu sivu voidaan näyttää välimuistist
 4. **Uuden reseptin lisääminen**: Klikkaa "Lisää Resepti" -painiketta
 5. **Reseptin muokkaaminen**: Klikkaa kynä-ikonia reseptikortissa
 6. **Reseptin katsominen**: Klikkaa reseptikorttia nähdäksesi täydet tiedot
-7. **Vienti ja tuonti**: Vie reseptit Markdown-tiedostoon tai tuo ne takaisin
+7. **Vienti ja tuonti**: Avaa profiili käyttäjävalikosta ja vie reseptit Markdown-tiedostoon tai tuo ne takaisin
 
 ## 🔒 Tietoturva
 

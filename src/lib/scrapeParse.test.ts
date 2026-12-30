@@ -9,8 +9,8 @@ describe('parseAIResponse', () => {
           name: 'Pannukakku',
           ingredients: ['2 dl maitoa'],
           steps: ['Paista'],
-        })
-      )
+        }),
+      ),
     ).toEqual({
       name: 'Pannukakku',
       ingredients: ['2 dl maitoa'],
@@ -19,9 +19,7 @@ describe('parseAIResponse', () => {
   });
 
   it('strips a markdown fence', () => {
-    const parsed = parseAIResponse(
-      '```json\n{"name":"Keitto","ingredients":[],"steps":[]}\n```'
-    );
+    const parsed = parseAIResponse('```json\n{"name":"Keitto","ingredients":[],"steps":[]}\n```');
     expect(parsed?.name).toBe('Keitto');
   });
 

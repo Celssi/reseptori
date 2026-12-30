@@ -1,7 +1,6 @@
 // One of: `1`, `1,5`, `1.5`, optionally followed by a fraction part for
 // mixed numbers (`1 1/2`), or a simple fraction (`1/2`).
-const LEADING_AMOUNT =
-  /^(\d+(?:[.,]\d+)?(?:\s+\d+\s*\/\s*\d+)?|\d+\s*\/\s*\d+)(?=\s|$)(.*)$/;
+const LEADING_AMOUNT = /^(\d+(?:[.,]\d+)?(?:\s+\d+\s*\/\s*\d+)?|\d+\s*\/\s*\d+)(?=\s|$)(.*)$/;
 
 export interface ParsedIngredientLine {
   amount: number;
@@ -10,9 +9,7 @@ export interface ParsedIngredientLine {
 }
 
 /** Splits a line into its leading amount and the rest, if it has an amount. */
-export function parseIngredientLine(
-  line: string
-): ParsedIngredientLine | undefined {
+export function parseIngredientLine(line: string): ParsedIngredientLine | undefined {
   const match = LEADING_AMOUNT.exec(line);
   if (!match) {
     return undefined;
@@ -24,10 +21,7 @@ export function parseIngredientLine(
   return { amount, rest: match[2].trim() };
 }
 
-export function formatIngredientLine({
-  amount,
-  rest,
-}: ParsedIngredientLine): string {
+export function formatIngredientLine({ amount, rest }: ParsedIngredientLine): string {
   const rounded = Math.round(amount * 100) / 100;
   const printed = String(rounded).replace('.', ',');
   return rest ? `${printed} ${rest}` : printed;
@@ -71,10 +65,7 @@ function parseAmount(amountText: string): number | undefined {
     if (denominator === 0) {
       return undefined;
     }
-    return (
-      Number(mixedMatch[1].replace(',', '.')) +
-      Number(mixedMatch[2]) / denominator
-    );
+    return Number(mixedMatch[1].replace(',', '.')) + Number(mixedMatch[2]) / denominator;
   }
 
   const fractionMatch = /^(\d+)\s*\/\s*(\d+)$/.exec(trimmed);

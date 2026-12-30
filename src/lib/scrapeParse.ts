@@ -73,9 +73,7 @@ function normalizeRecipeComponent(raw: unknown): RecipeComponent | null {
   };
 }
 
-export function normalizeExtractedContent(
-  data: unknown
-): ExtractedContent | null {
+export function normalizeExtractedContent(data: unknown): ExtractedContent | null {
   if (!data || typeof data !== 'object') {
     return null;
   }
@@ -96,9 +94,7 @@ export function normalizeExtractedContent(
     if (!Array.isArray(o.components)) {
       return null;
     }
-    const comps = o.components
-      .map(normalizeRecipeComponent)
-      .filter((c): c is RecipeComponent => c !== null);
+    const comps = o.components.map(normalizeRecipeComponent).filter((c): c is RecipeComponent => c !== null);
     if (o.components.length > 0 && comps.length === 0) {
       return null;
     }

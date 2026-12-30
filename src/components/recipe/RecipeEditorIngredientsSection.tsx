@@ -1,25 +1,11 @@
 'use client';
 
-import {
-  Badge,
-  Box,
-  Button,
-  Card,
-  Flex,
-  HStack,
-  IconButton,
-  Input,
-  Text,
-  VStack,
-} from '@chakra-ui/react';
+import { Badge, Box, Button, Card, Flex, HStack, IconButton, Input, Text, VStack } from '@chakra-ui/react';
 import { Plus, X } from 'lucide-react';
 import { getSectionColor } from '@/lib/categoryColors';
 import { useColorModeValue } from '@/components/ui/color-mode';
 import type { EditorListItem } from '@/components/recipe/recipeEditorState';
-import {
-  useEditorRowColors,
-  useSectionCardProps,
-} from '@/components/recipe/recipeEditorLayout';
+import { useEditorRowColors, useSectionCardProps } from '@/components/recipe/recipeEditorLayout';
 
 type RecipeEditorIngredientsSectionProps = {
   ingredients: EditorListItem[];
@@ -48,31 +34,26 @@ export function RecipeEditorIngredientsSection({
         <Flex
           direction={{ base: 'column', sm: 'row' }}
           align={{ base: 'stretch', sm: 'center' }}
-          justify="space-between"
+          justify='space-between'
           gap={3}
-          w="full"
+          w='full'
         >
-          <HStack gap={2} align="center" flexWrap="wrap" minW={0}>
-            <Badge
-              colorPalette={getSectionColor('ingredients')}
-              variant="subtle"
-              px={3}
-              py={1}
-            >
+          <HStack gap={2} align='center' flexWrap='wrap' minW={0}>
+            <Badge colorPalette={getSectionColor('ingredients')} variant='subtle' px={3} py={1}>
               Ainesosat
             </Badge>
             {ingredientsError && (
-              <Text fontSize="sm" color="red.500" fontWeight="medium">
+              <Text fontSize='sm' color='red.500' fontWeight='medium'>
                 {ingredientsError}
               </Text>
             )}
           </HStack>
           <Button
-            size="sm"
+            size='sm'
             onClick={onAdd}
-            variant="outline"
-            colorPalette="orange"
-            boxShadow="sm"
+            variant='outline'
+            colorPalette='orange'
+            boxShadow='sm'
             flexShrink={0}
             w={{ base: 'full', sm: 'auto' }}
           >
@@ -82,22 +63,22 @@ export function RecipeEditorIngredientsSection({
         </Flex>
       </Card.Header>
       <Card.Body pt={0}>
-        <VStack gap={4} align="stretch">
-          <Text fontSize="sm" color="fg.muted" fontStyle="italic">
+        <VStack gap={4} align='stretch'>
+          <Text fontSize='sm' color='fg.muted' fontStyle='italic'>
             Lisää kaikki tarvittavat ainesosat määrineen
           </Text>
-          <VStack gap={3} align="stretch">
+          <VStack gap={3} align='stretch'>
             {ingredients.map((ingredient, index) => (
               <HStack
                 key={ingredient.id}
                 gap={2}
                 p={{ base: 2, md: 3 }}
                 bg={row.rowBg}
-                borderRadius="lg"
+                borderRadius='lg'
                 borderWidth={1}
                 borderColor={row.rowBorder}
-                align="center"
-                w="full"
+                align='center'
+                w='full'
                 minW={0}
               >
                 <Box
@@ -105,12 +86,12 @@ export function RecipeEditorIngredientsSection({
                   h={8}
                   bg={numberBg}
                   color={numberColor}
-                  borderRadius="full"
-                  display="flex"
-                  alignItems="center"
-                  justifyContent="center"
-                  fontSize="sm"
-                  fontWeight="semibold"
+                  borderRadius='full'
+                  display='flex'
+                  alignItems='center'
+                  justifyContent='center'
+                  fontSize='sm'
+                  fontWeight='semibold'
                   flexShrink={0}
                 >
                   {index + 1}
@@ -118,15 +99,15 @@ export function RecipeEditorIngredientsSection({
                 <Box flex={1} minW={0}>
                   <Input
                     value={ingredient.value}
-                    onChange={e => {
+                    onChange={(e) => {
                       onUpdate(ingredient.id, e.target.value);
                       if (ingredientsError) {
                         onClearError();
                       }
                     }}
-                    placeholder="Esim. 2 dl vehnäjauhoja"
+                    placeholder='Esim. 2 dl vehnäjauhoja'
                     size={{ base: 'md', md: 'lg' }}
-                    w="full"
+                    w='full'
                     minW={0}
                     bg={row.inputBg}
                     borderColor={row.inputBorder}
@@ -139,9 +120,9 @@ export function RecipeEditorIngredientsSection({
                 {ingredients.length > 1 && (
                   <IconButton
                     onClick={() => onRemove(ingredient.id)}
-                    variant="ghost"
-                    colorPalette="red"
-                    aria-label="Poista ainesosa"
+                    variant='ghost'
+                    colorPalette='red'
+                    aria-label='Poista ainesosa'
                     size={{ base: 'md', md: 'lg' }}
                     flexShrink={0}
                   >

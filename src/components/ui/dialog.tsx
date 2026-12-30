@@ -20,13 +20,13 @@ export function DialogContent({
     <Portal disabled={!portalled} container={portalRef}>
       {backdrop && <ChakraDialog.Backdrop />}
       <ChakraDialog.Positioner
-        display="flex"
-        alignItems="center"
-        justifyContent="center"
+        display='flex'
+        alignItems='center'
+        justifyContent='center'
         p={{ base: 0, md: 4 }}
-        h="100vh"
-        maxH="100vh"
-        overflow="hidden"
+        h='100vh'
+        maxH='100vh'
+        overflow='hidden'
       >
         <ChakraDialog.Content ref={ref} {...rest} asChild={false}>
           {children}

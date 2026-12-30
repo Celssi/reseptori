@@ -80,8 +80,6 @@ export function getCategoryColor(category: string): ColorPalette {
  * Get a lighter variant color for section badges in forms
  * Maps the category color to appropriate section colors
  */
-export function getSectionColor(
-  _section: 'basic' | 'ingredients' | 'steps' | 'notes'
-): ColorPalette {
+export function getSectionColor(_section: 'basic' | 'ingredients' | 'steps' | 'notes'): ColorPalette {
   return 'orange';
 }

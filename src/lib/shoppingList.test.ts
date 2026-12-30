@@ -4,12 +4,11 @@ import { addToShoppingList } from './shoppingList';
 
 const item = (body: string, checked = false) =>
   `<li class="task-item" data-checked="${checked}" data-type="taskItem"><label><input type="checkbox"${checked ? ' checked="checked"' : ''}><span></span></label><div>${body}</div></li>`;
-const list = (...items: string[]) =>
-  `<ul class="task-list" data-type="taskList">${items.join('')}</ul>`;
+const list = (...items: string[]) => `<ul class="task-list" data-type="taskList">${items.join('')}</ul>`;
 const rows = (html: string) =>
   parse(html)
     .querySelectorAll('li')
-    .map(li => li.text);
+    .map((li) => li.text);
 
 describe('addToShoppingList', () => {
   it.each([
@@ -76,19 +75,12 @@ describe('addToShoppingList', () => {
       list(item('<p>leipää</p>')) +
       '<ul class="bullet-list"><li><p>muu</p></li></ul>';
     const after = '<p></p>';
-    const result = addToShoppingList(
-      before + list(item('<p>juustoa</p>')) + after,
-      ['voita']
-    );
-    expect(result.html).toBe(
-      before + list(item('<p>juustoa</p>'), item('<p>voita</p>')) + after
-    );
+    const result = addToShoppingList(before + list(item('<p>juustoa</p>')) + after, ['voita']);
+    expect(result.html).toBe(before + list(item('<p>juustoa</p>'), item('<p>voita</p>')) + after);
   });
 
   it('creates a list when there is none', () => {
-    expect(addToShoppingList('<p>Muista!</p>', ['voita']).html).toBe(
-      `<p>Muista!</p>${list(item('<p>voita</p>'))}`
-    );
+    expect(addToShoppingList('<p>Muista!</p>', ['voita']).html).toBe(`<p>Muista!</p>${list(item('<p>voita</p>'))}`);
   });
 
   it('escapes text, also when merging', () => {

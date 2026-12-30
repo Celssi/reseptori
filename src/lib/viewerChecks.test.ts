@@ -44,9 +44,10 @@ describe('parseChecks', () => {
   });
 
   it('drops negative, fractional and non-number entries', () => {
-    expect(
-      parseChecks('{"ingredients":[-1,1.5,"2",true,null],"steps":[1]}', 3, 2)
-    ).toEqual({ ingredients: [], steps: [1] });
+    expect(parseChecks('{"ingredients":[-1,1.5,"2",true,null],"steps":[1]}', 3, 2)).toEqual({
+      ingredients: [],
+      steps: [1],
+    });
   });
 
   it('keeps in-range indices in stored order and drops duplicates', () => {

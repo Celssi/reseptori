@@ -18,9 +18,7 @@ export type BuildRecipeWriteDataInput = {
 };
 
 /** Firestore rejects undefined field values; omit those keys instead. */
-export function stripUndefinedFields(
-  data: Record<string, unknown>
-): Record<string, unknown> {
+export function stripUndefinedFields(data: Record<string, unknown>): Record<string, unknown> {
   const result: Record<string, unknown> = {};
   for (const [key, value] of Object.entries(data)) {
     if (value !== undefined) {
@@ -35,9 +33,7 @@ export function stripUndefinedFields(
  * Notes are always a string (empty when unused). Servings is omitted when empty.
  * Never writes undefined (Firestore rejects it).
  */
-export function buildRecipeWriteData(
-  input: BuildRecipeWriteDataInput
-): RecipeWriteData {
+export function buildRecipeWriteData(input: BuildRecipeWriteDataInput): RecipeWriteData {
   const payload: Record<string, unknown> = {
     name: input.name.trim(),
     category: input.category.trim(),
@@ -66,8 +62,8 @@ export function buildRecipeWriteData(
     payload.ingredients = [];
     payload.steps = [];
   } else {
-    payload.ingredients = input.ingredients.filter(ing => ing.trim());
-    payload.steps = input.steps.filter(step => step.trim());
+    payload.ingredients = input.ingredients.filter((ing) => ing.trim());
+    payload.steps = input.steps.filter((step) => step.trim());
   }
 
   return stripUndefinedFields(payload) as RecipeWriteData;

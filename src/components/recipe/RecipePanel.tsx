@@ -14,8 +14,8 @@ export function RecipePanel({ onClick, children, ...rest }: RecipePanelProps) {
     <Box
       bg={bg}
       borderColor={borderColor}
-      borderWidth="1px"
-      borderRadius="lg"
+      borderWidth='1px'
+      borderRadius='lg'
       {...(interactive
         ? {
             overflow: 'hidden',

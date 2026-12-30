@@ -1,20 +1,7 @@
 'use client';
 
-import {
-  createContext,
-  use,
-  useEffect,
-  useState,
-  useCallback,
-  useMemo,
-  type ReactNode,
-} from 'react';
-import {
-  type User,
-  signInWithPopup,
-  signOut as firebaseSignOut,
-  onAuthStateChanged,
-} from 'firebase/auth';
+import { createContext, use, useEffect, useState, useCallback, useMemo, type ReactNode } from 'react';
+import { type User, signInWithPopup, signOut as firebaseSignOut, onAuthStateChanged } from 'firebase/auth';
 import { auth, googleProvider, ALLOWED_EMAILS } from '@/lib/firebase';
 import { createUser } from '@/lib/firestore';
 
@@ -46,20 +33,22 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, async firebaseUser => {
-      if (firebaseUser && isAllowedUser(firebaseUser.email)) {
-        try {
-          await createUser({
-            email: firebaseUser.email!,
-            displayName: firebaseUser.displayName || '',
-            photoURL: firebaseUser.photoURL,
-          });
-        } catch (error) {
-          console.error('Error creating/updating user:', error);
+    const unsubscribe = onAuthStateChanged(auth, (firebaseUser) => {
+      void (async () => {
+        if (firebaseUser && isAllowedUser(firebaseUser.email)) {
+          try {
+            await createUser({
+              email: firebaseUser.email!,
+              displayName: firebaseUser.displayName || '',
+              photoURL: firebaseUser.photoURL,
+            });
+          } catch (error) {
+            console.error('Error creating/updating user:', error);
+          }
         }
-      }
-      setUser(firebaseUser);
-      setLoading(false);
+        setUser(firebaseUser);
+        setLoading(false);
+      })();
     });
 
     return unsubscribe;
@@ -72,9 +61,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
       if (!isAllowedUser(userEmail)) {
         await firebaseSignOut(auth);
-        throw new Error(
-          'Pääsy estetty. Tämä sovellus on saatavilla vain valtuutetuille käyttäjille.'
-        );
+        throw new Error('Pääsy estetty. Tämä sovellus on saatavilla vain valtuutetuille käyttäjille.');
       }
     } catch (error) {
       console.error('Error signing in with Google:', error);
@@ -90,12 +77,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       signOut,
       isAllowedUser,
     }),
-    [user, loading, signInWithGoogle, isAllowedUser]
+    [user, loading, signInWithGoogle, isAllowedUser],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 
+// oxlint-disable-next-line react/only-export-components -- hook is tied to provider context
 export function useAuth() {
   const context = use(AuthContext);
   if (context === undefined) {

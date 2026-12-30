@@ -58,9 +58,7 @@ describe('scaleIngredientLine', () => {
 
   it('ignores factors that are not finite numbers', () => {
     expect(scaleIngredientLine('200 g', Number.NaN)).toBe('200 g');
-    expect(scaleIngredientLine('200 g', Number.POSITIVE_INFINITY)).toBe(
-      '200 g'
-    );
+    expect(scaleIngredientLine('200 g', Number.POSITIVE_INFINITY)).toBe('200 g');
   });
 
   it('keeps lines with an unusable fraction', () => {

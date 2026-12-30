@@ -12,12 +12,7 @@ export interface CollapsiblePanelProps {
   contentId?: string;
 }
 
-export function CollapsiblePanel({
-  isCollapsed,
-  header,
-  children,
-  contentId,
-}: CollapsiblePanelProps) {
+export function CollapsiblePanel({ isCollapsed, header, children, contentId }: CollapsiblePanelProps) {
   return (
     <>
       {header}
@@ -25,13 +20,13 @@ export function CollapsiblePanel({
         id={contentId}
         inert={isCollapsed}
         aria-hidden={isCollapsed || undefined}
-        display="grid"
+        display='grid'
         gridTemplateRows={isCollapsed ? '0fr' : '1fr'}
         opacity={isCollapsed ? 0 : 1}
-        transition="grid-template-rows 0.3s ease-in-out, opacity 0.3s ease-in-out"
-        overflow="hidden"
+        transition='grid-template-rows 0.3s ease-in-out, opacity 0.3s ease-in-out'
+        overflow='hidden'
       >
-        <Box minH={0} overflow="hidden">
+        <Box minH={0} overflow='hidden'>
           {children}
         </Box>
       </Box>

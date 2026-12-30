@@ -34,17 +34,16 @@ export class ErrorBoundary extends Component<Props, State> {
   render() {
     if (this.state.hasError) {
       return (
-        <Container maxW="md" py={20}>
-          <VStack gap={6} align="center">
-            <Text fontSize="6xl">😕</Text>
-            <Text fontSize="xl" fontWeight="semibold" color="fg">
+        <Container maxW='md' py={20}>
+          <VStack gap={6} align='center'>
+            <Text fontSize='6xl'>😕</Text>
+            <Text fontSize='xl' fontWeight='semibold' color='fg'>
               Jotain meni pieleen
             </Text>
-            <Text color="fg.muted" textAlign="center">
-              Sovellus kohtasi odottamattoman virheen. Voit yrittää ladata sivun
-              uudelleen.
+            <Text color='fg.muted' textAlign='center'>
+              Sovellus kohtasi odottamattoman virheen. Voit yrittää ladata sivun uudelleen.
             </Text>
-            <Button onClick={this.handleRetry} colorPalette="orange" size="lg">
+            <Button onClick={this.handleRetry} colorPalette='orange' size='lg'>
               Yritä uudelleen
             </Button>
           </VStack>

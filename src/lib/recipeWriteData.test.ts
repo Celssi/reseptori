@@ -1,8 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import {
-  buildRecipeWriteData,
-  stripUndefinedFields,
-} from '@/lib/recipeWriteData';
+import { buildRecipeWriteData, stripUndefinedFields } from '@/lib/recipeWriteData';
 
 describe('stripUndefinedFields', () => {
   it('omits keys whose value is undefined', () => {
@@ -18,9 +15,7 @@ describe('stripUndefinedFields', () => {
       category: 'Jälkiruuat',
     });
     expect(Object.prototype.hasOwnProperty.call(result, 'notes')).toBe(false);
-    expect(Object.prototype.hasOwnProperty.call(result, 'servings')).toBe(
-      false
-    );
+    expect(Object.prototype.hasOwnProperty.call(result, 'servings')).toBe(false);
   });
 });
 
@@ -35,18 +30,8 @@ describe('buildRecipeWriteData', () => {
       cookMinutes: '',
       createdBy: 'user-uid-123',
       isMultiComponent: false,
-      ingredients: [
-        '1 1/2 dl sokeria',
-        '2 dl vehnäjauhoja',
-        '1 tl leivinjauhetta',
-        '100 g voita',
-        '2 kananmunaa',
-      ],
-      steps: [
-        'Vatkaa voi ja sokeri.',
-        'Lisää munat yksi kerrallaan.',
-        'Sekoita jauhot ja leivinjauhe.',
-      ],
+      ingredients: ['1 1/2 dl sokeria', '2 dl vehnäjauhoja', '1 tl leivinjauhetta', '100 g voita', '2 kananmunaa'],
+      steps: ['Vatkaa voi ja sokeri.', 'Lisää munat yksi kerrallaan.', 'Sekoita jauhot ja leivinjauhe.'],
       components: [],
     });
 
@@ -55,26 +40,14 @@ describe('buildRecipeWriteData', () => {
       category: 'Jälkiruuat',
       createdBy: 'user-uid-123',
       notes: '',
-      ingredients: [
-        '1 1/2 dl sokeria',
-        '2 dl vehnäjauhoja',
-        '1 tl leivinjauhetta',
-        '100 g voita',
-        '2 kananmunaa',
-      ],
-      steps: [
-        'Vatkaa voi ja sokeri.',
-        'Lisää munat yksi kerrallaan.',
-        'Sekoita jauhot ja leivinjauhe.',
-      ],
+      ingredients: ['1 1/2 dl sokeria', '2 dl vehnäjauhoja', '1 tl leivinjauhetta', '100 g voita', '2 kananmunaa'],
+      steps: ['Vatkaa voi ja sokeri.', 'Lisää munat yksi kerrallaan.', 'Sekoita jauhot ja leivinjauhe.'],
     });
     expect(payload).not.toHaveProperty('servings');
     expect(payload).not.toHaveProperty('prepMinutes');
     expect(payload).not.toHaveProperty('cookMinutes');
     expect(payload).not.toHaveProperty('components');
-    expect(Object.values(payload).every(value => value !== undefined)).toBe(
-      true
-    );
+    expect(Object.values(payload).every((value) => value !== undefined)).toBe(true);
   });
 
   it('includes notes and servings when provided', () => {

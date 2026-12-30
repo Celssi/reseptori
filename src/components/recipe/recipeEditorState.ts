@@ -60,11 +60,11 @@ function createId() {
 
 function toListItems(values: string[]): EditorListItem[] {
   const items = values.length > 0 ? values : [''];
-  return items.map(value => ({ id: createId(), value }));
+  return items.map((value) => ({ id: createId(), value }));
 }
 
 function toEditorComponents(components: RecipeComponent[]): EditorComponent[] {
-  return components.map(component => ({
+  return components.map((component) => ({
     id: createId(),
     name: component.name,
     ingredients: toListItems(component.ingredients),
@@ -81,9 +81,7 @@ export function createEmptyComponent(): EditorComponent {
   };
 }
 
-export function createInitialEditorState(
-  recipe?: Recipe | null
-): RecipeEditorState {
+export function createInitialEditorState(recipe?: Recipe | null): RecipeEditorState {
   const empty: RecipeEditorState = {
     name: '',
     category: '',
@@ -113,9 +111,7 @@ export function createInitialEditorState(
     ...empty,
     name: recipe.name,
     category: recipe.category,
-    ingredients: toListItems(
-      recipe.ingredients.length > 0 ? recipe.ingredients : ['']
-    ),
+    ingredients: toListItems(recipe.ingredients.length > 0 ? recipe.ingredients : ['']),
     steps: toListItems(recipe.steps.length > 0 ? recipe.steps : ['']),
     notes: recipe.notes || '',
     servings: recipe.servings ?? '',
@@ -126,10 +122,7 @@ export function createInitialEditorState(
   };
 }
 
-export function recipeEditorReducer(
-  state: RecipeEditorState,
-  action: RecipeEditorAction
-): RecipeEditorState {
+export function recipeEditorReducer(state: RecipeEditorState, action: RecipeEditorAction): RecipeEditorState {
   switch (action.type) {
     case 'patch':
       return { ...state, ...action.patch };
@@ -161,12 +154,8 @@ export function recipeEditorReducer(
         showManualImport: false,
         components: hasComponents ? toEditorComponents(components) : [],
         isMultiComponent: hasComponents,
-        ingredients: hasComponents
-          ? toListItems([''])
-          : toListItems(ingredients.length > 0 ? ingredients : ['']),
-        steps: hasComponents
-          ? toListItems([''])
-          : toListItems(steps.length > 0 ? steps : ['']),
+        ingredients: hasComponents ? toListItems(['']) : toListItems(ingredients.length > 0 ? ingredients : ['']),
+        steps: hasComponents ? toListItems(['']) : toListItems(steps.length > 0 ? steps : ['']),
       };
     }
     default:
@@ -175,23 +164,17 @@ export function recipeEditorReducer(
 }
 
 export function listItemsToStrings(items: EditorListItem[]): string[] {
-  return items.map(item => item.value);
+  return items.map((item) => item.value);
 }
 
-export function editorComponentsToRecipeComponents(
-  components: EditorComponent[]
-): RecipeComponent[] {
+export function editorComponentsToRecipeComponents(components: EditorComponent[]): RecipeComponent[] {
   const result: RecipeComponent[] = [];
   for (const component of components) {
     if (component.name.trim() === '') {
       continue;
     }
-    const ingredients = listItemsToStrings(component.ingredients).filter(
-      value => value.trim()
-    );
-    const steps = listItemsToStrings(component.steps).filter(value =>
-      value.trim()
-    );
+    const ingredients = listItemsToStrings(component.ingredients).filter((value) => value.trim());
+    const steps = listItemsToStrings(component.steps).filter((value) => value.trim());
     if (ingredients.length > 0 && steps.length > 0) {
       result.push({
         name: component.name.trim(),
@@ -239,10 +222,7 @@ export function focusCategorySelect(element: HTMLSelectElement) {
   element.style.boxShadow = '0 0 0 1px #C2410C';
 }
 
-export function blurCategorySelect(
-  element: HTMLSelectElement,
-  isDark: boolean
-) {
+export function blurCategorySelect(element: HTMLSelectElement, isDark: boolean) {
   element.style.borderColor = isDark ? '#4B5563' : '#D1D5DB';
   element.style.boxShadow = 'none';
 }

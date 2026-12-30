@@ -34,7 +34,7 @@ function normalizeRecipe(data: Record<string, unknown>, id: string): Recipe {
             name: c.name ?? '',
             ingredients: Array.isArray(c.ingredients) ? c.ingredients : [],
             steps: Array.isArray(c.steps) ? c.steps : [],
-          }) as RecipeComponent
+          }) as RecipeComponent,
       )
     : [];
 
@@ -55,11 +55,7 @@ function normalizeRecipe(data: Record<string, unknown>, id: string): Recipe {
   } as Recipe;
 }
 
-export const createUser = async (userData: {
-  email: string;
-  displayName: string;
-  photoURL: string | null;
-}) => {
+export const createUser = async (userData: { email: string; displayName: string; photoURL: string | null }) => {
   const userRef = doc(db, 'users', userData.email);
   const userDoc = await getDoc(userRef);
 
@@ -76,9 +72,7 @@ export const createUser = async (userData: {
   }
 };
 
-export const createRecipe = async (
-  recipeData: Omit<Recipe, 'id' | 'createdAt' | 'updatedAt'>
-) => {
+export const createRecipe = async (recipeData: Omit<Recipe, 'id' | 'createdAt' | 'updatedAt'>) => {
   const now = Timestamp.now();
   const docRef = await addDoc(
     collection(db, 'recipes'),
@@ -86,22 +80,19 @@ export const createRecipe = async (
       ...recipeData,
       createdAt: now,
       updatedAt: now,
-    })
+    }),
   );
   return docRef.id;
 };
 
-export const updateRecipe = async (
-  recipeId: string,
-  updates: Record<string, unknown>
-) => {
+export const updateRecipe = async (recipeId: string, updates: Record<string, unknown>) => {
   const recipeRef = doc(db, 'recipes', recipeId);
   await updateDoc(
     recipeRef,
     stripUndefinedFields({
       ...updates,
       updatedAt: Timestamp.now(),
-    })
+    }),
   );
 };
 
@@ -115,10 +106,7 @@ export const getRecipe = async (recipeId: string): Promise<Recipe | null> => {
   const recipeDoc = await getDoc(recipeRef);
 
   if (recipeDoc.exists()) {
-    return normalizeRecipe(
-      recipeDoc.data() as Record<string, unknown>,
-      recipeDoc.id
-    );
+    return normalizeRecipe(recipeDoc.data(), recipeDoc.id);
   }
 
   return null;
@@ -129,26 +117,20 @@ export const getAllRecipes = async (): Promise<Recipe[]> => {
   const q = query(recipesRef, orderBy('updatedAt', 'desc'));
   const querySnapshot = await getDocs(q);
 
-  return querySnapshot.docs.map(d =>
-    normalizeRecipe(d.data() as Record<string, unknown>, d.id)
-  );
+  return querySnapshot.docs.map((d) => normalizeRecipe(d.data() as Record<string, unknown>, d.id));
 };
 
 export const searchRecipes = async (searchTerm: string): Promise<Recipe[]> => {
   const recipesRef = collection(db, 'recipes');
   const querySnapshot = await getDocs(recipesRef);
 
-  const recipes = querySnapshot.docs.map(d =>
-    normalizeRecipe(d.data() as Record<string, unknown>, d.id)
-  );
+  const recipes = querySnapshot.docs.map((d) => normalizeRecipe(d.data() as Record<string, unknown>, d.id));
 
   const term = searchTerm.toLowerCase();
   return recipes.filter(
-    recipe =>
+    (recipe) =>
       (recipe.name ?? '').toLowerCase().includes(term) ||
       (recipe.category ?? '').toLowerCase().includes(term) ||
-      (recipe.ingredients ?? []).some((ingredient: string) =>
-        ingredient.toLowerCase().includes(term)
-      )
+      (recipe.ingredients ?? []).some((ingredient: string) => ingredient.toLowerCase().includes(term)),
   );
 };

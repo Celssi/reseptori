@@ -39,20 +39,14 @@ export function IngredientBulletList({
 }: IngredientBulletListProps) {
   if (!onToggle) {
     return (
-      <VStack align="start" gap={{ base: 2, md: 2.5 }} pl={{ base: 1, md: 2 }}>
+      <VStack align='start' gap={{ base: 2, md: 2.5 }} pl={{ base: 1, md: 2 }}>
         {ingredients.map((ingredient, index) => (
           <Text
             key={ingredientKey(ingredient, index)}
             fontSize={{ base: 'md', md: 'lg' }}
             lineHeight={{ base: 1.45, md: 1.5 }}
           >
-            <Text
-              as="span"
-              color="orange.500"
-              fontWeight="bold"
-              lineHeight="1.35"
-              aria-hidden
-            >
+            <Text as='span' color='orange.500' fontWeight='bold' lineHeight='1.35' aria-hidden>
               {'• '}
             </Text>
             {displayIngredient(ingredient, scaleFactor)}
@@ -63,22 +57,16 @@ export function IngredientBulletList({
   }
 
   return (
-    <VStack
-      w="full"
-      align="start"
-      gap={{ base: 2, md: 0.5 }}
-      pl={{ base: 1, md: 0 }}
-    >
+    <VStack w='full' align='start' gap={{ base: 2, md: 0.5 }} pl={{ base: 1, md: 0 }}>
       {ingredients.map((ingredient, index) => (
         <ViewerStepRow
           key={ingredientKey(ingredient, index)}
-          itemKind="ingredient"
+          itemKind='ingredient'
           index={index}
           body={displayIngredient(ingredient, scaleFactor)}
           isCompleted={checkedIndices?.has(index) ?? false}
           onToggleComplete={() => onToggle(index)}
-          accent="orange"
-          borderStyle="simple"
+          accent='orange'
         />
       ))}
     </VStack>

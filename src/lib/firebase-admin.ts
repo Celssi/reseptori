@@ -7,7 +7,7 @@ const PAPERI_APP_NAME = 'paperi';
 const PAPERI_PROJECT_ID = 'paperi-d7ef4';
 
 function findApp(name: string): App | undefined {
-  return getApps().find(app => app.name === name);
+  return getApps().find((app) => app.name === name);
 }
 
 /** Reseptori's own project. */
@@ -17,9 +17,7 @@ export function getDefaultAdminApp(): App {
 
   const projectId = process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID;
   if (!projectId) {
-    throw new Error(
-      'NEXT_PUBLIC_FIREBASE_PROJECT_ID is required for Firebase Admin'
-    );
+    throw new Error('NEXT_PUBLIC_FIREBASE_PROJECT_ID is required for Firebase Admin');
   }
 
   // Use Application Default Credentials (works on Cloud Run, GCE, etc.)
@@ -33,10 +31,7 @@ export function getDefaultAdminApp(): App {
  * enforce them.
  */
 export function getPaperiFirestore() {
-  return getFirestore(
-    findApp(PAPERI_APP_NAME) ??
-      initializeApp({ projectId: PAPERI_PROJECT_ID }, PAPERI_APP_NAME)
-  );
+  return getFirestore(findApp(PAPERI_APP_NAME) ?? initializeApp({ projectId: PAPERI_PROJECT_ID }, PAPERI_APP_NAME));
 }
 
 export async function verifyIdToken(token: string) {

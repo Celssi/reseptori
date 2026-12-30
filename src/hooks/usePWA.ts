@@ -16,15 +16,12 @@ function getInitialInstalledState(): boolean {
     return false;
   }
   const isStandalone = window.matchMedia('(display-mode: standalone)').matches;
-  const isInWebAppiOS = (
-    window.navigator as Navigator & { standalone?: boolean }
-  ).standalone;
+  const isInWebAppiOS = (window.navigator as Navigator & { standalone?: boolean }).standalone;
   return isStandalone || isInWebAppiOS === true;
 }
 
 export function usePWA() {
-  const [deferredPrompt, setDeferredPrompt] =
-    useState<BeforeInstallPromptEvent | null>(null);
+  const [deferredPrompt, setDeferredPrompt] = useState<BeforeInstallPromptEvent | null>(null);
   const [isInstallable, setIsInstallable] = useState(false);
   const [isInstalled, setIsInstalled] = useState(getInitialInstalledState);
 
@@ -50,10 +47,7 @@ export function usePWA() {
     window.addEventListener('appinstalled', handleAppInstalled);
 
     return () => {
-      window.removeEventListener(
-        'beforeinstallprompt',
-        handleBeforeInstallPrompt
-      );
+      window.removeEventListener('beforeinstallprompt', handleBeforeInstallPrompt);
       window.removeEventListener('appinstalled', handleAppInstalled);
     };
   }, []);

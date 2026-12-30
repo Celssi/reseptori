@@ -1,9 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import {
-  recipesCountLabel,
-  servingsLabel,
-  personsLabel,
-} from './finnishPlural';
+import { recipesCountLabel, servingsLabel, personsLabel } from './finnishPlural';
 
 describe('finnish plural labels', () => {
   it('uses the singular for one', () => {

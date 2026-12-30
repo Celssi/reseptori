@@ -9,9 +9,7 @@ export const motionTransition = {
   stagger: { staggerChildren: 0.02, delayChildren: 0.04 } satisfies Transition,
 } as const;
 
-export function useMotionSafeTransition(
-  normal: Transition = motionTransition.view
-): Transition {
+export function useMotionSafeTransition(normal: Transition = motionTransition.view): Transition {
   const reduce = useReducedMotion();
   if (reduce) {
     return { duration: 0 };

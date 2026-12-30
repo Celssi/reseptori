@@ -18,9 +18,7 @@ try {
   for (const line of envContent.split('\n')) {
     const match = line.match(/^NEXT_PUBLIC_ALLOWED_EMAILS=(.+)$/);
     if (match) {
-      process.env.NEXT_PUBLIC_ALLOWED_EMAILS = match[1]
-        .trim()
-        .replace(/^["']|["']$/g, '');
+      process.env.NEXT_PUBLIC_ALLOWED_EMAILS = match[1].trim().replace(/^["']|["']$/g, '');
       break;
     }
   }
@@ -31,14 +29,14 @@ try {
 const allowedEmailsEnv = process.env.NEXT_PUBLIC_ALLOWED_EMAILS;
 const allowedEmails = (allowedEmailsEnv ?? '')
   .split(',')
-  .map(e => e.trim())
+  .map((e) => e.trim())
   .filter(Boolean);
 if (allowedEmails.length === 0) {
   console.error('Set NEXT_PUBLIC_ALLOWED_EMAILS in .env or the environment');
   process.exit(1);
 }
 
-const emailsList = allowedEmails.map(e => `        '${e}'`).join(',\n');
+const emailsList = allowedEmails.map((e) => `        '${e}'`).join(',\n');
 const nextBlock = `function isAllowedUser() {
       return request.auth.token.email in [
 ${emailsList}
@@ -46,8 +44,7 @@ ${emailsList}
     }`;
 
 const rules = fs.readFileSync(rulesPath, 'utf8');
-const emailListPattern =
-  /function isAllowedUser\(\) \{\s*return request\.auth\.token\.email in \[[\s\S]*?\];\s*\}/;
+const emailListPattern = /function isAllowedUser\(\) \{\s*return request\.auth\.token\.email in \[[\s\S]*?\];\s*\}/;
 
 if (!rules.match(emailListPattern)) {
   console.error('Could not find isAllowedUser() email list in firestore.rules');
@@ -56,16 +53,12 @@ if (!rules.match(emailListPattern)) {
 
 const updated = rules.replace(emailListPattern, nextBlock);
 if (updated === rules) {
-  console.log(
-    `firestore.rules already has ${allowedEmails.length} allowed emails`
-  );
+  console.log(`firestore.rules already has ${allowedEmails.length} allowed emails`);
   console.log('   Emails:', allowedEmails.join(', '));
   process.exit(0);
 }
 
 fs.writeFileSync(rulesPath, updated, 'utf8');
-console.log(
-  `Updated firestore.rules with ${allowedEmails.length} allowed emails`
-);
+console.log(`Updated firestore.rules with ${allowedEmails.length} allowed emails`);
 console.log('   Emails:', allowedEmails.join(', '));
 console.log('   Run: firebase deploy --only firestore:rules');

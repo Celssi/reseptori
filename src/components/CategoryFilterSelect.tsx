@@ -18,13 +18,7 @@ export interface CategoryFilterSelectProps {
   w?: string;
 }
 
-export function CategoryFilterSelect({
-  value,
-  onChange,
-  categories,
-  minW = '180px',
-  w,
-}: CategoryFilterSelectProps) {
+export function CategoryFilterSelect({ value, onChange, categories, minW = '180px', w }: CategoryFilterSelectProps) {
   const bg = useColorModeValue('#fffdf9', '#2d343e');
   const border = useColorModeValue('#d8ccb8', 'gray.600');
   const borderFocus = useColorModeValue('#c2410c', '#fb923c');
@@ -56,37 +50,37 @@ export function CategoryFilterSelect({
   };
 
   return (
-    <Box position="relative" minW={minW} w={w}>
+    <Box position='relative' minW={minW} w={w}>
       <select
-        aria-label="Suodata kategorioittain"
+        aria-label='Suodata kategorioittain'
         value={value}
-        onChange={e => onChange(e.target.value)}
+        onChange={(e) => onChange(e.target.value)}
         style={selectStyle}
-        onFocus={e => {
+        onFocus={(e) => {
           e.target.style.borderColor = borderFocus;
           e.target.style.boxShadow = `0 0 0 1px ${borderFocus}`;
         }}
-        onBlur={e => {
+        onBlur={(e) => {
           e.target.style.borderColor = border;
           e.target.style.boxShadow = 'none';
         }}
       >
-        <option value="" style={{ color: muted }}>
+        <option value='' style={{ color: muted }}>
           Kaikki kategoriat
         </option>
-        {categories.map(category => (
+        {categories.map((category) => (
           <option key={category} value={category}>
             {category}
           </option>
         ))}
       </select>
       <Box
-        position="absolute"
+        position='absolute'
         left={3}
-        top="50%"
-        transform="translateY(-50%)"
+        top='50%'
+        transform='translateY(-50%)'
         color={iconColor}
-        pointerEvents="none"
+        pointerEvents='none'
         lineHeight={0}
       >
         <Filter size={16} aria-hidden />

@@ -4,15 +4,9 @@ import { Box, Button, Container, VStack } from '@chakra-ui/react';
 import { Save } from 'lucide-react';
 import { Recipe } from '@/types';
 import { useColorModeValue } from '@/components/ui/color-mode';
-import {
-  RecipeEditorBasicInfoSection,
-  RecipeEditorHeader,
-} from '@/components/recipe/RecipeEditorBasicSections';
+import { RecipeEditorBasicInfoSection, RecipeEditorHeader } from '@/components/recipe/RecipeEditorBasicSections';
 import { RecipeEditorComponentsSection } from '@/components/recipe/RecipeEditorComponentsSection';
-import {
-  RecipeEditorNotesSection,
-  RecipeEditorTypeToggle,
-} from '@/components/recipe/RecipeEditorFormSections';
+import { RecipeEditorNotesSection, RecipeEditorTypeToggle } from '@/components/recipe/RecipeEditorFormSections';
 import { RecipeEditorIngredientsSection } from '@/components/recipe/RecipeEditorIngredientsSection';
 import { RecipeEditorScrapeSection } from '@/components/recipe/RecipeEditorScrapeSection';
 import { RecipeEditorStepsSection } from '@/components/recipe/RecipeEditorStepsSection';
@@ -24,11 +18,7 @@ interface RecipeEditorProps {
   onCancel?: () => void;
 }
 
-export default function RecipeEditor({
-  recipe,
-  onSave,
-  onCancel,
-}: RecipeEditorProps) {
+export default function RecipeEditor({ recipe, onSave, onCancel }: RecipeEditorProps) {
   const {
     state,
     patch,
@@ -68,33 +58,20 @@ export default function RecipeEditor({
     errors,
   } = state;
 
-  const stickyBarBg = useColorModeValue(
-    'rgba(255,255,255,0.92)',
-    'rgba(26,32,44,0.92)'
-  );
+  const stickyBarBg = useColorModeValue('rgba(255,255,255,0.92)', 'rgba(26,32,44,0.92)');
   const stickyBarBorder = useColorModeValue('gray.200', 'gray.600');
 
   return (
-    <Container
-      maxW="5xl"
-      py={{ base: 4, md: 8 }}
-      px={{ base: 3, md: 6 }}
-      pb={{ base: 24, md: 8 }}
-    >
-      <VStack gap={{ base: 4, md: 8 }} align="stretch">
-        <RecipeEditorHeader
-          recipe={recipe}
-          loading={loading}
-          onCancel={onCancel}
-          onSave={handleSave}
-        />
+    <Container maxW='5xl' py={{ base: 4, md: 8 }} px={{ base: 3, md: 6 }} pb={{ base: 24, md: 8 }}>
+      <VStack gap={{ base: 4, md: 8 }} align='stretch'>
+        <RecipeEditorHeader recipe={recipe} loading={loading} onCancel={onCancel} onSave={handleSave} />
 
         <RecipeEditorScrapeSection
           recipe={recipe}
           scrapingUrl={scrapingUrl}
           scrapingLoading={scrapingLoading}
           showManualImport={showManualImport}
-          onScrapingUrlChange={url => patch({ scrapingUrl: url })}
+          onScrapingUrlChange={(url) => patch({ scrapingUrl: url })}
           onScrape={handleScrapeRecipe}
           onDismissManualImport={() => patch({ showManualImport: false })}
         />
@@ -106,11 +83,11 @@ export default function RecipeEditor({
           prepMinutes={prepMinutes}
           cookMinutes={cookMinutes}
           errors={errors}
-          onNameChange={value => patch({ name: value })}
-          onCategoryChange={value => patch({ category: value })}
-          onServingsChange={value => patch({ servings: value })}
-          onPrepMinutesChange={value => patch({ prepMinutes: value })}
-          onCookMinutesChange={value => patch({ cookMinutes: value })}
+          onNameChange={(value) => patch({ name: value })}
+          onCategoryChange={(value) => patch({ category: value })}
+          onServingsChange={(value) => patch({ servings: value })}
+          onPrepMinutesChange={(value) => patch({ prepMinutes: value })}
+          onCookMinutesChange={(value) => patch({ cookMinutes: value })}
           onClearNameError={() => clearFieldError('name')}
           onClearCategoryError={() => clearFieldError('category')}
         />
@@ -154,37 +131,34 @@ export default function RecipeEditor({
           />
         )}
 
-        <RecipeEditorNotesSection
-          notes={notes}
-          onNotesChange={value => patch({ notes: value })}
-        />
+        <RecipeEditorNotesSection notes={notes} onNotesChange={(value) => patch({ notes: value })} />
 
         <Box h={4} />
       </VStack>
 
       <Box
         display={{ base: 'block', md: 'none' }}
-        position="fixed"
+        position='fixed'
         bottom={0}
         left={0}
         right={0}
         zIndex={50}
         px={4}
         py={3}
-        pb="calc(0.75rem + env(safe-area-inset-bottom, 0px))"
+        pb='calc(0.75rem + env(safe-area-inset-bottom, 0px))'
         bg={stickyBarBg}
-        backdropFilter="blur(10px)"
-        borderTopWidth="1px"
+        backdropFilter='blur(10px)'
+        borderTopWidth='1px'
         borderColor={stickyBarBorder}
       >
         <Button
           onClick={handleSave}
           loading={loading}
-          loadingText="Tallennetaan..."
-          colorPalette="orange"
-          size="lg"
-          w="full"
-          boxShadow="md"
+          loadingText='Tallennetaan...'
+          colorPalette='orange'
+          size='lg'
+          w='full'
+          boxShadow='md'
         >
           <Save size={20} />
           Tallenna

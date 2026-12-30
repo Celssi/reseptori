@@ -4,15 +4,7 @@ import { parseOptionalMinutes } from '@/lib/recipeMinutes';
 
 export type MarkdownRecipe = Pick<
   Recipe,
-  | 'name'
-  | 'category'
-  | 'ingredients'
-  | 'steps'
-  | 'components'
-  | 'servings'
-  | 'prepMinutes'
-  | 'cookMinutes'
-  | 'notes'
+  'name' | 'category' | 'ingredients' | 'steps' | 'components' | 'servings' | 'prepMinutes' | 'cookMinutes' | 'notes'
 >;
 
 export type ParsedRecipe = {
@@ -43,8 +35,7 @@ type DraftRecipe = {
   mode: ParseMode;
 };
 
-const META_LINE =
-  /^\*\*(Annokset|Valmistusaika|Kypsennysaika):\*\*\s*(.+)\s*$/i;
+const META_LINE = /^\*\*(Annokset|Valmistusaika|Kypsennysaika):\*\*\s*(.+)\s*$/i;
 const NUMBERED_STEP = /^\d+\.\s+(.*)$/;
 
 function emptyDraft(name: string, category: string): DraftRecipe {
@@ -140,10 +131,7 @@ function applyMeta(draft: DraftRecipe, label: string, value: string) {
   }
 }
 
-function appendRecipeMarkdown(
-  markdown: string,
-  recipe: MarkdownRecipe
-): string {
+function appendRecipeMarkdown(markdown: string, recipe: MarkdownRecipe): string {
   let next = markdown;
   next += `### ${recipe.name}\n\n`;
 
@@ -159,10 +147,10 @@ function appendRecipeMarkdown(
 
   if (recipe.components && recipe.components.length > 0) {
     next += `**Osat:**\n\n`;
-    recipe.components.forEach(component => {
+    recipe.components.forEach((component) => {
       next += `#### ${component.name}\n\n`;
       next += `**Ainekset:**\n\n`;
-      (component.ingredients ?? []).forEach(ingredient => {
+      (component.ingredients ?? []).forEach((ingredient) => {
         next += `- ${ingredient}\n`;
       });
       next += '\n';
@@ -175,7 +163,7 @@ function appendRecipeMarkdown(
   } else {
     if ((recipe.ingredients ?? []).length > 0) {
       next += `**Ainekset:**\n\n`;
-      recipe.ingredients.forEach(ingredient => {
+      recipe.ingredients.forEach((ingredient) => {
         next += `- ${ingredient}\n`;
       });
       next += '\n';
@@ -198,16 +186,13 @@ function appendRecipeMarkdown(
 }
 
 /** Builds the same markdown file that Vie reseptit downloads. */
-export function recipesToMarkdown(
-  recipes: MarkdownRecipe[],
-  exportedAt: Date = new Date()
-): string {
+export function recipesToMarkdown(recipes: MarkdownRecipe[], exportedAt: Date = new Date()): string {
   let markdown = '# Reseptori - Kaikki reseptit\n\n';
   markdown += `Viety: ${exportedAt.toLocaleDateString('fi-FI')}\n\n`;
   markdown += `Yhteensä ${recipes.length} reseptiä\n\n---\n\n`;
 
   const recipesByCategory: { [key: string]: MarkdownRecipe[] } = {};
-  recipes.forEach(recipe => {
+  recipes.forEach((recipe) => {
     if (!recipesByCategory[recipe.category]) {
       recipesByCategory[recipe.category] = [];
     }
@@ -216,10 +201,10 @@ export function recipesToMarkdown(
 
   const sortedCategories = Object.keys(recipesByCategory).sort();
 
-  sortedCategories.forEach(category => {
+  sortedCategories.forEach((category) => {
     markdown += `## ${category}\n\n`;
     const categoryRecipes = recipesByCategory[category] ?? [];
-    categoryRecipes.forEach(recipe => {
+    categoryRecipes.forEach((recipe) => {
       markdown = appendRecipeMarkdown(markdown, recipe);
     });
   });

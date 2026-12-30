@@ -20,21 +20,9 @@ import type { MouseEvent } from 'react';
 import { recipesCountLabel } from '@/lib/finnishPlural';
 import { minutesLabel } from '@/lib/recipeMinutes';
 import { Recipe } from '@/types';
-import {
-  getAllRecipes,
-  deleteRecipe,
-  searchRecipes,
-  formatRecipeDate,
-} from '@/lib/firestore';
+import { getAllRecipes, deleteRecipe, searchRecipes, formatRecipeDate } from '@/lib/firestore';
 import { toaster } from '@/components/ui/toaster-instance';
-import {
-  DialogRoot,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogBody,
-  DialogFooter,
-} from '@/components/ui/dialog';
+import { DialogRoot, DialogContent, DialogHeader, DialogTitle, DialogBody, DialogFooter } from '@/components/ui/dialog';
 import { CategoryBadge } from '@/components/recipe/CategoryBadge';
 import { RecipeCardActions } from '@/components/recipe/RecipeCardActions';
 import { RecipePanel } from '@/components/recipe/RecipePanel';
@@ -54,13 +42,7 @@ function recipeHref(recipe: Recipe) {
 
 /** Let Ctrl/Cmd/middle-click open a new tab; plain clicks bubble to the card. */
 function handleRecipeLinkClick(event: MouseEvent<HTMLAnchorElement>) {
-  if (
-    event.metaKey ||
-    event.ctrlKey ||
-    event.shiftKey ||
-    event.altKey ||
-    event.button !== 0
-  ) {
+  if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) {
     event.stopPropagation();
     return;
   }
@@ -74,36 +56,14 @@ interface RecipesListHeadingProps {
   count: number | null;
 }
 
-function RecipesListHeading({
-  selectedCategory,
-  searchTerm,
-  count,
-}: RecipesListHeadingProps) {
+function RecipesListHeading({ selectedCategory, searchTerm, count }: RecipesListHeadingProps) {
   const filtered = Boolean(searchTerm.trim() || selectedCategory);
   return (
-    <Flex
-      align="baseline"
-      justify="space-between"
-      gap={3}
-      wrap="wrap"
-      mb={{ base: 4, md: 6 }}
-    >
-      <Heading
-        as="h1"
-        size={{ base: 'xl', md: '2xl' }}
-        color="fg"
-        letterSpacing="-0.01em"
-      >
+    <Flex align='baseline' justify='space-between' gap={3} wrap='wrap' mb={{ base: 4, md: 6 }}>
+      <Heading as='h1' size={{ base: 'xl', md: '2xl' }} color='fg' letterSpacing='-0.01em'>
         {selectedCategory || 'Kaikki reseptit'}
       </Heading>
-      <Text
-        role="status"
-        aria-live="polite"
-        aria-atomic="true"
-        fontSize="sm"
-        fontWeight="medium"
-        color="fg.muted"
-      >
+      <Text role='status' aria-live='polite' aria-atomic='true' fontSize='sm' fontWeight='medium' color='fg.muted'>
         {count === null
           ? ''
           : filtered
@@ -132,10 +92,7 @@ type RecipesListAction =
   | { type: 'setDeleting'; deleting: boolean }
   | { type: 'removeRecipe'; recipeId: string };
 
-function recipesListReducer(
-  state: RecipesListState,
-  action: RecipesListAction
-): RecipesListState {
+function recipesListReducer(state: RecipesListState, action: RecipesListAction): RecipesListState {
   switch (action.type) {
     case 'setRecipes':
       return { ...state, recipes: action.recipes };
@@ -150,9 +107,9 @@ function recipesListReducer(
     case 'removeRecipe':
       return {
         ...state,
-        recipes: state.recipes.filter(recipe => recipe.id !== action.recipeId),
+        recipes: state.recipes.filter((recipe) => recipe.id !== action.recipeId),
         searchResults: state.searchResults
-          ? state.searchResults.filter(recipe => recipe.id !== action.recipeId)
+          ? state.searchResults.filter((recipe) => recipe.id !== action.recipeId)
           : null,
       };
     default:
@@ -178,9 +135,7 @@ function emptyRecipesCopy(searchTerm: string, selectedCategory: string) {
 
   const searchPart = searchTerm ? `Hakusanalla "${searchTerm}"` : '';
   const joiner = searchTerm && selectedCategory ? ' ja ' : '';
-  const categoryPart = selectedCategory
-    ? `kategoriassa "${selectedCategory}"`
-    : '';
+  const categoryPart = selectedCategory ? `kategoriassa "${selectedCategory}"` : '';
 
   return {
     title: 'Ei hakutuloksia',
@@ -190,7 +145,7 @@ function emptyRecipesCopy(searchTerm: string, selectedCategory: string) {
 
 function recipeListPreview(recipe: Recipe) {
   if (recipe.components && recipe.components.length > 0) {
-    return recipe.components.map(component => component.name).join(', ');
+    return recipe.components.map((component) => component.name).join(', ');
   }
 
   const preview = recipe.ingredients.slice(0, 3).join(', ');
@@ -212,14 +167,7 @@ function RecipeListMeta({ recipe }: { recipe: Recipe }) {
   const hasTiming = Boolean(timing);
 
   return (
-    <HStack
-      gap={3}
-      fontSize="xs"
-      color="fg.muted"
-      flexWrap="wrap"
-      w="full"
-      pt={1}
-    >
+    <HStack gap={3} fontSize='xs' color='fg.muted' flexWrap='wrap' w='full' pt={1}>
       {hasServings ? (
         <HStack gap={1}>
           <Users size={13} aria-hidden />
@@ -227,7 +175,7 @@ function RecipeListMeta({ recipe }: { recipe: Recipe }) {
         </HStack>
       ) : null}
       {hasServings && hasTiming ? (
-        <Text color="fg.subtle" aria-hidden>
+        <Text color='fg.subtle' aria-hidden>
           ·
         </Text>
       ) : null}
@@ -238,7 +186,7 @@ function RecipeListMeta({ recipe }: { recipe: Recipe }) {
         </HStack>
       ) : null}
       {hasServings || hasTiming ? (
-        <Text color="fg.subtle" aria-hidden>
+        <Text color='fg.subtle' aria-hidden>
           ·
         </Text>
       ) : null}
@@ -252,24 +200,18 @@ function RecipeListMeta({ recipe }: { recipe: Recipe }) {
   );
 }
 
-function filterRecipes(
-  recipes: Recipe[],
-  searchTerm: string,
-  selectedCategory: string
-): Recipe[] {
+function filterRecipes(recipes: Recipe[], searchTerm: string, selectedCategory: string): Recipe[] {
   const base = searchTerm.trim()
     ? recipes
     : selectedCategory
-      ? recipes.filter(recipe => recipe.category === selectedCategory)
+      ? recipes.filter((recipe) => recipe.category === selectedCategory)
       : recipes;
 
   if (!searchTerm.trim()) {
     return base;
   }
 
-  return selectedCategory
-    ? base.filter(recipe => recipe.category === selectedCategory)
-    : base;
+  return selectedCategory ? base.filter((recipe) => recipe.category === selectedCategory) : base;
 }
 
 export default function RecipesList({
@@ -280,10 +222,7 @@ export default function RecipesList({
   onClearFilters,
   refreshTrigger = 0,
 }: RecipesListProps) {
-  const [state, dispatch] = useReducer(
-    recipesListReducer,
-    initialRecipesListState
-  );
+  const [state, dispatch] = useReducer(recipesListReducer, initialRecipesListState);
   const { recipes, loading, searchResults, recipeToDelete, deleting } = state;
   const {
     open: isDeleteDialogOpen,
@@ -327,7 +266,7 @@ export default function RecipesList({
     }
 
     let cancelled = false;
-    searchRecipes(searchTerm).then(results => {
+    void searchRecipes(searchTerm).then((results) => {
       if (!cancelled) {
         dispatch({ type: 'setSearchResults', searchResults: results });
       }
@@ -378,18 +317,10 @@ export default function RecipesList({
 
   if (loading) {
     return (
-      <Container maxW="6xl" py={{ base: 4, md: 8 }} px={{ base: 3, md: 6 }}>
-        <RecipesListHeading
-          selectedCategory={selectedCategory}
-          searchTerm={searchTerm}
-          count={null}
-        />
+      <Container maxW='6xl' py={{ base: 4, md: 8 }} px={{ base: 3, md: 6 }}>
+        <RecipesListHeading selectedCategory={selectedCategory} searchTerm={searchTerm} count={null} />
         <Center py={20}>
-          <Spinner
-            size="xl"
-            color="orange.500"
-            aria-label="Ladataan reseptejä"
-          />
+          <Spinner size='xl' color='orange.500' aria-label='Ladataan reseptejä' />
         </Center>
       </Container>
     );
@@ -400,7 +331,7 @@ export default function RecipesList({
 
   return (
     <>
-      <Container maxW="6xl" py={{ base: 4, md: 8 }} px={{ base: 3, md: 6 }}>
+      <Container maxW='6xl' py={{ base: 4, md: 8 }} px={{ base: 3, md: 6 }}>
         <RecipesListHeading
           selectedCategory={selectedCategory}
           searchTerm={searchTerm}
@@ -409,23 +340,17 @@ export default function RecipesList({
         {filteredRecipes.length === 0 ? (
           <Center py={{ base: 12, md: 20 }}>
             <VStack gap={4}>
-              <Text fontSize="6xl" aria-hidden>
+              <Text fontSize='6xl' aria-hidden>
                 🍳
               </Text>
-              <Text fontSize="xl" fontWeight="semibold" color="fg.muted">
+              <Text fontSize='xl' fontWeight='semibold' color='fg.muted'>
                 {emptyCopy.title}
               </Text>
-              <Text color="fg.muted" textAlign="center">
+              <Text color='fg.muted' textAlign='center'>
                 {emptyCopy.description}
               </Text>
               {hasFilters && onClearFilters ? (
-                <Button
-                  onClick={onClearFilters}
-                  colorPalette="orange"
-                  variant="outline"
-                  size="lg"
-                  minH="44px"
-                >
+                <Button onClick={onClearFilters} colorPalette='orange' variant='outline' size='lg' minH='44px'>
                   <RotateCcw size={16} aria-hidden />
                   {searchTerm.trim() && selectedCategory
                     ? 'Tyhjennä haku ja suodattimet'
@@ -437,18 +362,11 @@ export default function RecipesList({
             </VStack>
           </Center>
         ) : (
-          <SimpleGrid
-            columns={{ base: 1, md: 2, lg: 3 }}
-            gap={{ base: 4, md: 6 }}
-          >
-            {filteredRecipes.map(recipe => (
-              <RecipePanel
-                key={recipe.id}
-                onClick={() => onViewRecipe?.(recipe)}
-                p={{ base: 4, md: 5 }}
-              >
-                <VStack align="start" gap={3} w="full">
-                  <HStack justify="space-between" w="full" align="flex-start">
+          <SimpleGrid columns={{ base: 1, md: 2, lg: 3 }} gap={{ base: 4, md: 6 }}>
+            {filteredRecipes.map((recipe) => (
+              <RecipePanel key={recipe.id} onClick={() => onViewRecipe?.(recipe)} p={{ base: 4, md: 5 }}>
+                <VStack align='start' gap={3} w='full'>
+                  <HStack justify='space-between' w='full' align='flex-start'>
                     <CategoryBadge category={recipe.category} />
                     <RecipeCardActions
                       recipeName={recipe.name}
@@ -457,13 +375,13 @@ export default function RecipesList({
                     />
                   </HStack>
 
-                  <Heading as="h2" fontSize="lg" lineHeight="short" w="full">
+                  <Heading as='h2' fontSize='lg' lineHeight='short' w='full'>
                     <chakra.a
                       href={recipeHref(recipe)}
-                      className="recipe-card-open"
+                      className='recipe-card-open'
                       onClick={handleRecipeLinkClick}
-                      color="fg"
-                      outline="none"
+                      color='fg'
+                      outline='none'
                       _hover={{ color: 'orange.fg' }}
                     >
                       {recipe.name}
@@ -471,8 +389,8 @@ export default function RecipesList({
                   </Heading>
 
                   <Text
-                    fontSize="sm"
-                    color="fg.muted"
+                    fontSize='sm'
+                    color='fg.muted'
                     css={{
                       display: '-webkit-box',
                       WebkitLineClamp: 2,
@@ -491,11 +409,7 @@ export default function RecipesList({
         )}
       </Container>
 
-      <DialogRoot
-        open={isDeleteDialogOpen}
-        onOpenChange={e => !e.open && closeDeleteDialog()}
-        size="sm"
-      >
+      <DialogRoot open={isDeleteDialogOpen} onOpenChange={(e) => !e.open && closeDeleteDialog()} size='sm'>
         <DialogContent>
           <DialogHeader>
             <DialogTitle>Poista resepti</DialogTitle>
@@ -507,15 +421,10 @@ export default function RecipesList({
             </Text>
           </DialogBody>
           <DialogFooter>
-            <Button variant="outline" onClick={closeDeleteDialog}>
+            <Button variant='outline' onClick={closeDeleteDialog}>
               Peruuta
             </Button>
-            <Button
-              colorPalette="red"
-              loading={deleting}
-              loadingText="Poistetaan..."
-              onClick={confirmDelete}
-            >
+            <Button colorPalette='red' loading={deleting} loadingText='Poistetaan...' onClick={confirmDelete}>
               Poista
             </Button>
           </DialogFooter>

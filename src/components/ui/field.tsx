@@ -9,15 +9,7 @@ export interface FieldProps extends Omit<ChakraField.RootProps, 'label'> {
   ref?: Ref<HTMLDivElement>;
 }
 
-export function Field({
-  ref,
-  label,
-  children,
-  helperText,
-  errorText,
-  optionalText,
-  ...rest
-}: FieldProps) {
+export function Field({ ref, label, children, helperText, errorText, optionalText, ...rest }: FieldProps) {
   return (
     <ChakraField.Root ref={ref} {...rest}>
       {label && (
@@ -27,9 +19,7 @@ export function Field({
         </ChakraField.Label>
       )}
       {children}
-      {helperText && (
-        <ChakraField.HelperText>{helperText}</ChakraField.HelperText>
-      )}
+      {helperText && <ChakraField.HelperText>{helperText}</ChakraField.HelperText>}
       {errorText && <ChakraField.ErrorText>{errorText}</ChakraField.ErrorText>}
     </ChakraField.Root>
   );

@@ -1,8 +1,5 @@
 import { parse, type HTMLElement } from 'node-html-parser';
-import {
-  formatIngredientLine,
-  parseIngredientLine,
-} from '@/lib/scaleIngredientLine';
+import { formatIngredientLine, parseIngredientLine } from '@/lib/scaleIngredientLine';
 
 export interface ShoppingListCounts {
   added: number;
@@ -23,11 +20,7 @@ interface ListRow {
 const TASK_LIST_SELECTOR = 'ul[data-type="taskList"]';
 
 function escapeHtml(text: string): string {
-  return text
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;');
+  return text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 }
 
 function normalize(text: string): string {
@@ -63,7 +56,7 @@ function taskItemHtml(text: string): string {
 function readOpenRow(item: HTMLElement): ListRow | undefined {
   if (item.getAttribute('data-checked') === 'true') return undefined;
 
-  const body = item.children.find(child => child.tagName === 'DIV');
+  const body = item.children.find((child) => child.tagName === 'DIV');
   if (!body || body.children.length !== 1) return undefined;
 
   const paragraph = body.children[0];
@@ -92,7 +85,7 @@ function applyToExisting(rows: ListRow[], line: string): LineOutcome {
           formatIngredientLine({
             amount: existing.amount + parsed.amount,
             rest: existing.rest,
-          })
+          }),
         );
         return 'merged';
       }
@@ -105,7 +98,7 @@ function applyToExisting(rows: ListRow[], line: string): LineOutcome {
   if (/\d/.test(line)) return 'new';
 
   const key = toKey(line);
-  return rows.some(row => toKey(row.text) === key) ? 'skipped' : 'new';
+  return rows.some((row) => toKey(row.text) === key) ? 'skipped' : 'new';
 }
 
 function appendRow(list: HTMLElement, text: string): ListRow | undefined {
@@ -119,19 +112,12 @@ function appendRow(list: HTMLElement, text: string): ListRow | undefined {
  * an open row with the same unit and name; other lines become new task items at
  * the end of the last top-level task list.
  */
-export function addToShoppingList(
-  html: string,
-  lines: string[]
-): ShoppingListResult {
+export function addToShoppingList(html: string, lines: string[]): ShoppingListResult {
   const root = parse(html, { comment: true });
   const counts: ShoppingListCounts = { added: 0, merged: 0, skipped: 0 };
 
-  const lists = root.children.filter(child =>
-    child.matches(TASK_LIST_SELECTOR)
-  );
-  const rows = lists
-    .flatMap(list => list.children)
-    .flatMap(item => readOpenRow(item) ?? []);
+  const lists = root.children.filter((child) => child.matches(TASK_LIST_SELECTOR));
+  const rows = lists.flatMap((list) => list.children).flatMap((item) => readOpenRow(item) ?? []);
   let targetList = lists[lists.length - 1];
 
   for (const rawLine of lines) {
@@ -145,10 +131,7 @@ export function addToShoppingList(
     }
 
     if (!targetList) {
-      root.insertAdjacentHTML(
-        'beforeend',
-        '<ul class="task-list" data-type="taskList"></ul>'
-      );
+      root.insertAdjacentHTML('beforeend', '<ul class="task-list" data-type="taskList"></ul>');
       targetList = root.children[root.children.length - 1];
     }
     const row = appendRow(targetList, line);

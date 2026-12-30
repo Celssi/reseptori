@@ -9,12 +9,7 @@ interface MenuContentProps extends ChakraMenu.ContentProps {
   ref?: Ref<HTMLDivElement>;
 }
 
-export function MenuContent({
-  ref,
-  portalled = true,
-  portalRef,
-  ...rest
-}: MenuContentProps) {
+export function MenuContent({ ref, portalled = true, portalRef, ...rest }: MenuContentProps) {
   return (
     <Portal disabled={!portalled} container={portalRef}>
       <ChakraMenu.Positioner>

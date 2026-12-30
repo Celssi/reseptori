@@ -25,9 +25,7 @@ vi.mock('@/lib/firebase-admin', () => {
         where: (field: string, _op: string, value: unknown) => ({
           select: () => ({
             get: async () => ({
-              docs: [...notes]
-                .filter(([, data]) => data[field] === value)
-                .map(([id]) => snapshot(id)),
+              docs: [...notes].filter(([, data]) => data[field] === value).map(([id]) => snapshot(id)),
             }),
           }),
         }),
@@ -48,7 +46,7 @@ function post(body: unknown, token: string | null = 'token') {
       method: 'POST',
       headers: token ? { Authorization: `Bearer ${token}` } : {},
       body: typeof body === 'string' ? body : JSON.stringify(body),
-    })
+    }),
   );
 }
 
@@ -92,7 +90,7 @@ describe('POST /api/shopping-list', () => {
     { ingredients: [1] },
     { ingredients: ['x'.repeat(301)] },
     { ingredients: Array(201).fill('x') },
-  ])('rejects an invalid body (%#)', async body => {
+  ])('rejects an invalid body (%#)', async (body) => {
     expect((await post(body)).status).toBe(400);
   });
 
@@ -104,22 +102,15 @@ describe('POST /api/shopping-list', () => {
 
   it('does not write if the note turns private after the query', async () => {
     notes.set('list', note());
-    hooks.beforeTransaction = () =>
-      notes.set('list', note({ category: 'private' }));
+    hooks.beforeTransaction = () => notes.set('list', note({ category: 'private' }));
     expect((await post(valid)).status).toBe(404);
     expect(update).not.toHaveBeenCalled();
   });
 
   it('updates only content and updatedAt of the newest matching note', async () => {
     notes.set('old', note());
-    notes.set(
-      'new',
-      note({ title: ' kauppalista ', updatedAt: Timestamp.fromMillis(2000) })
-    );
-    notes.set(
-      'other',
-      note({ title: 'Muu', updatedAt: Timestamp.fromMillis(3000) })
-    );
+    notes.set('new', note({ title: ' kauppalista ', updatedAt: Timestamp.fromMillis(2000) }));
+    notes.set('other', note({ title: 'Muu', updatedAt: Timestamp.fromMillis(3000) }));
 
     const response = await post(valid);
     expect(response.status).toBe(200);

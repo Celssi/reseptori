@@ -18,7 +18,7 @@ describe('recipesToMarkdown', () => {
           notes: 'Tarjoile hillon kanssa.',
         },
       ],
-      exportedAt
+      exportedAt,
     );
 
     expect(markdown).toContain('### Pannukakku');
@@ -58,7 +58,7 @@ describe('parseRecipesFromMarkdown', () => {
           notes: 'Anna jäähtyä.',
         },
       ],
-      exportedAt
+      exportedAt,
     );
 
     expect(parseRecipesFromMarkdown(markdown)).toEqual([
@@ -113,8 +113,6 @@ describe('parseRecipesFromMarkdown', () => {
   });
 
   it('returns an empty list when no recipes are found', () => {
-    expect(
-      parseRecipesFromMarkdown('# Muistiinpanoja\n\nEi reseptejä.')
-    ).toEqual([]);
+    expect(parseRecipesFromMarkdown('# Muistiinpanoja\n\nEi reseptejä.')).toEqual([]);
   });
 });

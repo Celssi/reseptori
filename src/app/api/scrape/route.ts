@@ -2,15 +2,8 @@ import { NextRequest, NextResponse } from 'next/server';
 import { GoogleGenAI } from '@google/genai';
 import { ALLOWED_EMAILS } from '@/lib/firebase';
 import { verifyIdToken } from '@/lib/firebase-admin';
-import {
-  parseAIResponse,
-  RECIPE_JSON_SCHEMA,
-  type ExtractedContent,
-} from '@/lib/scrapeParse';
-import {
-  consumeScrapeSlot,
-  DailyScrapeQuotaExceededError,
-} from '@/lib/scrapeQuota';
+import { parseAIResponse, RECIPE_JSON_SCHEMA, type ExtractedContent } from '@/lib/scrapeParse';
+import { consumeScrapeSlot, DailyScrapeQuotaExceededError } from '@/lib/scrapeQuota';
 
 const ALLOWED_SCRAPE_TYPES = ['recipe'] as const;
 type ScrapeType = (typeof ALLOWED_SCRAPE_TYPES)[number];
@@ -20,8 +13,7 @@ const project = 'celssi';
 const location = 'eu';
 const MODEL = 'gemini-3.5-flash-lite';
 
-const SYSTEM_INSTRUCTION =
-  'You are a helpful assistant that can read web content using URL context tools.';
+const SYSTEM_INSTRUCTION = 'You are a helpful assistant that can read web content using URL context tools.';
 
 const PRIMARY_CONFIG = {
   maxOutputTokens: 8192,
@@ -49,18 +41,14 @@ try {
     enterprise: true,
     project,
     location,
-    googleAuthOptions:
-      googleAuthOptions.keyFilename != null ? googleAuthOptions : undefined,
+    googleAuthOptions: googleAuthOptions.keyFilename != null ? googleAuthOptions : undefined,
   });
 } catch (initError) {
   console.error('Failed to initialize Vertex AI client:', initError);
 }
 
 function isScrapeType(value: unknown): value is ScrapeType {
-  return (
-    typeof value === 'string' &&
-    (ALLOWED_SCRAPE_TYPES as readonly string[]).includes(value)
-  );
+  return typeof value === 'string' && (ALLOWED_SCRAPE_TYPES as readonly string[]).includes(value);
 }
 
 function parseAllowedHttpUrl(urlString: string): URL | null {
@@ -78,15 +66,10 @@ function parseAllowedHttpUrl(urlString: string): URL | null {
 export async function POST(request: NextRequest) {
   try {
     const authHeader = request.headers.get('Authorization');
-    const token = authHeader?.startsWith('Bearer ')
-      ? authHeader.slice(7)
-      : null;
+    const token = authHeader?.startsWith('Bearer ') ? authHeader.slice(7) : null;
 
     if (!token) {
-      return NextResponse.json(
-        { error: 'Kirjautuminen vaaditaan.' },
-        { status: 401 }
-      );
+      return NextResponse.json({ error: 'Kirjautuminen vaaditaan.' }, { status: 401 });
     }
 
     let email = '';
@@ -94,16 +77,10 @@ export async function POST(request: NextRequest) {
       const decoded = await verifyIdToken(token);
       email = decoded.email ?? '';
       if (!email || !ALLOWED_EMAILS.includes(email)) {
-        return NextResponse.json(
-          { error: 'Ei käyttöoikeutta.' },
-          { status: 403 }
-        );
+        return NextResponse.json({ error: 'Ei käyttöoikeutta.' }, { status: 403 });
       }
     } catch {
-      return NextResponse.json(
-        { error: 'Virheellinen tai vanhentunut istunto.' },
-        { status: 401 }
-      );
+      return NextResponse.json({ error: 'Virheellinen tai vanhentunut istunto.' }, { status: 401 });
     }
 
     const body = (await request.json()) as {
@@ -114,18 +91,12 @@ export async function POST(request: NextRequest) {
     const typeRaw = body.type;
 
     if (typeof rawUrl !== 'string' || !rawUrl.trim()) {
-      return NextResponse.json(
-        { error: 'URL-osoite puuttuu.' },
-        { status: 400 }
-      );
+      return NextResponse.json({ error: 'URL-osoite puuttuu.' }, { status: 400 });
     }
 
     const parsedUrl = parseAllowedHttpUrl(rawUrl);
     if (!parsedUrl) {
-      return NextResponse.json(
-        { error: 'Anna kelvollinen http- tai https-URL.' },
-        { status: 400 }
-      );
+      return NextResponse.json({ error: 'Anna kelvollinen http- tai https-URL.' }, { status: 400 });
     }
 
     const url = parsedUrl.href;
@@ -135,7 +106,7 @@ export async function POST(request: NextRequest) {
         {
           error: `Tuntematon tyyppi. Sallitut arvot: ${ALLOWED_SCRAPE_TYPES.join(', ')}.`,
         },
-        { status: 400 }
+        { status: 400 },
       );
     }
 
@@ -150,10 +121,9 @@ export async function POST(request: NextRequest) {
       console.error('Scrape quota consume failed:', error);
       return NextResponse.json(
         {
-          error:
-            'Hakukiintiön päivittäminen epäonnistui. Yritä hetken kuluttua uudelleen.',
+          error: 'Hakukiintiön päivittäminen epäonnistui. Yritä hetken kuluttua uudelleen.',
         },
-        { status: 503 }
+        { status: 503 },
       );
     }
 
@@ -162,10 +132,9 @@ export async function POST(request: NextRequest) {
     if (!extractedData || !extractedData.name) {
       return NextResponse.json(
         {
-          error:
-            'Sisällön tietojen hakeminen epäonnistui. Tarkista että URL on oikea.',
+          error: 'Sisällön tietojen hakeminen epäonnistui. Tarkista että URL on oikea.',
         },
-        { status: 400 }
+        { status: 400 },
       );
     }
 
@@ -183,8 +152,7 @@ export async function POST(request: NextRequest) {
       error: 'Sisällön hakeminen epäonnistui. Yritä myöhemmin uudelleen.',
     };
     if (process.env.NODE_ENV !== 'production') {
-      responseBody.debug =
-        error instanceof Error ? error.message : String(error);
+      responseBody.debug = error instanceof Error ? error.message : String(error);
     }
     return NextResponse.json(responseBody, { status: 500 });
   }
@@ -193,7 +161,7 @@ export async function POST(request: NextRequest) {
 async function tryWorkaroundPromptAtIndex(
   genai: GoogleGenAI,
   workaroundPrompts: string[],
-  index: number
+  index: number,
 ): Promise<ExtractedContent | null> {
   if (index >= workaroundPrompts.length) {
     return null;
@@ -229,10 +197,7 @@ async function tryWorkaroundPromptAtIndex(
   return tryWorkaroundPromptAtIndex(genai, workaroundPrompts, index + 1);
 }
 
-async function extractWithVertexAI(
-  url: string,
-  type: ScrapeType
-): Promise<ExtractedContent | null> {
+async function extractWithVertexAI(url: string, type: ScrapeType): Promise<ExtractedContent | null> {
   try {
     if (!client) {
       console.error('Vertex AI model not initialized');
@@ -284,11 +249,7 @@ Käytä vain suomen kieltä ja omin sanoin kerrottuna.`,
 Vastaa VAIN suomen kielellä ja omin sanoin.`,
         ];
 
-        const retryFromWorkarounds = await tryWorkaroundPromptAtIndex(
-          client,
-          workaroundPrompts,
-          0
-        );
+        const retryFromWorkarounds = await tryWorkaroundPromptAtIndex(client, workaroundPrompts, 0);
 
         if (retryFromWorkarounds) {
           return retryFromWorkarounds;

@@ -13,13 +13,9 @@ const requiredEnvVars = [
 
 function validateFirebaseConfig() {
   if (typeof window === 'undefined') {
-    const missing = requiredEnvVars.filter(
-      key => !process.env[key] || process.env[key] === ''
-    );
+    const missing = requiredEnvVars.filter((key) => !process.env[key] || process.env[key] === '');
     if (missing.length > 0) {
-      throw new Error(
-        `Missing required Firebase env vars: ${missing.join(', ')}. Check .env file.`
-      );
+      throw new Error(`Missing required Firebase env vars: ${missing.join(', ')}. Check .env file.`);
     }
   }
 }
@@ -43,9 +39,7 @@ export const googleProvider = new GoogleAuthProvider();
 export const db = getFirestore(app);
 
 const allowedEmailsEnv = process.env.NEXT_PUBLIC_ALLOWED_EMAILS ?? '';
-export const ALLOWED_EMAILS: string[] = allowedEmailsEnv
-  .split(',')
-  .flatMap(email => {
-    const trimmed = email.trim();
-    return trimmed ? [trimmed] : [];
-  });
+export const ALLOWED_EMAILS: string[] = allowedEmailsEnv.split(',').flatMap((email) => {
+  const trimmed = email.trim();
+  return trimmed ? [trimmed] : [];
+});

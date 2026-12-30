@@ -7,21 +7,16 @@ import type { ThemeProviderProps } from 'next-themes';
 import * as React from 'react';
 import { LuMoon, LuSun } from 'react-icons/lu';
 
-export interface ColorModeProviderProps extends ThemeProviderProps {}
+export type ColorModeProviderProps = ThemeProviderProps;
 
 export function ColorModeProvider(props: ColorModeProviderProps) {
-  return (
-    <ThemeProvider attribute="class" disableTransitionOnChange {...props} />
-  );
+  return <ThemeProvider attribute='class' disableTransitionOnChange {...props} />;
 }
 
 type ColorMode = 'light' | 'dark';
 
 /** Aligns with `html.dark` from next-themes before React state catches up. */
-function resolveColorMode(
-  forcedTheme: string | undefined,
-  resolvedTheme: string | undefined
-): ColorMode {
+function resolveColorMode(forcedTheme: string | undefined, resolvedTheme: string | undefined): ColorMode {
   const explicit = forcedTheme ?? resolvedTheme;
   if (explicit === 'dark') return 'dark';
   if (explicit === 'light') return 'light';
@@ -37,6 +32,7 @@ interface UseColorModeReturn {
   toggleColorMode: () => void;
 }
 
+// oxlint-disable-next-line react/only-export-components -- hook is tied to provider context
 export function useColorMode(): UseColorModeReturn {
   const { resolvedTheme, setTheme, forcedTheme } = useTheme();
   const colorMode = resolveColorMode(forcedTheme, resolvedTheme);
@@ -50,6 +46,7 @@ export function useColorMode(): UseColorModeReturn {
   };
 }
 
+// oxlint-disable-next-line react/only-export-components -- hook is tied to provider context
 export function useColorModeValue<T>(light: T, dark: T) {
   const { resolvedTheme, forcedTheme } = useTheme();
   return resolveColorMode(forcedTheme, resolvedTheme) === 'dark' ? dark : light;
@@ -60,22 +57,19 @@ function ColorModeIcon() {
   return colorMode === 'dark' ? <LuMoon /> : <LuSun />;
 }
 
-interface ColorModeButtonProps extends Omit<IconButtonProps, 'aria-label'> {}
+type ColorModeButtonProps = Omit<IconButtonProps, 'aria-label'>;
 
-export function ColorModeButton({
-  ref,
-  ...props
-}: ColorModeButtonProps & { ref?: React.Ref<HTMLButtonElement> }) {
+export function ColorModeButton({ ref, ...props }: ColorModeButtonProps & { ref?: React.Ref<HTMLButtonElement> }) {
   const { toggleColorMode } = useColorMode();
   return (
-    <ClientOnly fallback={<Skeleton boxSize="11" />}>
+    <ClientOnly fallback={<Skeleton boxSize='11' />}>
       <IconButton
         onClick={toggleColorMode}
-        variant="ghost"
-        aria-label="Vaihda väriteema"
-        size="md"
-        minW="44px"
-        minH="44px"
+        variant='ghost'
+        aria-label='Vaihda väriteema'
+        size='md'
+        minW='44px'
+        minH='44px'
         ref={ref}
         {...props}
         css={{

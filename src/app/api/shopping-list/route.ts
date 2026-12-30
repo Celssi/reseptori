@@ -17,18 +17,11 @@ function errorResponse(error: string, status: number) {
 function parseIngredients(body: unknown): string[] | null {
   if (typeof body !== 'object' || body === null) return null;
   const { ingredients } = body as { ingredients?: unknown };
-  if (
-    !Array.isArray(ingredients) ||
-    ingredients.length === 0 ||
-    ingredients.length > MAX_LINES
-  ) {
+  if (!Array.isArray(ingredients) || ingredients.length === 0 || ingredients.length > MAX_LINES) {
     return null;
   }
   const valid = ingredients.every(
-    line =>
-      typeof line === 'string' &&
-      line.trim() !== '' &&
-      line.length <= MAX_LINE_LENGTH
+    (line) => typeof line === 'string' && line.trim() !== '' && line.length <= MAX_LINE_LENGTH,
   );
   return valid ? (ingredients as string[]) : null;
 }
@@ -62,9 +55,6 @@ export async function POST(request: NextRequest) {
       return errorResponse(error.message, 409);
     }
     console.error('Adding to the Paperi shopping list failed:', error);
-    return errorResponse(
-      'Kauppalistan päivittäminen epäonnistui. Yritä myöhemmin uudelleen.',
-      500
-    );
+    return errorResponse('Kauppalistan päivittäminen epäonnistui. Yritä myöhemmin uudelleen.', 500);
   }
 }

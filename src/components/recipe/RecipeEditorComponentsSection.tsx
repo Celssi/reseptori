@@ -1,14 +1,6 @@
 'use client';
 
-import {
-  Badge,
-  Button,
-  Card,
-  Flex,
-  HStack,
-  Text,
-  VStack,
-} from '@chakra-ui/react';
+import { Badge, Button, Card, Flex, HStack, Text, VStack } from '@chakra-ui/react';
 import { Layers, Plus } from 'lucide-react';
 import type { EditorComponent } from '@/components/recipe/recipeEditorState';
 import { useSectionCardProps } from '@/components/recipe/recipeEditorLayout';
@@ -20,17 +12,8 @@ type RecipeEditorComponentsSectionProps = {
   onRemoveComponent: (id: string) => void;
   onUpdateComponentName: (id: string, value: string) => void;
   onAddListItem: (componentId: string, list: 'ingredients' | 'steps') => void;
-  onRemoveListItem: (
-    componentId: string,
-    list: 'ingredients' | 'steps',
-    itemId: string
-  ) => void;
-  onUpdateListItem: (
-    componentId: string,
-    list: 'ingredients' | 'steps',
-    itemId: string,
-    value: string
-  ) => void;
+  onRemoveListItem: (componentId: string, list: 'ingredients' | 'steps', itemId: string) => void;
+  onUpdateListItem: (componentId: string, list: 'ingredients' | 'steps', itemId: string, value: string) => void;
 };
 
 export function RecipeEditorComponentsSection({
@@ -44,18 +27,18 @@ export function RecipeEditorComponentsSection({
 }: RecipeEditorComponentsSectionProps) {
   const cardProps = useSectionCardProps();
   return (
-    <Card.Root {...cardProps} overflow="hidden">
+    <Card.Root {...cardProps} overflow='hidden'>
       <Card.Header pb={4}>
         <Flex
           direction={{ base: 'column', sm: 'row' }}
           align={{ base: 'stretch', sm: 'center' }}
-          justify="space-between"
+          justify='space-between'
           gap={3}
-          w="full"
+          w='full'
         >
           <Badge
-            colorPalette="orange"
-            variant="subtle"
+            colorPalette='orange'
+            variant='subtle'
             px={3}
             py={1}
             alignSelf={{ base: 'flex-start', sm: 'center' }}
@@ -63,15 +46,15 @@ export function RecipeEditorComponentsSection({
           >
             <HStack gap={1}>
               <Layers size={14} />
-              <Text as="span">Reseptin komponentit</Text>
+              <Text as='span'>Reseptin komponentit</Text>
             </HStack>
           </Badge>
           <Button
-            size="sm"
+            size='sm'
             onClick={onAddComponent}
-            variant="outline"
-            colorPalette="orange"
-            boxShadow="sm"
+            variant='outline'
+            colorPalette='orange'
+            boxShadow='sm'
             w={{ base: 'full', sm: 'auto' }}
             flexShrink={0}
           >
@@ -80,12 +63,11 @@ export function RecipeEditorComponentsSection({
           </Button>
         </Flex>
       </Card.Header>
-      <Card.Body pt={0} overflow="hidden">
-        <VStack gap={{ base: 4, md: 6 }} align="stretch" w="full">
+      <Card.Body pt={0} overflow='hidden'>
+        <VStack gap={{ base: 4, md: 6 }} align='stretch' w='full'>
           {components.length === 0 && (
-            <Text fontSize="sm" color="fg.subtle" fontStyle="italic">
-              Lisää ensimmäinen komponentti (esim. &quot;Kakku&quot;,
-              &quot;Toffeetäyte&quot;)
+            <Text fontSize='sm' color='fg.subtle' fontStyle='italic'>
+              Lisää ensimmäinen komponentti (esim. &quot;Kakku&quot;, &quot;Toffeetäyte&quot;)
             </Text>
           )}
           {components.map((component, componentIndex) => (

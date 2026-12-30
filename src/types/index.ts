@@ -30,4 +30,4 @@ export interface User {
   createdAt: Timestamp;
 }
 
-export type ViewMode = 'list' | 'editor' | 'viewer';
+export type ViewMode = 'list' | 'editor' | 'viewer' | 'profile';

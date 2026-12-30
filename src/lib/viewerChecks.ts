@@ -13,13 +13,7 @@ function toIndexList(value: unknown, count: number): number[] | undefined {
   const indices: number[] = [];
   const seen = new Set<number>();
   for (const item of value) {
-    if (
-      typeof item === 'number' &&
-      Number.isInteger(item) &&
-      item >= 0 &&
-      item < count &&
-      !seen.has(item)
-    ) {
+    if (typeof item === 'number' && Number.isInteger(item) && item >= 0 && item < count && !seen.has(item)) {
       seen.add(item);
       indices.push(item);
     }
@@ -31,11 +25,7 @@ function toIndexList(value: unknown, count: number): number[] | undefined {
  * entries and indices that fall outside the current counts (the recipe changed
  * since it was stored) all degrade to empty lists or to the surviving indices
  * instead of throwing. */
-export function parseChecks(
-  raw: string | null,
-  ingredientCount: number,
-  stepCount: number
-): ViewerChecks {
+export function parseChecks(raw: string | null, ingredientCount: number, stepCount: number): ViewerChecks {
   const empty: ViewerChecks = { ingredients: [], steps: [] };
   if (!raw) return empty;
 
@@ -61,17 +51,9 @@ export function viewerChecksStorageKey(recipeId: string): string {
 }
 
 /** Reads the checks stored for a recipe. Absent or invalid data yields empty lists. */
-export function readViewerChecks(
-  recipeId: string,
-  ingredientCount: number,
-  stepCount: number
-): ViewerChecks {
+export function readViewerChecks(recipeId: string, ingredientCount: number, stepCount: number): ViewerChecks {
   try {
-    return parseChecks(
-      sessionStorage.getItem(viewerChecksStorageKey(recipeId)),
-      ingredientCount,
-      stepCount
-    );
+    return parseChecks(sessionStorage.getItem(viewerChecksStorageKey(recipeId)), ingredientCount, stepCount);
   } catch {
     // Private mode can block sessionStorage. Checks start empty.
     return { ingredients: [], steps: [] };
@@ -81,10 +63,7 @@ export function readViewerChecks(
 /** Persists the checks for a recipe. Storage failures are ignored. */
 export function writeViewerChecks(recipeId: string, checks: ViewerChecks) {
   try {
-    sessionStorage.setItem(
-      viewerChecksStorageKey(recipeId),
-      JSON.stringify(checks)
-    );
+    sessionStorage.setItem(viewerChecksStorageKey(recipeId), JSON.stringify(checks));
   } catch {
     // Ignore storage failures.
   }

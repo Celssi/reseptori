@@ -16,16 +16,7 @@ import {
   Image,
   chakra,
 } from '@chakra-ui/react';
-import {
-  LogOut,
-  Menu as MenuIcon,
-  Download,
-  Search,
-  Plus,
-  FileDown,
-  FileUp,
-  BookOpen,
-} from 'lucide-react';
+import { LogOut, Menu as MenuIcon, Download, Search, Plus, BookOpen, UserRound } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { useColorModeValue } from '@/components/ui/color-mode';
 import {
@@ -36,12 +27,7 @@ import {
   DrawerCloseTrigger,
   DrawerTitle,
 } from '@/components/ui/drawer';
-import {
-  MenuRoot,
-  MenuTrigger,
-  MenuContent,
-  MenuItem,
-} from '@/components/ui/menu';
+import { MenuRoot, MenuTrigger, MenuContent, MenuItem } from '@/components/ui/menu';
 import { Avatar } from '@/components/ui/avatar';
 import { ColorModeButton } from '@/components/ui/color-mode';
 import { CategoryFilterSelect } from '@/components/CategoryFilterSelect';
@@ -76,8 +62,8 @@ interface AppHeaderProps {
   isInstallable?: boolean;
   onInstall?: () => void;
   showSearch?: boolean;
-  onExportRecipes?: () => void;
-  onImportRecipes?: () => void;
+  onOpenProfile?: () => void;
+  isProfileOpen?: boolean;
   /** Set outside the list view: logo and menu link go back to the list. */
   onBackToList?: () => void;
 }
@@ -107,20 +93,20 @@ function HeaderSearchFields({
 
   const searchInput = (
     <Box
-      position="relative"
+      position='relative'
       flex={isDesktop ? 1 : undefined}
       w={isDesktop ? undefined : 'full'}
       minW={isDesktop ? '9rem' : undefined}
     >
       <Input
-        placeholder="Etsi reseptejä"
-        aria-label="Etsi reseptejä"
-        type="search"
-        enterKeyHint="search"
+        placeholder='Etsi reseptejä'
+        aria-label='Etsi reseptejä'
+        type='search'
+        enterKeyHint='search'
         value={searchTerm}
-        onChange={e => onSearch?.(e.target.value)}
+        onChange={(e) => onSearch?.(e.target.value)}
         pl={10}
-        h="44px"
+        h='44px'
         bg={inputBg}
         borderColor={inputBorder}
         _placeholder={{ color: placeholderColor }}
@@ -131,12 +117,12 @@ function HeaderSearchFields({
         }}
       />
       <Box
-        position="absolute"
+        position='absolute'
         left={3}
-        top="50%"
-        transform="translateY(-50%)"
+        top='50%'
+        transform='translateY(-50%)'
         color={searchIconColor}
-        pointerEvents="none"
+        pointerEvents='none'
         lineHeight={0}
       >
         <Search size={16} aria-hidden />
@@ -149,14 +135,14 @@ function HeaderSearchFields({
       w={isDesktop ? undefined : 'full'}
       minW={isDesktop ? undefined : 'unset'}
       value={selectedCategory}
-      onChange={v => onCategoryFilter?.(v)}
+      onChange={(v) => onCategoryFilter?.(v)}
       categories={categoriesToShow}
     />
   );
 
   if (isDesktop) {
     return (
-      <HStack gap={3} flex={1} maxW="3xl" mx={6} minW={0}>
+      <HStack gap={3} flex={1} maxW='3xl' mx={6} minW={0}>
         {searchInput}
         {categorySelect}
       </HStack>
@@ -164,7 +150,7 @@ function HeaderSearchFields({
   }
 
   return (
-    <VStack gap={3} pb={3} w="full">
+    <VStack gap={3} pb={3} w='full'>
       {searchInput}
       {categorySelect}
     </VStack>
@@ -173,8 +159,8 @@ function HeaderSearchFields({
 
 interface HeaderDesktopActionsProps {
   onAddRecipe?: () => void;
-  onExportRecipes?: () => void;
-  onImportRecipes?: () => void;
+  onOpenProfile?: () => void;
+  isProfileOpen?: boolean;
   isInstallable?: boolean;
   onInstall?: () => void;
   onSignOut: () => Promise<void>;
@@ -184,8 +170,8 @@ interface HeaderDesktopActionsProps {
 
 function HeaderDesktopActions({
   onAddRecipe,
-  onExportRecipes,
-  onImportRecipes,
+  onOpenProfile,
+  isProfileOpen,
   isInstallable,
   onInstall,
   onSignOut,
@@ -194,38 +180,13 @@ function HeaderDesktopActions({
 }: HeaderDesktopActionsProps) {
   return (
     <HStack gap={4}>
-      <Button onClick={onAddRecipe} colorPalette="orange" size="md">
+      <Button onClick={onAddRecipe} colorPalette='orange' size='md'>
         <Plus size={16} aria-hidden />
         Lisää resepti
       </Button>
 
-      <Button
-        onClick={onExportRecipes}
-        size="md"
-        variant="outline"
-        colorPalette="gray"
-      >
-        <FileDown size={16} aria-hidden />
-        Vie reseptit
-      </Button>
-
-      <Button
-        onClick={onImportRecipes}
-        size="md"
-        variant="outline"
-        colorPalette="gray"
-      >
-        <FileUp size={16} aria-hidden />
-        Tuo reseptit
-      </Button>
-
       {isInstallable && (
-        <Button
-          onClick={onInstall}
-          size="md"
-          colorPalette="gray"
-          variant="outline"
-        >
+        <Button onClick={onInstall} size='md' colorPalette='gray' variant='outline'>
           <Download size={16} aria-hidden />
           Asenna sovellus
         </Button>
@@ -235,25 +196,24 @@ function HeaderDesktopActions({
 
       <MenuRoot>
         <MenuTrigger asChild>
-          <IconButton
-            variant="ghost"
-            aria-label="Käyttäjävalikko"
-            minW="44px"
-            minH="44px"
-            borderRadius="full"
-          >
-            <Avatar
-              size="sm"
-              name={userDisplayName || ''}
-              src={userPhotoUrl || ''}
-            />
+          <IconButton variant='ghost' aria-label='Käyttäjävalikko' minW='44px' minH='44px' borderRadius='full'>
+            <Avatar size='sm' name={userDisplayName || ''} src={userPhotoUrl || ''} />
           </IconButton>
         </MenuTrigger>
         <MenuContent>
-          <MenuItem value="user-info" fontSize="sm">
+          <MenuItem value='user-info' fontSize='sm'>
             {userDisplayName}
           </MenuItem>
-          <MenuItem value="sign-out" onClick={onSignOut} fontSize="sm">
+          <MenuItem
+            value='profile'
+            onClick={onOpenProfile}
+            fontSize='sm'
+            aria-current={isProfileOpen ? 'page' : undefined}
+          >
+            <UserRound size={16} />
+            Profiili
+          </MenuItem>
+          <MenuItem value='sign-out' onClick={onSignOut} fontSize='sm'>
             <LogOut size={16} />
             Kirjaudu ulos
           </MenuItem>
@@ -268,8 +228,8 @@ interface HeaderMobileDrawerProps {
   isOpen: boolean;
   onClose: () => void;
   onAddRecipe?: () => void;
-  onExportRecipes?: () => void;
-  onImportRecipes?: () => void;
+  onOpenProfile?: () => void;
+  isProfileOpen?: boolean;
   isInstallable?: boolean;
   onInstall?: () => void;
   onSignOut: () => Promise<void>;
@@ -283,8 +243,8 @@ function HeaderMobileDrawer({
   isOpen,
   onClose,
   onAddRecipe,
-  onExportRecipes,
-  onImportRecipes,
+  onOpenProfile,
+  isProfileOpen,
   isInstallable,
   onInstall,
   onSignOut,
@@ -297,28 +257,24 @@ function HeaderMobileDrawer({
   return (
     <DrawerRoot
       open={isOpen}
-      placement="end"
-      onOpenChange={e => !e.open && onClose()}
+      placement='end'
+      onOpenChange={(e) => !e.open && onClose()}
       ids={{ content: MOBILE_MENU_ID }}
     >
       <DrawerContent>
-        <DrawerCloseTrigger aria-label="Sulje valikko" />
-        <DrawerHeader borderBottomWidth="1px">
-          <VStack align="start" gap={2}>
-            <DrawerTitle fontSize="lg" fontWeight="bold">
+        <DrawerCloseTrigger aria-label='Sulje valikko' />
+        <DrawerHeader borderBottomWidth='1px'>
+          <VStack align='start' gap={2}>
+            <DrawerTitle fontSize='lg' fontWeight='bold'>
               Valikko
             </DrawerTitle>
             <HStack gap={3}>
-              <Avatar
-                size="sm"
-                name={userDisplayName || ''}
-                src={userPhotoUrl || ''}
-              />
-              <VStack align="start" gap={0}>
-                <Text fontSize="sm" fontWeight="medium">
+              <Avatar size='sm' name={userDisplayName || ''} src={userPhotoUrl || ''} />
+              <VStack align='start' gap={0}>
+                <Text fontSize='sm' fontWeight='medium'>
                   {userDisplayName || 'Käyttäjä'}
                 </Text>
-                <Text fontSize="xs" color={drawerMutedFg}>
+                <Text fontSize='xs' color={drawerMutedFg}>
                   {userEmail}
                 </Text>
               </VStack>
@@ -327,17 +283,17 @@ function HeaderMobileDrawer({
         </DrawerHeader>
 
         <DrawerBody pt={6}>
-          <VStack align="start" gap={4} w="full">
+          <VStack align='start' gap={4} w='full'>
             <Button
               onClick={() => {
                 onBackToList?.();
                 onClose();
               }}
-              w="full"
-              justifyContent="flex-start"
-              size="lg"
-              variant="outline"
-              colorPalette="gray"
+              w='full'
+              justifyContent='flex-start'
+              size='lg'
+              variant='outline'
+              colorPalette='gray'
               disabled={!onBackToList}
               aria-current={onBackToList ? undefined : 'page'}
             >
@@ -350,10 +306,10 @@ function HeaderMobileDrawer({
                 onAddRecipe?.();
                 onClose();
               }}
-              w="full"
-              justifyContent="flex-start"
-              size="lg"
-              colorPalette="orange"
+              w='full'
+              justifyContent='flex-start'
+              size='lg'
+              colorPalette='orange'
             >
               <Plus size={16} aria-hidden />
               Lisää uusi resepti
@@ -361,32 +317,19 @@ function HeaderMobileDrawer({
 
             <Button
               onClick={() => {
-                onExportRecipes?.();
+                onOpenProfile?.();
                 onClose();
               }}
-              w="full"
-              justifyContent="flex-start"
-              size="lg"
-              variant="outline"
-              colorPalette="gray"
+              w='full'
+              justifyContent='flex-start'
+              size='lg'
+              variant='outline'
+              colorPalette='gray'
+              disabled={isProfileOpen}
+              aria-current={isProfileOpen ? 'page' : undefined}
             >
-              <FileDown size={16} aria-hidden />
-              Vie reseptit
-            </Button>
-
-            <Button
-              onClick={() => {
-                onImportRecipes?.();
-                onClose();
-              }}
-              w="full"
-              justifyContent="flex-start"
-              size="lg"
-              variant="outline"
-              colorPalette="gray"
-            >
-              <FileUp size={16} aria-hidden />
-              Tuo reseptit
+              <UserRound size={16} aria-hidden />
+              Profiili
             </Button>
 
             {isInstallable && (
@@ -395,11 +338,11 @@ function HeaderMobileDrawer({
                   onInstall?.();
                   onClose();
                 }}
-                w="full"
-                justifyContent="flex-start"
-                size="lg"
-                colorPalette="gray"
-                variant="outline"
+                w='full'
+                justifyContent='flex-start'
+                size='lg'
+                colorPalette='gray'
+                variant='outline'
                 mt={4}
               >
                 <Download size={16} aria-hidden />
@@ -407,27 +350,21 @@ function HeaderMobileDrawer({
               </Button>
             )}
 
-            <HStack w="full" justify="space-between" align="center" pt={2}>
-              <Text fontSize="sm" color={drawerMutedFg}>
+            <HStack w='full' justify='space-between' align='center' pt={2}>
+              <Text fontSize='sm' color={drawerMutedFg}>
                 Ulkoasu
               </Text>
               <ColorModeButton />
             </HStack>
 
-            <Box
-              borderTop="1px"
-              borderColor={drawerDividerColor}
-              w="full"
-              pt={4}
-              mt={6}
-            >
+            <Box borderTop='1px' borderColor={drawerDividerColor} w='full' pt={4} mt={6}>
               <Button
-                variant="ghost"
+                variant='ghost'
                 onClick={onSignOut}
-                w="full"
-                justifyContent="flex-start"
-                size="lg"
-                colorPalette="red"
+                w='full'
+                justifyContent='flex-start'
+                size='lg'
+                colorPalette='red'
               >
                 <LogOut size={16} aria-hidden />
                 Kirjaudu ulos
@@ -450,8 +387,8 @@ export default function AppHeader({
   isInstallable,
   onInstall,
   showSearch = true,
-  onExportRecipes,
-  onImportRecipes,
+  onOpenProfile,
+  isProfileOpen,
   onBackToList,
 }: AppHeaderProps) {
   const { user, signOut } = useAuth();
@@ -461,10 +398,7 @@ export default function AppHeader({
   const isMobile = useBreakpointValue({ base: true, lg: false });
   const iconSize = useBreakpointValue({ base: 24, md: 20 });
 
-  const categoriesToShow =
-    availableCategories.length > 0
-      ? [...availableCategories].sort()
-      : DEFAULT_CATEGORIES;
+  const categoriesToShow = availableCategories.length > 0 ? [...availableCategories].sort() : DEFAULT_CATEGORIES;
 
   const handleSignOut = async () => {
     try {
@@ -477,21 +411,13 @@ export default function AppHeader({
 
   return (
     <>
-      <Box
-        as="header"
-        bg={bgColor}
-        borderBottom="1px"
-        borderColor={borderColor}
-        position="sticky"
-        top={0}
-        zIndex={100}
-      >
-        <Container maxW="6xl" px={{ base: 3, md: 6 }}>
-          <Flex align="center" justify="space-between" py={{ base: 3, md: 4 }}>
+      <Box as='header' bg={bgColor} borderBottom='1px' borderColor={borderColor} position='sticky' top={0} zIndex={100}>
+        <Container maxW='6xl' px={{ base: 3, md: 6 }}>
+          <Flex align='center' justify='space-between' py={{ base: 3, md: 4 }}>
             <HStack gap={2} minW={0}>
               <chakra.a
-                href="/"
-                onClick={e => {
+                href='/'
+                onClick={(e) => {
                   if (!onBackToList) {
                     e.preventDefault();
                     return;
@@ -500,28 +426,24 @@ export default function AppHeader({
                   e.preventDefault();
                   onBackToList();
                 }}
-                aria-label="Reseptori – kaikki reseptit"
-                display="flex"
-                alignItems="center"
+                aria-label='Reseptori – kaikki reseptit'
+                display='flex'
+                alignItems='center'
                 gap={3}
-                minH="44px"
-                borderRadius="md"
+                minH='44px'
+                borderRadius='md'
                 _focusVisible={{
                   outline: '3px solid #c2410c',
                   outlineOffset: '2px',
                 }}
               >
                 <Image
-                  src="/icons/icon-192x192.png"
-                  alt=""
+                  src='/icons/icon-192x192.png'
+                  alt=''
                   boxSize={{ base: '32px', md: '40px' }}
-                  borderRadius="full"
+                  borderRadius='full'
                 />
-                <Heading
-                  as="span"
-                  size={{ base: 'md', md: 'lg' }}
-                  color="#c2410c"
-                >
+                <Heading as='span' size={{ base: 'md', md: 'lg' }} color='#c2410c'>
                   Reseptori
                 </Heading>
               </chakra.a>
@@ -529,7 +451,7 @@ export default function AppHeader({
 
             {!isMobile && showSearch && (
               <HeaderSearchFields
-                layout="desktop"
+                layout='desktop'
                 searchTerm={searchTerm}
                 selectedCategory={selectedCategory}
                 categoriesToShow={categoriesToShow}
@@ -541,8 +463,8 @@ export default function AppHeader({
             {!isMobile && (
               <HeaderDesktopActions
                 onAddRecipe={onAddRecipe}
-                onExportRecipes={onExportRecipes}
-                onImportRecipes={onImportRecipes}
+                onOpenProfile={onOpenProfile}
+                isProfileOpen={isProfileOpen}
                 isInstallable={isInstallable}
                 onInstall={onInstall}
                 onSignOut={handleSignOut}
@@ -554,14 +476,14 @@ export default function AppHeader({
             {isMobile && (
               <IconButton
                 onClick={onOpen}
-                variant="ghost"
-                aria-label="Avaa valikko"
-                aria-haspopup="dialog"
+                variant='ghost'
+                aria-label='Avaa valikko'
+                aria-haspopup='dialog'
                 aria-expanded={isOpen}
                 aria-controls={MOBILE_MENU_ID}
-                size="md"
-                minH="44px"
-                minW="44px"
+                size='md'
+                minH='44px'
+                minW='44px'
                 me={-1}
               >
                 <MenuIcon size={iconSize} aria-hidden />
@@ -571,7 +493,7 @@ export default function AppHeader({
 
           {isMobile && showSearch && (
             <HeaderSearchFields
-              layout="mobile"
+              layout='mobile'
               searchTerm={searchTerm}
               selectedCategory={selectedCategory}
               categoriesToShow={categoriesToShow}
@@ -587,8 +509,8 @@ export default function AppHeader({
         isOpen={isOpen}
         onClose={onClose}
         onAddRecipe={onAddRecipe}
-        onExportRecipes={onExportRecipes}
-        onImportRecipes={onImportRecipes}
+        onOpenProfile={onOpenProfile}
+        isProfileOpen={isProfileOpen}
         isInstallable={isInstallable}
         onInstall={onInstall}
         onSignOut={handleSignOut}

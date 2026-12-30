@@ -4,6 +4,5 @@ export function pluralFi(count: number, singular: string, partitive: string) {
 }
 
 export const servingsLabel = (n: number) => pluralFi(n, 'annos', 'annosta');
-export const recipesCountLabel = (n: number) =>
-  pluralFi(n, 'resepti', 'reseptiä');
+export const recipesCountLabel = (n: number) => pluralFi(n, 'resepti', 'reseptiä');
 export const personsLabel = (n: number) => pluralFi(n, 'henkilö', 'henkilöä');

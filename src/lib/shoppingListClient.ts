@@ -4,9 +4,7 @@ import type { ShoppingListCounts } from '@/lib/shoppingList';
 const DEFAULT_ERROR = 'Kauppalistan päivittäminen epäonnistui.';
 
 /** Sends ingredient lines to the shared Kauppalista note in Paperi. */
-export async function sendToShoppingList(
-  ingredients: string[]
-): Promise<ShoppingListCounts> {
+export async function sendToShoppingList(ingredients: string[]): Promise<ShoppingListCounts> {
   const token = await auth.currentUser?.getIdToken();
   if (!token) {
     throw new Error('Kirjautuminen vaaditaan. Kirjaudu sisään uudelleen.');

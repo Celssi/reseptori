@@ -4,7 +4,6 @@ import { Box, Text, HStack, IconButton } from '@chakra-ui/react';
 import { Check } from 'lucide-react';
 import { useColorModeValue } from '@/components/ui/color-mode';
 
-export type ViewerStepBorderStyle = 'simple' | 'nested';
 export type ViewerStepAccent = 'orange' | 'blue';
 /** 'step' renders a numbered badge and step aria-labels; 'ingredient' renders
  * a bullet and ingredient aria-labels. Both share the same check styling. */
@@ -17,14 +16,12 @@ export interface ViewerStepRowProps {
   isCompleted: boolean;
   onToggleComplete: () => void;
   accent: ViewerStepAccent;
-  borderStyle: ViewerStepBorderStyle;
 }
 
 function viewerStepLook({
   itemKind,
   index,
   isCompleted,
-  borderStyle,
   checkboxIdleBg,
   checkboxHoverBg,
   accentBg,
@@ -37,7 +34,6 @@ function viewerStepLook({
   itemKind: ViewerItemKind;
   index: number;
   isCompleted: boolean;
-  borderStyle: ViewerStepBorderStyle;
   checkboxIdleBg: string;
   checkboxHoverBg: string;
   accentBg: string;
@@ -47,35 +43,15 @@ function viewerStepLook({
   completedBorderColor: string;
   borderColor: string;
 }) {
-  const nested = borderStyle === 'nested';
   const isStep = itemKind === 'step';
   const itemLabel = isStep ? `Vaihe ${index + 1}` : 'Aines';
 
   return {
     itemLabel,
-    numberMinW: { base: nested ? 7 : 8, md: '26px' },
-    numberH: { base: nested ? 7 : 8, md: '26px' },
-    numberFontSize: nested
-      ? { base: 'xs', md: 'xs' }
-      : { base: 'sm', md: 'xs' },
-    outerSurface: nested
-      ? {
-          borderRadius: { base: 'lg' as const, md: 'md' as const },
-          borderWidth: { base: 1, md: 1 },
-          borderColor: isCompleted
-            ? { base: completedBorderColor, md: completedBorderColor }
-            : { base: borderColor, md: borderColor },
-        }
-      : {
-          borderRadius: { base: 'lg' as const, md: 'none' as const },
-          borderWidth: { base: 1, md: 0 },
-          borderColor: isCompleted
-            ? { base: completedBorderColor, md: 'transparent' }
-            : { base: borderColor, md: 'transparent' },
-        },
-    rowBg: isCompleted
-      ? { base: completedRowBg, md: completedRowBg }
-      : { base: 'gray.50', md: 'transparent' },
+    rowBg: isCompleted ? { base: completedRowBg, md: completedRowBg } : { base: 'gray.50', md: 'transparent' },
+    borderColor: isCompleted
+      ? { base: completedBorderColor, md: 'transparent' }
+      : { base: borderColor, md: 'transparent' },
     opacity: isCompleted ? 0.7 : 1,
     numberBg: isCompleted ? 'green.100' : accentBg,
     numberColor: isCompleted ? 'green.700' : accentColor,
@@ -105,17 +81,16 @@ export function ViewerStepRow({
   isCompleted,
   onToggleComplete,
   accent,
-  borderStyle,
 }: ViewerStepRowProps) {
   const checkboxIdleBg = useColorModeValue('white', 'gray.700');
   const checkboxHoverBg = useColorModeValue('gray.50', 'gray.600');
   const accentBg = useColorModeValue(
     accent === 'orange' ? 'orange.100' : 'blue.100',
-    accent === 'orange' ? 'orange.900' : 'blue.900'
+    accent === 'orange' ? 'orange.900' : 'blue.900',
   );
   const accentColor = useColorModeValue(
     accent === 'orange' ? 'orange.700' : 'blue.700',
-    accent === 'orange' ? 'orange.300' : 'blue.300'
+    accent === 'orange' ? 'orange.300' : 'blue.300',
   );
   const completedRowBg = useColorModeValue('green.50', 'green.900');
   const completedTextColor = useColorModeValue('gray.500', 'gray.300');
@@ -126,7 +101,6 @@ export function ViewerStepRow({
     itemKind,
     index,
     isCompleted,
-    borderStyle,
     checkboxIdleBg,
     checkboxHoverBg,
     accentBg,
@@ -139,33 +113,35 @@ export function ViewerStepRow({
 
   return (
     <Box
-      w="full"
-      position="relative"
-      px={{ base: 3, md: 2 }}
+      w='full'
+      position='relative'
+      px={{ base: 3, md: 1 }}
       py={{ base: 3, md: 1.5 }}
       bg={look.rowBg}
+      borderRadius={{ base: 'lg', md: 'md' }}
+      borderWidth={{ base: 1, md: 0 }}
+      borderColor={look.borderColor}
       _hover={isCompleted ? undefined : { md: { bg: rowHoverBg } }}
-      {...look.outerSurface}
       opacity={look.opacity}
-      transition="all 0.2s ease-in-out"
-      role="group"
+      transition='background 0.15s ease-in-out, opacity 0.15s ease-in-out'
+      role='group'
       aria-label={look.itemLabel}
     >
-      <HStack align="flex-start" gap={{ base: 2, md: 3 }} w="full">
+      <HStack align='flex-start' gap={{ base: 2.5, md: 2.5 }} w='full'>
         {itemKind === 'step' ? (
           <Box
-            minW={look.numberMinW}
-            h={look.numberH}
+            minW={{ base: 7, md: 6 }}
+            h={{ base: 7, md: 6 }}
             bg={look.numberBg}
             color={look.numberColor}
-            borderRadius="full"
-            display="flex"
-            alignItems="center"
-            justifyContent="center"
-            fontSize={look.numberFontSize}
-            fontWeight="bold"
+            borderRadius='full'
+            display='flex'
+            alignItems='center'
+            justifyContent='center'
+            fontSize='xs'
+            fontWeight='bold'
             flexShrink={0}
-            mt={{ base: '3px', md: 0 }}
+            mt={{ base: '2px', md: '1px' }}
             aria-hidden
           >
             {index + 1}
@@ -173,13 +149,13 @@ export function ViewerStepRow({
         ) : (
           <Text
             display={{ base: 'block', md: 'none' }}
-            fontSize="md"
+            fontSize='md'
             color={look.bulletColor}
-            fontWeight="bold"
-            lineHeight="1.35"
+            fontWeight='bold'
+            lineHeight='1.35'
             flexShrink={0}
-            w="0.65em"
-            textAlign="center"
+            w='0.65em'
+            textAlign='center'
             aria-hidden
           >
             •
@@ -188,10 +164,10 @@ export function ViewerStepRow({
         <Text
           flex={1}
           minW={0}
-          fontSize={{ base: 'md', md: 'md' }}
+          fontSize='md'
           lineHeight={{ base: 1.5, md: 'tall' }}
-          wordBreak="break-word"
-          whiteSpace="pre-wrap"
+          wordBreak='break-word'
+          whiteSpace='pre-wrap'
           textDecoration={look.textDecoration}
           color={look.textColor}
         >
@@ -214,10 +190,10 @@ export function ViewerStepRow({
           bg={look.buttonBg}
           _hover={look.buttonHover}
           aria-label={look.buttonAriaLabel}
-          size="sm"
+          size='sm'
           flexShrink={0}
-          alignSelf="flex-start"
-          mt="1px"
+          alignSelf='flex-start'
+          mt={{ base: 0, md: '1px' }}
         >
           {look.showCheck ? <Check size={16} /> : null}
         </IconButton>

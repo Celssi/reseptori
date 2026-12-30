@@ -23,7 +23,7 @@ export async function consumeScrapeSlot(email: string): Promise<void> {
   const db = getFirestore(getDefaultAdminApp());
   const ref = db.collection('reseptoriGeminiUsage').doc(`${email}_${date}`);
 
-  await db.runTransaction(async tx => {
+  await db.runTransaction(async (tx) => {
     const snap = await tx.get(ref);
     const used = snap.exists ? Number(snap.data()?.scrapeCount ?? 0) : 0;
     if (used >= SCRAPE_DAILY_LIMIT) {
@@ -37,7 +37,7 @@ export async function consumeScrapeSlot(email: string): Promise<void> {
         scrapeCount: used + 1,
         updatedAt: FieldValue.serverTimestamp(),
       },
-      { merge: true }
+      { merge: true },
     );
   });
 }

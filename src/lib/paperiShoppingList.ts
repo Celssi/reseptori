@@ -21,10 +21,7 @@ export class ShoppingListFullError extends Error {
 }
 
 function isShoppingListTitle(title: unknown): boolean {
-  return (
-    typeof title === 'string' &&
-    title.trim().toLocaleLowerCase('fi') === SHOPPING_LIST_TITLE
-  );
+  return typeof title === 'string' && title.trim().toLocaleLowerCase('fi') === SHOPPING_LIST_TITLE;
 }
 
 function toMillis(value: unknown): number {
@@ -35,37 +32,23 @@ function toMillis(value: unknown): number {
  * Adds lines to the shared Kauppalista note in Paperi. The Admin SDK bypasses
  * Paperi's rules, so only shared notes are ever queried or written here.
  */
-export async function addLinesToPaperiShoppingList(
-  lines: string[]
-): Promise<ShoppingListCounts> {
+export async function addLinesToPaperiShoppingList(lines: string[]): Promise<ShoppingListCounts> {
   const db = getPaperiFirestore();
-  const shared = await db
-    .collection('notes')
-    .where('category', '==', 'shared')
-    .select('title', 'updatedAt')
-    .get();
+  const shared = await db.collection('notes').where('category', '==', 'shared').select('title', 'updatedAt').get();
 
   const [newest] = shared.docs
-    .filter(note => isShoppingListTitle(note.get('title')))
-    .sort(
-      (a, b) => toMillis(b.get('updatedAt')) - toMillis(a.get('updatedAt'))
-    );
+    .filter((note) => isShoppingListTitle(note.get('title')))
+    .sort((a, b) => toMillis(b.get('updatedAt')) - toMillis(a.get('updatedAt')));
   if (!newest) throw new ShoppingListNotFoundError();
 
-  return db.runTransaction(async tx => {
+  return db.runTransaction(async (tx) => {
     const note = await tx.get(newest.ref);
     // It may have been renamed, deleted or made private since the query.
-    if (
-      note.get('category') !== 'shared' ||
-      !isShoppingListTitle(note.get('title'))
-    ) {
+    if (note.get('category') !== 'shared' || !isShoppingListTitle(note.get('title'))) {
       throw new ShoppingListNotFoundError();
     }
 
-    const { html, ...counts } = addToShoppingList(
-      String(note.get('content') ?? ''),
-      lines
-    );
+    const { html, ...counts } = addToShoppingList(String(note.get('content') ?? ''), lines);
     if (html.length >= MAX_NOTE_CONTENT_LENGTH) {
       throw new ShoppingListFullError();
     }

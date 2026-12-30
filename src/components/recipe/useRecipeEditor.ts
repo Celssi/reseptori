@@ -19,19 +19,11 @@ import {
   type RecipeEditorState,
 } from '@/components/recipe/recipeEditorState';
 
-export function useRecipeEditor(
-  recipe: Recipe | null | undefined,
-  onSave?: (recipe: Recipe) => void
-) {
-  const [state, dispatch] = useReducer(
-    recipeEditorReducer,
-    recipe,
-    createInitialEditorState
-  );
+export function useRecipeEditor(recipe: Recipe | null | undefined, onSave?: (recipe: Recipe) => void) {
+  const [state, dispatch] = useReducer(recipeEditorReducer, recipe, createInitialEditorState);
   const { user } = useAuth();
 
-  const patch = (patchState: Partial<RecipeEditorState>) =>
-    dispatch({ type: 'patch', patch: patchState });
+  const patch = (patchState: Partial<RecipeEditorState>) => dispatch({ type: 'patch', patch: patchState });
 
   const clearFieldError = (field: keyof RecipeEditorErrors) => {
     patch({ errors: { ...state.errors, [field]: undefined } });
@@ -39,26 +31,21 @@ export function useRecipeEditor(
 
   const addIngredient = () => {
     patch({
-      ingredients: [
-        ...state.ingredients,
-        { id: crypto.randomUUID(), value: '' },
-      ],
+      ingredients: [...state.ingredients, { id: crypto.randomUUID(), value: '' }],
     });
   };
 
   const removeIngredient = (id: string) => {
     if (state.ingredients.length > 1) {
       patch({
-        ingredients: state.ingredients.filter(item => item.id !== id),
+        ingredients: state.ingredients.filter((item) => item.id !== id),
       });
     }
   };
 
   const updateIngredient = (id: string, value: string) => {
     patch({
-      ingredients: state.ingredients.map(item =>
-        item.id === id ? { ...item, value } : item
-      ),
+      ingredients: state.ingredients.map((item) => (item.id === id ? { ...item, value } : item)),
     });
   };
 
@@ -70,15 +57,13 @@ export function useRecipeEditor(
 
   const removeStep = (id: string) => {
     if (state.steps.length > 1) {
-      patch({ steps: state.steps.filter(item => item.id !== id) });
+      patch({ steps: state.steps.filter((item) => item.id !== id) });
     }
   };
 
   const updateStep = (id: string, value: string) => {
     patch({
-      steps: state.steps.map(item =>
-        item.id === id ? { ...item, value } : item
-      ),
+      steps: state.steps.map((item) => (item.id === id ? { ...item, value } : item)),
     });
   };
 
@@ -89,15 +74,15 @@ export function useRecipeEditor(
   const removeComponent = (id: string) => {
     if (state.components.length > 1) {
       patch({
-        components: state.components.filter(component => component.id !== id),
+        components: state.components.filter((component) => component.id !== id),
       });
     }
   };
 
   const updateComponentName = (id: string, value: string) => {
     patch({
-      components: state.components.map(component =>
-        component.id === id ? { ...component, name: value } : component
+      components: state.components.map((component) =>
+        component.id === id ? { ...component, name: value } : component,
       ),
     });
   };
@@ -106,29 +91,24 @@ export function useRecipeEditor(
     componentId: string,
     list: 'ingredients' | 'steps',
     itemId: string,
-    value: string
+    value: string,
   ) => {
     patch({
-      components: state.components.map(component => {
+      components: state.components.map((component) => {
         if (component.id !== componentId) {
           return component;
         }
         return {
           ...component,
-          [list]: component[list].map(item =>
-            item.id === itemId ? { ...item, value } : item
-          ),
+          [list]: component[list].map((item) => (item.id === itemId ? { ...item, value } : item)),
         };
       }),
     });
   };
 
-  const addComponentListItem = (
-    componentId: string,
-    list: 'ingredients' | 'steps'
-  ) => {
+  const addComponentListItem = (componentId: string, list: 'ingredients' | 'steps') => {
     patch({
-      components: state.components.map(component => {
+      components: state.components.map((component) => {
         if (component.id !== componentId) {
           return component;
         }
@@ -140,13 +120,9 @@ export function useRecipeEditor(
     });
   };
 
-  const removeComponentListItem = (
-    componentId: string,
-    list: 'ingredients' | 'steps',
-    itemId: string
-  ) => {
+  const removeComponentListItem = (componentId: string, list: 'ingredients' | 'steps', itemId: string) => {
     patch({
-      components: state.components.map(component => {
+      components: state.components.map((component) => {
         if (component.id !== componentId) {
           return component;
         }
@@ -155,7 +131,7 @@ export function useRecipeEditor(
         }
         return {
           ...component,
-          [list]: component[list].filter(item => item.id !== itemId),
+          [list]: component[list].filter((item) => item.id !== itemId),
         };
       }),
     });
@@ -183,14 +159,8 @@ export function useRecipeEditor(
       const comp = state.components[0];
       patch({
         isMultiComponent: false,
-        ingredients:
-          comp.ingredients.length > 0
-            ? comp.ingredients
-            : [{ id: crypto.randomUUID(), value: '' }],
-        steps:
-          comp.steps.length > 0
-            ? comp.steps
-            : [{ id: crypto.randomUUID(), value: '' }],
+        ingredients: comp.ingredients.length > 0 ? comp.ingredients : [{ id: crypto.randomUUID(), value: '' }],
+        steps: comp.steps.length > 0 ? comp.steps : [{ id: crypto.randomUUID(), value: '' }],
         components: [],
       });
       return;
@@ -216,37 +186,24 @@ export function useRecipeEditor(
       } else {
         let hasValidComponent = false;
         for (const component of state.components) {
-          const filteredIngredients = listItemsToStrings(
-            component.ingredients
-          ).filter(ing => ing.trim());
-          const filteredSteps = listItemsToStrings(component.steps).filter(
-            step => step.trim()
-          );
-          if (
-            component.name.trim() &&
-            filteredIngredients.length > 0 &&
-            filteredSteps.length > 0
-          ) {
+          const filteredIngredients = listItemsToStrings(component.ingredients).filter((ing) => ing.trim());
+          const filteredSteps = listItemsToStrings(component.steps).filter((step) => step.trim());
+          if (component.name.trim() && filteredIngredients.length > 0 && filteredSteps.length > 0) {
             hasValidComponent = true;
             break;
           }
         }
         if (!hasValidComponent) {
-          newErrors.components =
-            'Vähintään yksi komponentti tarvitsee nimen, ainesosia ja vaiheita';
+          newErrors.components = 'Vähintään yksi komponentti tarvitsee nimen, ainesosia ja vaiheita';
         }
       }
     } else {
-      const filteredIngredients = listItemsToStrings(state.ingredients).filter(
-        ing => ing.trim()
-      );
+      const filteredIngredients = listItemsToStrings(state.ingredients).filter((ing) => ing.trim());
       if (filteredIngredients.length === 0) {
         newErrors.ingredients = 'Vähintään yksi ainesosa on pakollinen';
       }
 
-      const filteredSteps = listItemsToStrings(state.steps).filter(step =>
-        step.trim()
-      );
+      const filteredSteps = listItemsToStrings(state.steps).filter((step) => step.trim());
       if (filteredSteps.length === 0) {
         newErrors.steps = 'Vähintään yksi valmistusohje on pakollinen';
       }
@@ -275,10 +232,7 @@ export function useRecipeEditor(
       });
       return;
     }
-    if (
-      parsedScrapeUrl.protocol !== 'http:' &&
-      parsedScrapeUrl.protocol !== 'https:'
-    ) {
+    if (parsedScrapeUrl.protocol !== 'http:' && parsedScrapeUrl.protocol !== 'https:') {
       toaster.error({
         title: 'Virhe',
         description: 'Käytä http- tai https-osoitetta.',
@@ -325,10 +279,7 @@ export function useRecipeEditor(
       if (!scrapedRecipe || typeof scrapedRecipe !== 'object') {
         throw new Error('Reseptin lataaminen epäonnistui');
       }
-      if (
-        typeof scrapedRecipe.name !== 'string' ||
-        !scrapedRecipe.name.trim()
-      ) {
+      if (typeof scrapedRecipe.name !== 'string' || !scrapedRecipe.name.trim()) {
         throw new Error('Reseptin lataaminen epäonnistui');
       }
 
@@ -414,14 +365,8 @@ export function useRecipeEditor(
       if (recipe) {
         await updateRecipe(recipe.id, {
           ...recipeData,
-          prepMinutes:
-            recipeData.prepMinutes === undefined
-              ? deleteField()
-              : recipeData.prepMinutes,
-          cookMinutes:
-            recipeData.cookMinutes === undefined
-              ? deleteField()
-              : recipeData.cookMinutes,
+          prepMinutes: recipeData.prepMinutes === undefined ? deleteField() : recipeData.prepMinutes,
+          cookMinutes: recipeData.cookMinutes === undefined ? deleteField() : recipeData.cookMinutes,
         });
         savedRecipe = {
           ...recipe,
